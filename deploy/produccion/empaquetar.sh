@@ -61,7 +61,7 @@ if find "$OUT" \( -name '.env' -o -name '*.env' -o -name '*.pem' -o -name '*.key
   echo "El paquete contiene algo que parece un secreto o una ruta local." >&2; exit 1
 fi
 
-ver() { node -p "require('./$OUT/backend/node_modules/$1/package.json').version"; }
+ver() { node -p 'require(process.argv[1]).version' "$(cd "$OUT/backend/node_modules/$1" && pwd)/package.json"; }
 count() { find "$OUT/$1" -type f | wc -l | tr -d ' '; }
 size() { du -sh "$OUT/$1" | cut -f1; }
 {
