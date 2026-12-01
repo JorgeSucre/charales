@@ -80,7 +80,7 @@ let nextPromptId = 0;
 
         <div class="dialog-actions">
           <button type="button" class="secondary" (click)="dismiss()">
-            {{ opts().cancelText ?? 'Cancelar' }}
+            {{ opts().cancelText ?? 'Volver' }}
           </button>
           <button type="submit" [class.danger]="opts().tone === 'danger'">
             {{ opts().confirmText ?? 'Confirmar' }}
@@ -113,7 +113,9 @@ export class PromptDialog implements OnDestroy {
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.opts.set({
       confirmText: 'Confirmar',
-      cancelText: 'Cancelar',
+      // «Volver», not «Cancelar»: every caller confirms a cancellation («Cancelar pago»…), and two «Cancelar…»
+      // buttons side by side read as the same action.
+      cancelText: 'Volver',
       required: true,
       tone: 'primary',
       ...options,
