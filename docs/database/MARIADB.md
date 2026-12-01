@@ -181,12 +181,12 @@ Resultado: SECRETARIA 42 → 45 permisos (+`temporadas.crear`, +`temporadas.edit
 Scripts reproducibles en [`db/mariadb/scripts/`](../../db/mariadb/scripts) (conexión por las variables y el archivo de
 opciones estándar de `mariadb`; no hay contraseñas en el repositorio):
 
-| Script                                                      | Qué hace                                                                                                                                  |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `backup.sh <base> [dir]`                                    | `mariadb-dump --single-transaction --routines --triggers --events`, comprimido y verificado con `gzip -t`                                 |
-| `restore.sh <archivo.sql.gz> <base_nueva>`                  | Restaura **sólo en una base nueva** (se niega si existe)                                                                                  |
-| `verify-backup.sh <original> <restaurada>`                  | Compara filas y `CHECKSUM TABLE` de **todas** las tablas; termina con error si difieren                                                   |
-| `test-backup-restore.sh` (`npm run db:mariadb:test-backup`) | Prueba completa en bases temporales propias: esquema + permisos + datos de los checks → respaldo → restauración → verificación → limpieza |
+| Script                                                      | Qué hace                                                                                                                                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backup.sh <base> [dir]`                                    | `mariadb-dump --single-transaction --routines --triggers --events`, comprimido y verificado con `gzip -t`                                                                 |
+| `restore.sh <archivo.sql.gz> <base_nueva>`                  | Restaura **sólo en una base nueva** (se niega si existe)                                                                                                                  |
+| `verify-backup.sh <original> <restaurada>`                  | Compara esquema, filas y contenido (hash por fila, sin `CHECKSUM TABLE`) de **todas** las tablas y sus rutinas, eventos, triggers y vistas; termina con error si difieren |
+| `test-backup-restore.sh` (`npm run db:mariadb:test-backup`) | Prueba completa en bases temporales propias: esquema + permisos + datos de los checks → respaldo → restauración → verificación → limpieza                                 |
 
 - **Periodicidad sugerida:** respaldo completo diario (fuera de horario), conservando 7 diarios + 4 semanales + 12
   mensuales; respaldo adicional antes de cada migración o despliegue. Guardar una copia fuera del servidor.
