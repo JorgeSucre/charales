@@ -15,6 +15,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { APP_ENVIRONMENT } from '../../core/config/app-environment';
 import { FieldA11y, FieldError } from '../../shared/field-error';
 import { focusFirstInvalid } from '../../shared/focus';
 import { Submission } from '../../shared/submission';
@@ -60,9 +61,11 @@ import { SubmissionAlert } from '../../shared/ui';
           </button>
         </form>
 
-        <p class="auth-note">
-          Entorno demo: el enlace simulado se imprime en la consola del navegador.
-        </p>
+        @if (isDevelopment) {
+          <p class="auth-note">
+            Desarrollo: con MAIL_CONSOLE=true, la API imprime el enlace en su consola.
+          </p>
+        }
         <div class="auth-footer">
           <a routerLink="/login">Volver a iniciar sesión</a>
         </div>
@@ -72,6 +75,8 @@ import { SubmissionAlert } from '../../shared/ui';
 })
 export class ForgotPasswordPage {
   private auth = inject(AuthService);
+  /** Where the link goes without a mail provider: a development note only (core/config/app-environment.ts). */
+  protected isDevelopment = inject(APP_ENVIRONMENT) === 'development';
   private formEl = viewChild.required<ElementRef<HTMLFormElement>>('formEl');
   protected submission = new Submission();
   protected form = inject(FormBuilder).nonNullable.group({

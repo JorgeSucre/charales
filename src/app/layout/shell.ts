@@ -97,11 +97,6 @@ export function activeNavPath(url: string, paths: readonly string[]): string | n
           }
         </p>
         <div class="spacer"></div>
-        <span
-          class="env-indicator"
-          title="Entorno de demostración con datos locales de prueba (no es producción)"
-          >Entorno demo</span
-        >
         @if (auth.user(); as user) {
           <details #userMenu class="user-menu" (keydown.escape)="closeUserMenu(true)">
             <summary>
