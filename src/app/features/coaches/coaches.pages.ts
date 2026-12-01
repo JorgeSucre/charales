@@ -21,6 +21,7 @@ import { Submission } from '../../shared/submission';
 import { SubmissionAlert, idOrNull } from '../../shared/ui';
 import { emailValidator, personNameValidator, phoneValidator } from '../../shared/validate';
 import { CoachService, CoachView } from './coach.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 /** HU-022: coaches with contact, sporting status and optional login account. */
 @Component({
@@ -251,6 +252,7 @@ import { CoachService, CoachView } from './coach.service';
   `,
 })
 export class CoachesPage {
+  private confirmation = inject(Confirmation);
   private service = inject(CoachService);
   protected auth = inject(AuthService);
   /** `?nuevo=1` (a quick task of the Tablero) opens the create form at once, if the role may create. */
@@ -330,7 +332,16 @@ export class CoachesPage {
   }
 
   async toggle(c: CoachView): Promise<void> {
-    if (c.active && !confirm(`¿Dar de baja a ${c.name}? Conservará su historial.`)) return;
+    if (
+      c.active &&
+      !(await this.confirmation.ask({
+        title: 'Dar de baja al entrenador',
+        message: `¿Dar de baja a ${c.name}? Conservará su historial.`,
+        confirmText: 'Dar de baja',
+        tone: 'danger',
+      }))
+    )
+      return;
     await this.submission.run(() => this.service.setActive(c.id, !c.active), 'Estado actualizado.');
     this.coaches.reload();
   }
@@ -505,6 +516,7 @@ export class CoachesPage {
   `,
 })
 export class CoachCategoriesPage {
+  private confirmation = inject(Confirmation);
   private service = inject(CoachService);
   private categoryService = inject(CategoryService);
   protected auth = inject(AuthService);
@@ -570,7 +582,15 @@ export class CoachCategoriesPage {
   }
 
   async end(id: Id): Promise<void> {
-    if (!confirm('¿Terminar esta asignación hoy? Queda en el historial.')) return;
+    if (
+      !(await this.confirmation.ask({
+        title: 'Terminar asignación',
+        message: '¿Terminar esta asignación hoy? Queda en el historial.',
+        confirmText: 'Terminar asignación',
+        tone: 'danger',
+      }))
+    )
+      return;
     await this.submission.run(
       () => this.service.endCategoryAssignment(id),
       'Asignación terminada.',
@@ -726,6 +746,7 @@ export class CoachCategoriesPage {
   `,
 })
 export class AssignmentsPage {
+  private confirmation = inject(Confirmation);
   private service = inject(CoachService);
   private competitions = inject(CompetitionService);
   protected auth = inject(AuthService);
@@ -785,7 +806,15 @@ export class AssignmentsPage {
   }
 
   async end(id: Id): Promise<void> {
-    if (!confirm('¿Terminar esta asignación hoy?')) return;
+    if (
+      !(await this.confirmation.ask({
+        title: 'Terminar asignación',
+        message: '¿Terminar esta asignación hoy?',
+        confirmText: 'Terminar asignación',
+        tone: 'danger',
+      }))
+    )
+      return;
     await this.submission.run(
       () => this.service.endCompetitionAssignment(id),
       'Asignación terminada.',

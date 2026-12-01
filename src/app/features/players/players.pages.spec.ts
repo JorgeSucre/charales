@@ -5,6 +5,7 @@ import { baseProviders } from '../../app.config';
 import { AuthService } from '../../core/auth/auth.service';
 import { MockDb } from '../../core/data/mock-db';
 import { TutorService } from '../tutors/tutor.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 /** F3.1: focus after a rejected submit, status tones, record header, tabs and the empty state, over MockDb. */
 describe('players pages (F3.1)', () => {
@@ -115,8 +116,8 @@ describe('players pages (F3.1)', () => {
     expect(document.activeElement).toBe(last);
   }, 20_000);
 
-  it('status change keeps its flow: an empty reason still asks confirm() and shows the service error', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('status change keeps its flow: an empty reason still asks for confirmation and shows the service error', async () => {
+    const confirmSpy = vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(true);
     const el = await open('admin@example.com', '/admin/players/1');
     statusTab(el).click();
     await settle();

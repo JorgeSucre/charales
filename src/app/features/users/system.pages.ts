@@ -21,6 +21,7 @@ import { emailValidator, personNameValidator } from '../../shared/validate';
 import { Paginator, SubmissionAlert, idOrNull } from '../../shared/ui';
 import { RoleService } from './role.service';
 import { UserService, UserView } from './user.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 const MODULE_LABELS: Record<string, string> = {
   usuarios: 'Usuarios y cuentas',
@@ -246,6 +247,7 @@ const AUDIT_ACTION_TONE: Record<string, string> = {
   `,
 })
 export class UsersPage {
+  private confirmation = inject(Confirmation);
   private service = inject(UserService);
   protected auth = inject(AuthService);
   protected query = signal('');
@@ -342,9 +344,12 @@ export class UsersPage {
   async toggle(u: UserView): Promise<void> {
     if (
       u.active &&
-      !confirm(
-        `¿Desactivar a ${u.displayName}? No podrá iniciar sesión y se cerrarán sus sesiones.`,
-      )
+      !(await this.confirmation.ask({
+        title: 'Desactivar cuenta',
+        message: `¿Desactivar a ${u.displayName}? No podrá iniciar sesión y se cerrarán sus sesiones.`,
+        confirmText: 'Desactivar',
+        tone: 'danger',
+      }))
     )
       return;
     await this.submission.run(() => this.service.setActive(u.id, !u.active), 'Estado actualizado.');

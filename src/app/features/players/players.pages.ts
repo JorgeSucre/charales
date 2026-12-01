@@ -51,6 +51,7 @@ import { ENROLLMENT_LABELS } from '../enrollments/enrollment.service';
 import { ORDER_STATUS_LABELS } from '../uniforms/uniform.service';
 import { PlayerCategoryService } from '../enrollments/player-category.service';
 import { TutorService } from '../tutors/tutor.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 const STATUSES = Object.entries(STATUS_LABELS) as [PlayerStatus, string][];
 
@@ -1022,6 +1023,7 @@ type Tab = 'datos' | 'tutores' | 'categorias' | 'pagos' | 'uniformes' | 'compete
   `,
 })
 export class PlayerRecordPage {
+  private confirmation = inject(Confirmation);
   readonly id = input.required<Id, unknown>({ transform: numberAttribute });
   private service = inject(PlayerService);
   private membership = inject(PlayerCategoryService);
@@ -1096,7 +1098,15 @@ export class PlayerRecordPage {
 
   async changeStatus(name: string, current: PlayerStatus): Promise<void> {
     if (this.newStatus === current) return;
-    if (!confirm(`¿Cambiar el estatus de ${name} a «${STATUS_LABELS[this.newStatus]}»?`)) return;
+    if (
+      !(await this.confirmation.ask({
+        title: 'Cambiar estatus',
+        message: `¿Cambiar el estatus de ${name} a «${STATUS_LABELS[this.newStatus]}»?`,
+        confirmText: 'Cambiar estatus',
+        tone: 'primary',
+      }))
+    )
+      return;
     if (
       await this.submission.run(
         () => this.service.changeStatus(this.id(), this.newStatus, this.statusReason),

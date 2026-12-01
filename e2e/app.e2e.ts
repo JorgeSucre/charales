@@ -294,10 +294,24 @@ test('HU-010 through the UI: changing the status asks for confirmation; dismissi
   }
 });
 
+/** The in-app confirmation (shared/confirm-dialog.ts): waits for it, answers it and returns its question. */
+async function answerConfirm(accept: boolean): Promise<string> {
+  await page.until(`document.querySelector('dialog.confirm-dialog[open]')`);
+  const question = await page.eval<string>(
+    `document.querySelector('dialog.confirm-dialog .dialog-desc').textContent.trim()`,
+  );
+  await page.eval(
+    `document.querySelector('dialog.confirm-dialog button[data-confirm=${accept ? 'accept' : 'cancel'}]').click()`,
+  );
+  await page.until(`!document.querySelector('dialog.confirm-dialog[open]')`);
+  return question;
+}
+const confirmOpen = () =>
+  page.eval<boolean>(`!!document.querySelector('dialog.confirm-dialog[open]')`);
+
 async function confirmationFlow(): Promise<void> {
   await login('secretaria@example.com');
   const changeTo = async (accept: boolean) => {
-    page.dialogs(accept);
     await page.goto(`${app}/admin/players/6`);
     await page.until(`document.querySelector('[role=tab]')`);
     await page.eval(
@@ -309,11 +323,13 @@ async function confirmationFlow(): Promise<void> {
       const r = document.querySelector('input[name=statusReason]'); r.value = 'Viaje familiar'; r.dispatchEvent(new Event('input', { bubbles: true }));
       [...document.querySelectorAll('button[type=submit]')].find((b) => b.textContent.includes('Cambiar estatus')).click();
     })()`);
+    const asked = await answerConfirm(accept);
     await new Promise((r) => setTimeout(r, 800));
-    return page.dialogs(true);
+    return [asked];
   };
   const asked = await changeTo(false);
   assert.match(asked.join(), /¿Cambiar el estatus de Sofía/, '1) asks for confirmation');
+  assert.deepEqual(page.dialogs(true), [], 'in the app, never window.confirm()');
   assert.equal(
     (await t.db.query('SELECT estatus FROM jugadores WHERE id = 6'))[0].estatus,
     'ACTIVO',
@@ -665,13 +681,14 @@ async function transferReferenceFlow(): Promise<void> {
     ),
     'true',
   );
-  assert.deepEqual(page.dialogs(true), [], 'no confirm() before the form is valid');
+  assert.equal(await confirmOpen(), false, 'no confirmation before the form is valid');
   assert.equal(await t.count('SELECT COUNT(*) AS n FROM pagos WHERE jugador_id = 2'), before);
   // with a reference: stored trimmed
   await page.eval(`(() => {
     const r = document.querySelector('input[name=reference]'); r.value = '  SPEI-E2E-1  '; r.dispatchEvent(new Event('input', { bubbles: true }));
     document.querySelector('form button[type=submit]').click();
   })()`);
+  assert.match(await answerConfirm(true), /¿Registrar el pago por \$50\?/);
   await page.until(`document.querySelector('.alert.ok')?.textContent.includes('folio')`, 8000);
   const folio = (await page.eval<string>(`document.querySelector('.alert.ok').textContent`)).match(
     /folio (\S+)\./,
@@ -709,8 +726,9 @@ async function partialPaymentFlow(): Promise<void> {
   })()`);
   await page.until(`document.querySelector('dl.summary')?.textContent.includes('$100.00')`);
   await page.eval(`document.querySelector('form button[type=submit]').click()`);
+  assert.match(await answerConfirm(true), /¿Registrar el pago por \$100\?/);
   await page.until(`document.querySelector('.alert.ok')?.textContent.includes('folio')`, 8000);
-  assert.match(page.dialogs(true).join(), /¿Registrar el pago por \$100\?/);
+  assert.deepEqual(page.dialogs(true), [], 'in the app, never window.confirm()');
 
   const folio = (await page.eval<string>(`document.querySelector('.alert.ok').textContent`)).match(
     /folio (\S+)\./,
@@ -764,6 +782,92 @@ test('the production headers are really applied here, and the app works under it
   await page.until(settled);
   assert.deepEqual(page.errors(), []);
 });
+
+test('in-app confirmation of a destructive action: Volver and Escape change nothing, a double click acts once, focus returns', async () => {
+  // Its own Chrome, like HU-010: in the long-lived tab shared by the whole suite, a real Escape key press stopped
+  // reaching the page after the tests before it (it passes alone and next to any one of them).
+  const shared = page;
+  page = await openBrowser();
+  try {
+    await destructiveConfirmationFlow();
+  } finally {
+    await page.close();
+    page = shared;
+  }
+});
+
+async function destructiveConfirmationFlow(): Promise<void> {
+  await login('admin@example.com');
+  page.dialogs(true);
+  const active = async () =>
+    Number(
+      (
+        await t.db.query(
+          "SELECT activo FROM entrenadores WHERE nombre = 'Carlos' AND apellido_paterno = 'Pérez'",
+        )
+      )[0].activo,
+    );
+  const audits = () =>
+    t.count(
+      "SELECT COUNT(*) AS n FROM auditoria WHERE modulo = 'entrenadores' AND descripcion = 'Baja'",
+    );
+  const before = await audits();
+  const open = async () => {
+    await page.goto(`${app}/admin/coaches`);
+    await page.until(
+      `[...document.querySelectorAll('main tr')].some((r) => r.textContent.includes('Carlos Pérez'))`,
+    );
+    await page.eval(`(() => {
+      const row = [...document.querySelectorAll('main tr')].find((r) => r.textContent.includes('Carlos Pérez'));
+      const b = [...row.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dar de baja');
+      b.focus(); b.click();
+    })()`);
+    await page.until(`document.querySelector('dialog.confirm-dialog[open]')`);
+    // The dialog moves the focus into itself on the next turn: a person presses keys after that.
+    await page.until(
+      `document.querySelector('dialog.confirm-dialog[open]').contains(document.activeElement)`,
+    );
+  };
+  // 1) Volver: nothing written; the focus goes back to the button that asked.
+  await open();
+  assert.equal(
+    await page.eval<string>(`document.querySelector('dialog.confirm-dialog').getAttribute('role')`),
+    'alertdialog',
+  );
+  assert.equal(
+    await page.eval<string>(`document.activeElement.dataset.confirm`),
+    'cancel',
+    'destructive: the focus starts on Volver',
+  );
+  assert.match(await answerConfirm(false), /¿Dar de baja a .*\? Conservará su historial\./);
+  await page.until(`document.activeElement?.textContent.trim() === 'Dar de baja'`);
+  assert.equal(await active(), 1);
+  // 2) Escape (real key press): nothing written.
+  await open();
+  await page.key('Escape');
+  await page.until(`!document.querySelector('dialog.confirm-dialog[open]')`);
+  assert.equal(await active(), 1);
+  assert.equal(await audits(), before);
+  // 3) A double click on «Dar de baja» in the dialog: the coach is deactivated once.
+  await open();
+  await page.eval(`(() => {
+    const b = document.querySelector('dialog.confirm-dialog button[data-confirm=accept]'); b.click(); b.click();
+  })()`);
+  await page.until(`document.querySelector('[role=status], .alert.ok')`);
+  await new Promise((r) => setTimeout(r, 500));
+  assert.equal(await active(), 0);
+  assert.equal(await audits(), before + 1, 'one write');
+  assert.deepEqual(page.dialogs(true), [], 'never window.confirm()');
+  assert.deepEqual(page.errors(), []);
+  // Back as it was for the tests after this one (reactivating asks nothing: it is not destructive).
+  await page.eval(
+    `[...[...document.querySelectorAll('main tr')].find((r) => r.textContent.includes('Carlos Pérez')).querySelectorAll('button')].find((b) => b.textContent.trim() === 'Reactivar').click()`,
+  );
+  await page.until(`!document.querySelector('dialog.confirm-dialog[open]')`);
+  for (let i = 0; i < 30 && (await active()) !== 1; i++)
+    await new Promise((r) => setTimeout(r, 100));
+  assert.equal(await active(), 1);
+}
 
 test('login, forgot password: the card is centred at every size (no implicit grid column from the shell main rule)', async () => {
   await logoutAll();
