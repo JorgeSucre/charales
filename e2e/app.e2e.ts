@@ -10,6 +10,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request, type Server } from 'node:http';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import type { AddressInfo } from 'node:net';
@@ -27,6 +28,8 @@ const TYPES: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.json': 'application/json',
 };
 
 let t: TestDb;
@@ -759,6 +762,70 @@ test('the production headers are really applied here, and the app works under it
   await page.goto(`${app}/admin/players`);
   await page.until(settled);
   assert.deepEqual(page.errors(), []);
+});
+
+test('brand icons: every icon and the manifest that index.html links exist in the build and are the Charales crest', async () => {
+  // The static server answers index.html for a missing file: a 200 proves nothing, so the bytes are checked.
+  const get = async (href: string) => {
+    const res = await fetch(new URL(href, `${app}/`));
+    assert.equal(res.status, 200, href);
+    const body = Buffer.from(await res.arrayBuffer());
+    assert.ok(
+      !body.subarray(0, 15).toString().toLowerCase().startsWith('<!doctype'),
+      `${href}: no existe`,
+    );
+    return body;
+  };
+  const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
+  const pngSize = (b: Buffer, what: string) => {
+    assert.ok(b.subarray(0, 8).equals(PNG), `${what}: no es PNG`);
+    return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`;
+  };
+  const html = await (await fetch(`${app}/`)).text();
+  const links = [...html.matchAll(/<link\b[^>]*>/g)]
+    .map((m) => ({
+      rel: /rel="([^"]+)"/.exec(m[0])![1]!,
+      href: /href="([^"]+)"/.exec(m[0])![1]!,
+      sizes: /sizes="([^"]+)"/.exec(m[0])?.[1],
+    }))
+    .filter((l) => /^(icon|apple-touch-icon|manifest)$/.test(l.rel));
+  assert.deepEqual(
+    links.map((l) => l.rel),
+    ['icon', 'icon', 'apple-touch-icon', 'manifest'],
+  );
+  for (const link of links) {
+    const body = await get(link.href);
+    if (link.href.startsWith('favicon.ico')) {
+      // Not Angular's favicon (the one the initial commit shipped), but 16, 32 and 48 px PNG images.
+      assert.notEqual(
+        createHash('sha256').update(body).digest('hex'),
+        'f9102be80297c0529207607be5277b4f90bca89d65988fa1771b91c7894e815f',
+      );
+      assert.deepEqual([body.readUInt16LE(2), body.readUInt16LE(4)], [1, 3]);
+      const sizes = [0, 1, 2].map((i) => {
+        const [size, offset] = [body.readUInt32LE(14 + 16 * i), body.readUInt32LE(18 + 16 * i)];
+        return pngSize(body.subarray(offset, offset + size), `favicon.ico[${i}]`);
+      });
+      assert.equal(sizes.join(' '), link.sizes);
+    } else if (link.rel === 'manifest') {
+      const manifest = JSON.parse(body.toString()) as {
+        name: string;
+        short_name: string;
+        start_url: string;
+        icons: { src: string; sizes: string; type: string }[];
+      };
+      assert.equal(manifest.short_name, 'Charales');
+      assert.equal(manifest.start_url, '/');
+      assert.deepEqual(
+        manifest.icons.map((i) => i.sizes),
+        ['192x192', '512x512'],
+      );
+      for (const icon of manifest.icons) {
+        assert.equal(icon.type, 'image/png');
+        assert.equal(pngSize(await get(icon.src), icon.src), icon.sizes);
+      }
+    } else assert.equal(pngSize(body, link.href), link.sizes);
+  }
 });
 
 test('HU-005 through the UI: forgot password, the link in the e-mail, a new password, the old one no longer works', async () => {
