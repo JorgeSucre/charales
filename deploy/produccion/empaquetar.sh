@@ -22,8 +22,9 @@ rm -rf dist api/.build
 npm run build
 npm run api:build
 B=dist/project/browser
-if grep -rlE '@example\.com|demo1234|Datos desde la API|Instalación de demostración' "$B" >/dev/null; then
-  echo "El build de producción contiene textos de demostración." >&2; exit 1
+# Lo mismo que exige la E2E «the production build carries no fictitious data»: datos, cuentas y la página técnica.
+if grep -rlE '@example\.com|demo1234|Datos desde la API|Av\. Siempre Viva' "$B" >/dev/null; then
+  echo "El build de producción contiene datos o cuentas de demostración." >&2; exit 1
 fi
 
 rm -rf "$OUT" "$OUT.tar.gz" "$OUT.tar.gz.sha256"
@@ -115,6 +116,7 @@ size() { du -sh "$OUT/$1" | cut -f1; }
   echo "- TLS no se configura aquí: la plantilla de Apache es HTTP; con HTTPS, \`APP_URL=https://…\` y sin \`COOKIE_SECURE=false\`."
   echo "- La plantilla de Nginx no se probó con \`nginx -t\` en esta entrega; la de Apache sí (AlmaLinux 9)."
   echo "- Respaldos: no se borran solos ni se copian fuera del servidor."
+  echo "- El bundle contiene la frase del aviso «Instalación de demostración con datos ficticios.» de la pantalla de acceso: sólo se muestra con el entorno \`demo\` (APP_ENVIRONMENT, probado en environment-notes.spec.ts); en producción nunca aparece." 
   echo
   echo "Integridad: \`sha256sum -c SHA256SUMS\` (todos los archivos salvo SHA256SUMS)."
 } > "$OUT/MANIFEST.md"
