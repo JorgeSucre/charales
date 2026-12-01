@@ -1099,7 +1099,18 @@ app-load-state > p.muted[role='status']::before {
   /* Containing block of .sr-only spans in headers: prevents widening the page. */
   position: relative;
   overflow-x: auto;
-  background: var(--surface);
+  /* Scroll hint, CSS only: a soft shadow on the side with hidden columns. The «local» covers move with the content and
+     hide the «scroll» shadows when there is nothing more on that side, so it disappears when everything fits. */
+  background:
+    linear-gradient(to right, var(--surface) 40%, rgb(255 255 255 / 0)) left / 2.5rem 100% no-repeat
+      local,
+    linear-gradient(to left, var(--surface) 40%, rgb(255 255 255 / 0)) right / 2.5rem 100% no-repeat
+      local,
+    radial-gradient(farthest-side at 0 50%, rgb(15 23 42 / 0.18), rgb(15 23 42 / 0)) left / 0.875rem
+      100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(15 23 42 / 0.18), rgb(15 23 42 / 0)) right /
+      0.875rem 100% no-repeat scroll,
+    var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);

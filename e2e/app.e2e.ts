@@ -783,6 +783,29 @@ test('the production headers are really applied here, and the app works under it
   assert.deepEqual(page.errors(), []);
 });
 
+test('lists on a phone: the table scrolls inside its frame with a scroll hint, the pager does not repeat the total', async () => {
+  await login('admin@example.com');
+  await page.size(375, 812);
+  await page.goto(`${app}/admin/players`);
+  await page.until(`document.querySelector('main .table-wrap tbody tr')`);
+  const state = await page.eval<{
+    page: number;
+    table: number;
+    layers: string;
+    pager: string;
+  }>(`(() => {
+    const w = document.querySelector('main .table-wrap');
+    return { page: document.documentElement.scrollWidth - innerWidth, table: w.scrollWidth - w.clientWidth,
+      layers: getComputedStyle(w).backgroundAttachment, pager: document.querySelector('.pager span').textContent.trim() };
+  })()`);
+  assert.equal(state.page, 0, 'no horizontal scroll of the page');
+  assert.ok(state.table > 0, 'the table has columns to the right');
+  // The hint: covers that move with the content (local) over shadows fixed at the edges (scroll).
+  assert.match(state.layers, /local, local, scroll, scroll/);
+  assert.match(state.pager, /^Página \d+ de \d+$/);
+  await page.size(1280, 900);
+});
+
 test('in-app confirmation of a destructive action: Volver and Escape change nothing, a double click acts once, focus returns', async () => {
   // Its own Chrome, like HU-010: in the long-lived tab shared by the whole suite, a real Escape key press stopped
   // reaching the page after the tests before it (it passes alone and next to any one of them).
