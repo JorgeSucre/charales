@@ -925,6 +925,11 @@ test('filter bars: labels on one line and every single-line control of the same 
     assert.ok(row.labels.length >= 3, path);
     assert.equal(new Set(row.labels).size, 1, `${path}: etiquetas ${row.labels}`);
     assert.equal(new Set(row.heights).size, 1, `${path}: alturas ${row.heights}`);
+    const buttons = await page.eval<number[]>(
+      `[...document.querySelectorAll('main .filters > button')].map((b) => Math.round(b.getBoundingClientRect().height))`,
+    );
+    for (const h of buttons)
+      assert.equal(h, row.heights[0], `${path}: botón de la barra de ${h}px`);
   }
 });
 

@@ -820,6 +820,12 @@ textarea.ng-invalid.ng-touched:focus-visible {
   font-size: 0.8125rem;
   font-weight: 500;
 }
+/* A button in a filter bar («Limpiar filtros», quick ranges) is as tall as the fields it sits next to (.sm included:
+   the class keeps its font, not its height). */
+.filters > button,
+.filters > button.sm {
+  min-height: 2.625rem;
+}
 .filters {
   display: flex;
   flex-wrap: wrap;
