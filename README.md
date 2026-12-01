@@ -43,7 +43,9 @@ npm start                            # terminal 2: app en http://localhost:4200 
 
 Con `--demo` se crean cuentas ficticias con la contraseña pública `demo1234`: `admin@example.com`,
 `secretaria@example.com`, `coach@example.com`, `tutor@example.com` y `marta@example.com` (entrenadora y tutora en la
-misma cuenta). Los datos se guardan en tu MariaDB local.
+misma cuenta). Los datos se guardan en tu MariaDB local. **Sólo para desarrollo:** una instalación para una escuela sigue
+[`docs/deployment/INSTALACION_OFICIAL.md`](docs/deployment/INSTALACION_OFICIAL.md) (base limpia, sin `--demo`, primer
+administrador sin contraseña predeterminada).
 
 Modelo MariaDB: `docs/escuela_futbol_mariadb.sql` + `db/mariadb/migrations` + `db/mariadb/010_permisos_app.sql`;
 pruebas del esquema en `docs/escuela_futbol_mariadb_checks.sql` (ver su encabezado; sólo sobre una copia vacía).
