@@ -6,6 +6,11 @@ import { PermissionKey } from './core/auth/permissions';
 import { Forbidden, Home } from './layout/home';
 import { Shell } from './layout/shell';
 
+// The build's environment define (core/config/app-environment.ts IS_DEVELOPMENT_BUILD). It is tested right in the
+// condition below, not through a constant: only there does the compiler fold it and drop the development-only entries
+// from production and demo bundles.
+declare const CHARALES_ENV: string | undefined;
+
 const auth = () => import('./features/auth/password.pages');
 const players = () => import('./features/players/players.pages');
 const coaches = () => import('./features/coaches/coaches.pages');
@@ -54,14 +59,18 @@ export const routes: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: '/' },
           page('dashboard', 'reportes.consultar', () => reports().then((m) => m.DashboardPage)),
-          {
-            // Course lab page (REST practice routes of a development API): only in development builds. Elsewhere
-            // the route does not match at all and '**' sends to the start page. nav.ts says the same.
-            ...page('api', 'jugadores.consultar', () =>
-              import('./features/api-demo/api-demo.page').then((m) => m.ApiDemoPage),
-            ),
-            canMatch: [() => inject(APP_ENVIRONMENT) === 'development'],
-          },
+          // Course lab page (REST practice routes of a development API): declared only in development builds, so
+          // production and demo bundles do not contain it; canMatch is the second guard. nav.ts says the same.
+          ...(typeof CHARALES_ENV !== 'undefined' && CHARALES_ENV === 'development'
+            ? [
+                {
+                  ...page('api', 'jugadores.consultar', () =>
+                    import('./features/api-demo/api-demo.page').then((m) => m.ApiDemoPage),
+                  ),
+                  canMatch: [() => inject(APP_ENVIRONMENT) === 'development'],
+                },
+              ]
+            : []),
           page('players', 'jugadores.consultar', () => players().then((m) => m.PlayersPage)),
           page('players/new', 'jugadores.crear', () => players().then((m) => m.PlayerFormPage)),
           page('players/:id', 'jugadores.consultar', () =>

@@ -1,6 +1,11 @@
 import { PermissionKey } from '../core/auth/permissions';
 import { AppEnvironment } from '../core/config/app-environment';
 
+// The build's environment define (core/config/app-environment.ts IS_DEVELOPMENT_BUILD). It is tested right in the
+// condition below, not through a constant: only there does the compiler fold it and drop the development-only entries
+// from production and demo bundles.
+declare const CHARALES_ENV: string | undefined;
+
 export type NavSection =
   | 'Resumen'
   | 'Personas'
@@ -295,14 +300,19 @@ export const NAV_ITEMS: NavItem[] = [
     permission: 'avisos.consultar',
   },
 
-  {
-    section: 'Sistema',
-    label: 'Datos desde la API',
-    path: '/admin/api',
-    permission: 'jugadores.consultar',
-    // Course lab page: the REST routes it reads exist only in a development API (labApi, F5-18).
-    environments: ['development'],
-  },
+  // Course lab page: the REST routes it reads exist only in a development API (labApi, F5-18). Only in development
+  // builds (not in the production or demo bundle at all), and filtered by environment as a second guard.
+  ...(typeof CHARALES_ENV !== 'undefined' && CHARALES_ENV === 'development'
+    ? [
+        {
+          section: 'Sistema',
+          label: 'Datos desde la API',
+          path: '/admin/api',
+          permission: 'jugadores.consultar',
+          environments: ['development'],
+        } satisfies NavItem,
+      ]
+    : []),
   {
     section: 'Sistema',
     label: 'Usuarios',

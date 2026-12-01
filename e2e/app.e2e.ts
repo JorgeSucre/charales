@@ -11,7 +11,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request, type Server } from 'node:http';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { openTestDb, type TestDb } from '../api/test-db.ts';
@@ -982,6 +982,25 @@ test('filter bars: labels on one line and every single-line control of the same 
     for (const h of buttons)
       assert.equal(h, row.heights[0], `${path}: botón de la barra de ${h}px`);
   }
+});
+
+test('the production build carries no fictitious data, demo credentials or the API lab page', () => {
+  // DIST is the production build of `npm run e2e` (`npm run build`): what an official installation serves.
+  const files = readdirSync(DIST).filter((f) => f.endsWith('.js'));
+  assert.ok(files.length > 0);
+  const found = files.flatMap((f) => {
+    const js = readFileSync(join(DIST, f), 'utf8');
+    return [
+      /@example\.com/,
+      /demo1234/,
+      /Datos desde la API/,
+      /\/api\/jugadores/,
+      /Av\. Siempre Viva/,
+    ]
+      .filter((r) => r.test(js))
+      .map((r) => `${f}: ${r}`);
+  });
+  assert.deepEqual(found, []);
 });
 
 test('brand icons: every icon and the manifest that index.html links exist in the build and are the Charales crest', async () => {

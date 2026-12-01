@@ -29,9 +29,13 @@ test('no configuration sets both axes: define (environment) and fileReplacements
     assert.ok(!(c.define && c.fileReplacements), `${name} usa define y fileReplacements a la vez`);
 });
 
-test('define only sets CHARALES_ENV, to demo or development (production is the default: no define)', () => {
+test('define only sets CHARALES_ENV, to its own name (production, demo, development)', () => {
   const environments = configurations.filter(([, c]) => c.define);
-  assert.deepEqual(environments.map(([name]) => name).sort(), ['demo', 'development']);
+  assert.deepEqual(environments.map(([name]) => name).sort(), [
+    'demo',
+    'development',
+    'production',
+  ]);
   for (const [name, c] of environments) {
     assert.deepEqual(Object.keys(c.define!), ['CHARALES_ENV'], name);
     assert.equal(c.define!['CHARALES_ENV'], `'${name}'`, name);

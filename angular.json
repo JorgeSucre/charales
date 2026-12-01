@@ -29,6 +29,7 @@
           },
           "configurations": {
             "production": {
+              "define": { "CHARALES_ENV": "'production'" },
               "budgets": [
                 {
                   "type": "initial",
