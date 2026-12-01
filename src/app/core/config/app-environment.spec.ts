@@ -13,8 +13,10 @@ describe('build configuration (core/config/app-environment.ts)', () => {
       expect(parseAppEnvironment(value), String(value)).toBe('production');
   });
 
-  it('a build without CHARALES_ENV (the default production build, and these tests) is production', () => {
-    expect(TestBed.inject(APP_ENVIRONMENT)).toBe('production');
+  it('the token reads the define of the build: ng test builds with the development configuration', () => {
+    // End to end: angular.json `define` → CHARALES_ENV → APP_ENVIRONMENT. The default production build has no
+    // define, which is the `undefined` case above.
+    expect(TestBed.inject(APP_ENVIRONMENT)).toBe('development');
   });
 
   it('without CHARALES_API_URL the API is on the same origin', () => {
