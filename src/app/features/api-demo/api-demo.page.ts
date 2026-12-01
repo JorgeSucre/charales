@@ -10,9 +10,9 @@ import { Submission } from '../../shared/submission';
 import { SubmissionAlert } from '../../shared/ui';
 
 /**
- * Lab demo: Angular → (dev-server proxy) → REST API → MariaDB. Reads jugadores and categorias through CharalesApi.
- * The API has its own session (HttpOnly cookie `charales_sid`), separate from the app's login until AuthService is
- * migrated, so this page checks it and asks for an API login when there is none.
+ * Course lab page, development builds only (app.routes.ts canMatch, nav.ts): Angular → REST practice routes → MariaDB,
+ * through CharalesApi. Those routes exist only in a development API (labApi, F5-18). It checks the API session (HttpOnly
+ * cookie `charales_sid`) and asks for a login when there is none.
  */
 @Component({
   selector: 'app-api-demo-page',
@@ -20,11 +20,10 @@ import { SubmissionAlert } from '../../shared/ui';
   template: `
     <h1>Datos desde la API</h1>
     <p class="alert info">
-      Esta página consulta la base <strong>MariaDB</strong> real a través de la API REST (<code
-        >GET /api/jugadores</code
-      >
-      y <code>GET /api/categorias</code>). El resto de la aplicación todavía usa datos simulados. La
-      API tiene su propia sesión, guardada en una cookie <em>HttpOnly</em> que maneja el navegador.
+      Práctica del curso, sólo en desarrollo: lee <strong>MariaDB</strong> con las rutas REST de
+      práctica (<code>GET /api/jugadores</code> y <code>GET /api/categorias</code>), que la API sólo
+      ofrece en desarrollo. La aplicación usa <code>POST /api/rpc</code> con la sesión de la cookie
+      <em>HttpOnly</em>.
     </p>
 
     <app-load-state [res]="session" [empty]="false"

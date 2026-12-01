@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import { Route, Routes } from '@angular/router';
+import { APP_ENVIRONMENT } from './core/config/app-environment';
 import { guestOnly, requirePermission as can } from './core/auth/guards';
 import { PermissionKey } from './core/auth/permissions';
 import { Forbidden, Home } from './layout/home';
@@ -52,9 +54,14 @@ export const routes: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: '/' },
           page('dashboard', 'reportes.consultar', () => reports().then((m) => m.DashboardPage)),
-          page('api', 'jugadores.consultar', () =>
-            import('./features/api-demo/api-demo.page').then((m) => m.ApiDemoPage),
-          ),
+          {
+            // Course lab page (REST practice routes of a development API): only in development builds. Elsewhere
+            // the route does not match at all and '**' sends to the start page. nav.ts says the same.
+            ...page('api', 'jugadores.consultar', () =>
+              import('./features/api-demo/api-demo.page').then((m) => m.ApiDemoPage),
+            ),
+            canMatch: [() => inject(APP_ENVIRONMENT) === 'development'],
+          },
           page('players', 'jugadores.consultar', () => players().then((m) => m.PlayersPage)),
           page('players/new', 'jugadores.crear', () => players().then((m) => m.PlayerFormPage)),
           page('players/:id', 'jugadores.consultar', () =>

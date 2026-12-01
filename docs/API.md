@@ -387,7 +387,8 @@ Angular :4200 ──/api, /auth, /health──▶ proxy de ng serve (proxy.conf.
   `withCredentials` y la API responde CORS sólo al origen de `APP_URL` ([`DEPLOYMENT.md`](../DEPLOYMENT.md)).
 - **Pruebas del frontend:** usan `baseProviders` (sin la API): los servicios corren sobre `MockDb`, que es el mismo
   código que ejecuta la API. El lado del servidor lo prueban `api/*.test.ts` sobre MariaDB.
-- La página `/admin/api` sigue mostrando la práctica de laboratorio (`CharalesApi.players/categories`).
+- La página `/admin/api` (práctica de laboratorio, `CharalesApi.players/categories`) sólo existe en los builds de
+  desarrollo (`canMatch` con `APP_ENVIRONMENT`), igual que las rutas REST de práctica de la API.
 
 ```bash
 npm run api:start   # terminal 1: API en :3000

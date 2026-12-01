@@ -1,5 +1,6 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { baseProviders } from './app.config';
 import { AuthService } from './core/auth/auth.service';
@@ -46,6 +47,26 @@ for (const env of APP_ENVIRONMENTS)
       const text = (await page('/forgot-password')).textContent!;
       expect(text.includes(DEV_NOTE)).toBe(env === 'development');
       expect(text).not.toContain('consola del navegador');
+    });
+
+    it(`the API lab page (/admin/api) ${env === 'development' ? 'exists' : 'does not exist'}: route and menu`, async () => {
+      await TestBed.inject(AuthService).login('admin@example.com', 'demo1234');
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/admin/api');
+      await new Promise((r) => setTimeout(r, 600)); // mock latency
+      harness.detectChanges();
+      const el = harness.fixture.nativeElement as HTMLElement;
+      const url = TestBed.inject(Router).url;
+      const menu = [...el.querySelectorAll('#nav-links a')].map((a) => a.textContent!.trim());
+      if (env === 'development') {
+        expect(url).toBe('/admin/api');
+        expect(menu).toContain('Datos desde la API');
+      } else {
+        // The route does not match in this build: '**' sends to the start page, which sends to the role's home.
+        expect(url).not.toBe('/admin/api');
+        expect(el.textContent).not.toContain('Datos desde la API');
+        expect(menu).not.toContain('Datos desde la API');
+      }
     });
 
     it('the header has no environment badge, and the rest of it is unchanged', async () => {

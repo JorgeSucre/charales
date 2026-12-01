@@ -1,4 +1,5 @@
 import { PermissionKey } from '../core/auth/permissions';
+import { AppEnvironment } from '../core/config/app-environment';
 
 export type NavSection =
   | 'Resumen'
@@ -19,7 +20,13 @@ export interface NavItem {
   path: string;
   permission: PermissionKey;
   section: NavSection;
+  /** Only in these builds (core/config/app-environment.ts); its route must say the same. Absent = every build. */
+  environments?: readonly AppEnvironment[];
 }
+
+/** Whether a menu item exists in this build (the menu never offers a page its route does not serve). */
+export const inEnvironment = (item: NavItem, env: AppEnvironment) =>
+  !item.environments || item.environments.includes(env);
 
 /** 24×24 stroke icon per section (SVG path data), drawn for the menu and the Tablero's quick tasks. Decorative. */
 export const SECTION_ICONS: Record<NavSection, string> = {
@@ -293,6 +300,8 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Datos desde la API',
     path: '/admin/api',
     permission: 'jugadores.consultar',
+    // Course lab page: the REST routes it reads exist only in a development API (labApi, F5-18).
+    environments: ['development'],
   },
   {
     section: 'Sistema',
