@@ -74,7 +74,9 @@ No deriva lo permitido de `auth.can()`: una matriz o una verificación de servic
 En bases temporales propias (`ef_bktest_*`, que se conservan al final): carga el esquema, `010_permisos_app.sql` y los 42
 casos de `docs/escuela_futbol_mariadb_checks.sql`; respalda, restaura en una base nueva y compara esquema,
 filas y contenido (hash por fila) de todas las tablas, y rutinas, eventos, triggers y vistas. `api/verify-backup.test.ts`
-comprueba que el verificador detecta cada tipo de diferencia. Detalle: [`database/MARIADB.md` § 6](database/MARIADB.md).
+comprueba que el verificador detecta cada tipo de diferencia. Las comprobaciones de «nada se escribió» de las pruebas de la API
+(`unchanged()` de `api/test-db.ts`, `snapshot()` de `api/setup.test.ts`) usan la misma huella de contenido
+(`api/table-fingerprint.ts`, probada en `api/table-fingerprint.test.ts`), no `CHECKSUM TABLE`. Detalle: [`database/MARIADB.md` § 6](database/MARIADB.md).
 
 Los scripts `npm run db:test` / `db:reset` son del esquema PostgreSQL **histórico**.
 
