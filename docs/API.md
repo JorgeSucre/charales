@@ -383,7 +383,7 @@ Angular :4200 ──/api, /auth, /health──▶ proxy de ng serve (proxy.conf.
   borra la sesión local y lleva al login con `expired=1`.
 - **Mismo origen:** el navegador sólo habla con `:4200`; el proxy reenvía esos prefijos, así que la cookie viaja sola
   (sin CORS ni `withCredentials`). En producción el build debe servirse en el mismo origen que la API, o en el mismo
-  host con la API en otro puerto: `npm run build:servidor` fija `CHARALES_API_URL`, `apiUrlInterceptor` añade
+  host con la API en otro puerto: `npm run build:servidor` cambia `src/app/core/config/deployment.ts` por `deployment.servidor.ts`, `apiUrlInterceptor` añade
   `withCredentials` y la API responde CORS sólo al origen de `APP_URL` ([`DEPLOYMENT.md`](../DEPLOYMENT.md)).
 - **Pruebas del frontend:** usan `baseProviders` (sin la API): los servicios corren sobre `MockDb`, que es el mismo
   código que ejecuta la API. El lado del servidor lo prueban `api/*.test.ts` sobre MariaDB.

@@ -53,7 +53,12 @@
             },
             "servidor": {
               "outputPath": { "base": "dist/servidor", "browser": "" },
-              "define": { "CHARALES_API_URL": "'http://45.80.152.66:3002'" },
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/config/deployment.ts",
+                  "with": "src/app/core/config/deployment.servidor.ts"
+                }
+              ],
               "assets": [
                 { "glob": "**/*", "input": "public" },
                 { "glob": ".htaccess", "input": "deploy/servidor", "output": "/" }

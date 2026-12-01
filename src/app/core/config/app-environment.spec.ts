@@ -19,7 +19,7 @@ describe('build configuration (core/config/app-environment.ts)', () => {
     expect(TestBed.inject(APP_ENVIRONMENT)).toBe('development');
   });
 
-  it('without CHARALES_API_URL the API is on the same origin', () => {
+  it('without a deployment replacement the API is on the same origin', () => {
     expect(API_URL).toBe('');
   });
 });

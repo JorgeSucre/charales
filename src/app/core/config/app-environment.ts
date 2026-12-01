@@ -1,16 +1,18 @@
 import { InjectionToken } from '@angular/core';
 
 /**
- * Build-time configuration of the frontend: the only place that reads the constants angular.json `define` sets.
- * Everything here is public (it ships in the JavaScript bundle): never a secret.
+ * Build-time configuration of the frontend, read only here. Everything is public (it ships in the bundle): no secrets.
+ * Two independent axes, each set by ONE kind of angular.json option so configurations compose in any order:
  *
- *   CHARALES_ENV      production (default, no define) · demo (`--configuration production,demo`) · development (ng serve)
- *   CHARALES_API_URL  where the API is when it is not on the same origin (`servidor` configuration)
+ *   environment (`define` CHARALES_ENV)   production (default, no define) · demo · development (ng serve)
+ *   deployment  (`fileReplacements`)      where the API is: deployment.ts (same origin) · deployment.servidor.ts
  *
- * The environment comes only from the build: never from the hostname, the URL or the browser.
+ * e.g. `production,demo`, `production,servidor`, `production,servidor,demo`. Angular replaces a whole `define` (or
+ * `fileReplacements`) object when it merges configurations: never use the other axis' option in a configuration
+ * (api/angular-config.test.ts checks it). The environment comes only from the build: never from the hostname, the URL
+ * or the browser.
  */
 declare const CHARALES_ENV: string | undefined;
-declare const CHARALES_API_URL: string | undefined;
 
 export const APP_ENVIRONMENTS = ['production', 'demo', 'development'] as const;
 export type AppEnvironment = (typeof APP_ENVIRONMENTS)[number];
@@ -26,8 +28,5 @@ export const APP_ENVIRONMENT = new InjectionToken<AppEnvironment>('APP_ENVIRONME
   factory: () => parseAppEnvironment(typeof CHARALES_ENV === 'string' ? CHARALES_ENV : undefined),
 });
 
-/**
- * Where the API is when the app is served apart from it (Apache + PM2, DEPLOYMENT.md): set at build time by the
- * `servidor` configuration. Empty = same origin (dev-server proxy, Apache or nginx in front of the API).
- */
-export const API_URL = typeof CHARALES_API_URL === 'string' ? CHARALES_API_URL : '';
+/** Where the API is: '' = same origin; the `servidor` deployment points it to its own origin (deployment.*.ts). */
+export { API_URL } from './deployment';
