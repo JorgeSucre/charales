@@ -8,6 +8,10 @@ La arquitectura y el endurecimiento del servidor son los de [`ORBSTACK_DEMO.md`]
 [`PROCEDIMIENTO_PRODUCCION.md`](PROCEDIMIENTO_PRODUCCION.md) (API bajo systemd, Apache delante, MariaDB sin TCP,
 cuentas separadas). Esta guía sólo cambia lo que hace oficial a la instalación.
 
+Para instalar en otro servidor sin el repositorio: el paquete de `sh deploy/produccion/empaquetar.sh` y su
+[`README-INSTALACION.md`](../../deploy/produccion/README-INSTALACION.md) (frontend compilado, API con sus dependencias
+de producción, plantillas genéricas y scripts `bin/`, sin la semilla de pruebas).
+
 ## 1. Qué build y qué configuración
 
 | Pieza           | Oficial                                                                                      | No usar                                                                                             |

@@ -1,0 +1,7 @@
+# /etc/my.cnf.d/charales.cnf — MariaDB 10.6+ (probado con 10.11). Sin TCP: la API usa el socket (DB_SOCKET).
+# Si MariaDB está en otra máquina: quita skip-networking, usa bind-address y DB_HOST/DB_PORT.
+[mysqld]
+skip-networking
+event_scheduler=ON
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
