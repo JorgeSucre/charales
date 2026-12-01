@@ -21,6 +21,7 @@ import { TutorService } from './features/tutors/tutor.service';
 import { UniformService } from './features/uniforms/uniform.service';
 import { RoleService } from './features/users/role.service';
 import { UserService } from './features/users/user.service';
+import { SEEDED_MOCK_DB } from './core/data/mock-db.seed';
 
 /**
  * Independent security tests. Expectations are written by hand from the backlog's role matrix — they do NOT derive
@@ -38,7 +39,7 @@ describe('authorization (independent expectations)', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 7, 12, 0));
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: baseProviders });
+    TestBed.configureTestingModule({ providers: [...baseProviders, SEEDED_MOCK_DB] });
   });
   afterEach(() => vi.useRealTimers());
 

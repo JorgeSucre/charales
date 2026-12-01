@@ -9,6 +9,7 @@
 import '@angular/compiler';
 import { Injectable, Injector, ɵINJECTOR_SCOPE as INJECTOR_SCOPE } from '@angular/core';
 import { MockDb, type OutboxMessage } from '../../src/app/core/data/mock-db';
+import { seedTables as seedData } from '../../src/app/core/data/mock-db.seed';
 import { SessionStore, type AuthUser } from '../../src/app/core/auth/session.store';
 import { ForbiddenError } from '../../src/app/core/auth/authorization.service';
 import { MailerService } from '../../src/app/core/services/mailer.service';
@@ -78,9 +79,12 @@ export async function runDomain(input: {
   return { result, tables, outbox };
 }
 
-/** The MockDb seed (demo data of the frontend): tables keyed like MockDb, for the demo loader and the tests. */
+/**
+ * The test seed (src/app/core/data/mock-db.seed.ts) over MockDb's own catalog (roles, permissions): tables keyed like
+ * MockDb, for the demo loader and the tests. The application bundle never imports the seed.
+ */
 export function seedTables(): Tables {
-  const db = new ServerDb() as unknown as Tables;
+  const db = Object.assign(new ServerDb(), seedData()) as unknown as Tables;
   return Object.fromEntries(Object.entries(db).filter(([, v]) => Array.isArray(v))) as Tables;
 }
 

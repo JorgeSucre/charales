@@ -24,6 +24,7 @@ import { TutorService } from './features/tutors/tutor.service';
 import { UniformService } from './features/uniforms/uniform.service';
 import { RoleService } from './features/users/role.service';
 import { UserService } from './features/users/user.service';
+import { SEEDED_MOCK_DB } from './core/data/mock-db.seed';
 
 const get = TestBed.inject.bind(TestBed);
 const login = (who: string) => get(AuthService).login(`${who}@example.com`, 'demo1234');
@@ -36,6 +37,7 @@ describe('domain rules by HU', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 7, 12, 0));
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [SEEDED_MOCK_DB] }); // the fictitious test data
   });
   afterEach(() => {
     expect(integrityViolations(db())).toEqual([]);

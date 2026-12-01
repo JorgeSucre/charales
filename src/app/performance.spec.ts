@@ -5,6 +5,7 @@ import { CategoryService } from './core/services/category.service';
 import { PlayerService } from './core/services/player.service';
 import { BillingService } from './features/billing/billing.service';
 import { ReportService } from './features/reports/report.service';
+import { SEEDED_MOCK_DB } from './core/data/mock-db.seed';
 
 /**
  * HU-075: reproducible timing of the main queries over a large dataset (5 000 players, 20 000 charges,
@@ -98,6 +99,7 @@ describe('performance (HU-075)', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 7, 12, 0));
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [SEEDED_MOCK_DB] }); // the fictitious test data
   });
   afterEach(() => vi.useRealTimers());
 

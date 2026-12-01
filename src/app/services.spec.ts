@@ -12,6 +12,7 @@ import { UniformService } from './features/uniforms/uniform.service';
 import { UserService } from './features/users/user.service';
 import { VenueService } from './features/venues/venue.service';
 import { monthGrid } from './shared/dates';
+import { SEEDED_MOCK_DB } from './core/data/mock-db.seed';
 
 /** Service-level business rules not covered elsewhere (audit 2026-10-07 § H). MockDb stays consistent after each. */
 const get = TestBed.inject.bind(TestBed);
@@ -23,6 +24,7 @@ describe('service rules', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 7, 12, 0));
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [SEEDED_MOCK_DB] }); // the fictitious test data
   });
   afterEach(() => {
     expect(integrityViolations(get(MockDb))).toEqual([]);
