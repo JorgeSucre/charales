@@ -443,12 +443,14 @@ a:hover {
   background: var(--surface-2);
 }
 
-main {
+/* The shell's <main> (its grid area). Scoped: the auth pages' <main class="auth-box"> lives in .auth-shell, a grid
+   without named areas, where grid-area: main created an implicit column and row and pushed the card right and down. */
+.layout > main {
   grid-area: main;
   padding: var(--space-6) var(--space-8) var(--space-8);
   min-width: 0;
 }
-main:focus {
+.layout > main:focus {
   outline: none;
 }
 
@@ -691,7 +693,7 @@ a.card:hover {
     z-index: 39;
     background: rgb(15 23 42 / 0.45);
   }
-  main {
+  .layout > main {
     padding: var(--space-4);
   }
 }
@@ -765,6 +767,12 @@ textarea {
 }
 select {
   min-height: 2.5rem;
+}
+/* One height for every single-line control. Text, date and select fields measured 41, 43 and 40 px, so in a row that
+   aligns them at the bottom (.filters) their labels did not line up. Multi-line and choice controls keep theirs. */
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color']),
+select:not([multiple]) {
+  height: 2.625rem;
 }
 input::placeholder,
 textarea::placeholder {
@@ -1317,7 +1325,7 @@ dialog.prompt-dialog[open]:not(:modal) {
   .layout {
     display: block;
   }
-  main {
+  .layout > main {
     padding: 0;
     max-width: none;
   }

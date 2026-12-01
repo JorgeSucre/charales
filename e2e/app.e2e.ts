@@ -765,6 +765,65 @@ test('the production headers are really applied here, and the app works under it
   assert.deepEqual(page.errors(), []);
 });
 
+test('login, forgot password: the card is centred at every size (no implicit grid column from the shell main rule)', async () => {
+  await logoutAll();
+  for (const [w, h] of [
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1080],
+    [768, 1024],
+    [375, 812],
+  ] as const) {
+    await page.size(w, h);
+    for (const path of ['/login', '/forgot-password']) {
+      await page.goto(`${app}${path}`);
+      await page.until(`document.querySelector('.auth-box')`);
+      const box = await page.eval<{
+        l: number;
+        r: number;
+        t: number;
+        b: number;
+        w: number;
+      }>(`(() => {
+        const r = document.querySelector('.auth-box').getBoundingClientRect();
+        return { l: r.left, r: innerWidth - r.right, t: r.top, b: innerHeight - r.bottom, w: r.width };
+      })()`);
+      assert.ok(
+        Math.abs(box.l - box.r) <= 1,
+        `${path} ${w}×${h}: izquierda ${box.l} / derecha ${box.r}`,
+      );
+      if (box.t > 0 && box.b > 0)
+        assert.ok(
+          Math.abs(box.t - box.b) <= 1,
+          `${path} ${w}×${h}: arriba ${box.t} / abajo ${box.b}`,
+        );
+      assert.equal(
+        Math.round(box.w),
+        Math.min(420, w - 32),
+        `${path} ${w}×${h}: ancho de la tarjeta`,
+      );
+    }
+  }
+  await page.size(1280, 900);
+});
+
+test('filter bars: labels on one line and every single-line control of the same height (text, date, select)', async () => {
+  await login('admin@example.com');
+  for (const path of ['/admin/billing/statement', '/admin/players']) {
+    await page.goto(`${app}${path}`);
+    await page.until(`document.querySelector('main .filters label')`);
+    const row = await page.eval<{ labels: number[]; heights: number[] }>(`(() => {
+      const labels = [...document.querySelectorAll('main .filters > label')].filter((l) => l.querySelector('input, select'));
+      return { labels: labels.map((l) => Math.round(l.getBoundingClientRect().top)),
+        heights: labels.map((l) => Math.round(l.querySelector('input, select').getBoundingClientRect().height)) };
+    })()`);
+    assert.ok(row.labels.length >= 3, path);
+    assert.equal(new Set(row.labels).size, 1, `${path}: etiquetas ${row.labels}`);
+    assert.equal(new Set(row.heights).size, 1, `${path}: alturas ${row.heights}`);
+  }
+});
+
 test('brand icons: every icon and the manifest that index.html links exist in the build and are the Charales crest', async () => {
   // The static server answers index.html for a missing file: a 200 proves nothing, so the bytes are checked.
   const get = async (href: string) => {
