@@ -94,9 +94,9 @@ Ningún secreto está en el repositorio ni en el Mac.
   caracteres): `charales_app` (`SELECT, INSERT, UPDATE, DELETE`: la API; **verificado** que basta, F5-13),
   `charales_admin` (privilegios de esquema: `db:setup`), `charales_backup` (lectura para el volcado).
 - `root` sólo por socket (`unix_socket`); sin usuarios anónimos ni base `test`. Hora `CST`, como la CI.
-- Bases que dejaron las pruebas (las suites las conservan por diseño): 71 `ef_*`, `escuela_futbol_ensayo` y
-  `escuela_futbol_ensayo_e47ba4b` (ensayos de restauración). Sólo datos ficticios; se borran cuando el responsable lo
-  autorice, no automáticamente.
+- Sin bases de prueba: las 106 `ef_*` y los ensayos `escuela_futbol_ensayo` y `escuela_futbol_ensayo_e47ba4b` se
+  borraron el 2026-12-01 con autorización (inventario y registro en `/root/limpieza-20261201-091522.log*`). Para no
+  volver a llenar este servidor, las suites se ejecutan contra un `mariadbd` aislado (datadir y socket en `/var/tmp`).
 
 ## 6. Variables de la API (`/etc/charales/api.env`)
 
@@ -255,9 +255,10 @@ No hecho: E2E en la VM (no hay Chrome) y Postman (sin CLI). Validación visual s
   un dispositivo físico de la red (`http://IP-DEL-MAC/` no debe cargar). El cortafuegos de macOS está desactivado.
 - `https://charales.orb.local`: proxy HTTPS automático de OrbStack (`network.https`); la página carga, el login no.
 - La máquina ve los archivos del Mac (`isolated: false`); la API no (`InaccessiblePaths`).
-- `app.start_at_login=false`: tras reiniciar el Mac, hay que abrir OrbStack.
 - Apache no limita peticiones por cliente como `limit_req` de nginx; quedan los límites de intentos de la API.
 - Sin HTTPS: cookie sin `Secure`; tráfico en claro dentro del Mac.
 - La VM puede detenerse desde fuera (app de OrbStack, `orb stop`): el 2026-12-01 a las 08:40 recibió un apagado limpio
   (`SIGRTMIN+4`) que no vino de esta sesión; al volver a arrancar, todo se recuperó solo.
-- `api/test-db.ts` y `api/setup.test.ts` siguen usando `CHECKSUM TABLE` para «nada cambió»: mismo riesgo latente.
+- OrbStack restaura el último estado de la máquina: abre solo al iniciar sesión (`app.start_at_login=true`) y
+  arranca `charales` si estaba encendida al cerrarse; si alguien la detuvo (`orb stop charales`), sigue detenida hasta
+  `orb start charales`.
