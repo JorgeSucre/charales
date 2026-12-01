@@ -17,6 +17,11 @@ import { createPool } from './server.ts';
 if (import.meta.main) {
   try {
     const devSeed = process.argv.includes('--dev-seed');
+    // An official installation never receives fictitious data, not even by a mistyped command (docs/deployment).
+    if ((devSeed || process.argv.includes('--demo')) && process.env['NODE_ENV'] === 'production')
+      throw new SetupError(
+        'Con NODE_ENV=production no se cargan datos ficticios (--demo, --dev-seed). Para el primer administrador: npm run db:admin.',
+      );
     // Refused before setupDatabase: a database with users or players is left exactly as it was (loadDevSeed checks
     // again, under lock, inside its own transaction).
     if (devSeed && (await existingRows(process.env)) > 0) throw new SetupError(NOT_EMPTY);

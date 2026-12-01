@@ -121,6 +121,20 @@ const devSeedCli = (name: string) =>
     encoding: 'utf8',
   });
 
+test('an official installation (NODE_ENV=production) refuses --demo and --dev-seed before touching the database', () => {
+  const name = `${FRESH}_prod`;
+  for (const flag of ['--demo', '--dev-seed']) {
+    const cli = spawnSync(process.execPath, ['api/setup.ts', flag], {
+      cwd: new URL('../', import.meta.url),
+      env: { ...env(name), NODE_ENV: 'production' },
+      encoding: 'utf8',
+    });
+    assert.equal(cli.status, 1, flag);
+    assert.match(cli.stderr, /no se cargan datos ficticios/, flag);
+    assert.doesNotMatch(cli.stdout, /esquema|migraciones/, `${flag}: nothing ran`);
+  }
+});
+
 test('db:mariadb:dev-seed is db:setup -- --dev-seed; these tests only use ef_* databases', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   // The old script piped all of 010 (initial matrix included, INSERT IGNORE) and 020 with `sh`, on any database.
