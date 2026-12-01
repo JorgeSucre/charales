@@ -518,7 +518,8 @@ test('side menu: compact mode on desktop (remembered) and tablet, tooltips, coll
   await page.eval(`localStorage.removeItem('charales.nav.rail')`);
   await page.goto(`${app}/sports/categories`);
   await page.until(settled);
-  assert.equal(await width('.sidenav'), 240);
+  // 248 px: the expanded column of .layout since the sidebar redesign of 234a979 (src/styles.css); compact is 4.5rem.
+  assert.equal(await width('.sidenav'), 248);
   assert.equal(
     await page.eval<string>(
       `document.querySelector('.nav-group.current .nav-section').getAttribute('aria-expanded')`,
