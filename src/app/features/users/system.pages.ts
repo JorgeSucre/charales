@@ -697,8 +697,8 @@ export class AuditPage {
     loader: ({ params }) => this.service.list(params),
   });
 
-  moduleLabel(mod: string): string {
-    return MODULE_LABELS[mod] ?? mod;
+  moduleLabel(mod: string | null): string {
+    return mod ? (MODULE_LABELS[mod] ?? mod) : '—';
   }
 
   actionTone(action: string): string {
