@@ -243,7 +243,15 @@ export class ConceptsPage {
 @Component({
   selector: 'app-charges-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, LoadState, MoneyPipe, Paginator, SubmissionAlert, PromptDialog],
+  imports: [
+    FormsModule,
+    RouterLink,
+    LoadState,
+    MoneyPipe,
+    Paginator,
+    SubmissionAlert,
+    PromptDialog,
+  ],
   template: `
     <div class="page-head">
       <div>
@@ -367,7 +375,8 @@ export class ConceptsPage {
       ><ng-template>
         <div class="list-meta">
           <p class="muted">
-            Mostrando <strong class="tabular">{{ (charges.value()?.items ?? []).length }}</strong> de
+            Mostrando
+            <strong class="tabular">{{ (charges.value()?.items ?? []).length }}</strong> de
             <strong class="tabular">{{ charges.value()?.total }}</strong> cargos
           </p>
         </div>
@@ -458,11 +467,7 @@ export class ChargesPage {
   protected period = signal('');
   protected page = signal(1);
   protected hasFilters = computed(
-    () =>
-      !!this.query().trim() ||
-      !!this.status() ||
-      this.conceptId() !== null ||
-      !!this.period(),
+    () => !!this.query().trim() || !!this.status() || this.conceptId() !== null || !!this.period(),
   );
   protected charges = resource({
     params: () => ({

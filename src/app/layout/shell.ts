@@ -106,7 +106,8 @@ export function activeNavPath(url: string, paths: readonly string[]): string | n
             </summary>
             <div class="menu">
               <p class="menu-head">
-                <strong>{{ user.displayName }}</strong><small>{{ roles() }}</small>
+                <strong>{{ user.displayName }}</strong
+                ><small>{{ roles() }}</small>
               </p>
               <a routerLink="/account/password">Cambiar contraseña</a>
               <button type="button" class="link" (click)="logout()">Salir</button>

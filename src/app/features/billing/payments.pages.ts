@@ -873,8 +873,8 @@ export class StatementPage {
       <div>
         <h1>Adeudos</h1>
         <p class="page-subtitle">
-          Saldos abiertos por jugador con contacto familiar prioritario y acceso directo al estado de
-          cuenta.
+          Saldos abiertos por jugador con contacto familiar prioritario y acceso directo al estado
+          de cuenta.
         </p>
       </div>
     </div>

@@ -210,9 +210,7 @@ import { ENROLLMENT_LABELS, EnrollmentService, EnrollmentView } from './enrollme
                       <span class="tag {{ chargeTone[e.charge.status] }}">{{
                         chargeLabels[e.charge.status]
                       }}</span>
-                      <div class="cell-sub tabular">
-                        Saldo {{ e.charge.balanceCents | money }}
-                      </div>
+                      <div class="cell-sub tabular">Saldo {{ e.charge.balanceCents | money }}</div>
                     } @else {
                       <span class="muted">—</span>
                     }

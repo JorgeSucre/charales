@@ -36,8 +36,8 @@ type Action = { kind: 'reschedule' | 'result'; match: MatchView };
       <div>
         <h1>Partidos</h1>
         <p class="page-subtitle">
-          Calendario de encuentros por competencia, sedes, reprogramaciones, resultados y catálogo de
-          rivales.
+          Calendario de encuentros por competencia, sedes, reprogramaciones, resultados y catálogo
+          de rivales.
         </p>
       </div>
       @if (auth.can('partidos.crear')) {
@@ -145,7 +145,9 @@ type Action = { kind: 'reschedule' | 'result'; match: MatchView };
           >Contacto
           <input name="ocontact" [(ngModel)]="opponentContact" placeholder="Teléfono o responsable"
         /></label>
-        <p class="field-hint">{{ (opponents.value() ?? []).length }} rivales activos registrados.</p>
+        <p class="field-hint">
+          {{ (opponents.value() ?? []).length }} rivales activos registrados.
+        </p>
         <div class="actions">
           <button type="submit" [disabled]="submission.busy() || !opponentName">
             {{ submission.busy() ? 'Guardando…' : 'Agregar rival' }}
@@ -538,10 +540,7 @@ export class MatchesPage {
     });
     if (!reason) return;
     if (
-      await this.submission.run(
-        () => this.service.cancel(match.id, reason),
-        'Partido cancelado.',
-      )
+      await this.submission.run(() => this.service.cancel(match.id, reason), 'Partido cancelado.')
     )
       this.matches.reload();
   }
@@ -549,7 +548,9 @@ export class MatchesPage {
   async apply(a: Action): Promise<void> {
     if (a.kind === 'reschedule' && !this.form.text.trim()) {
       this.actionError.set('Ingresa el motivo de la reprogramación.');
-      this.actionFormEl()?.nativeElement.querySelector<HTMLInputElement>('input[name=reason]')?.focus();
+      this.actionFormEl()
+        ?.nativeElement.querySelector<HTMLInputElement>('input[name=reason]')
+        ?.focus();
       return;
     }
     this.actionError.set(null);

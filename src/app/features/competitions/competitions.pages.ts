@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, numberAttribute, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  numberAttribute,
+  resource,
+  signal,
+} from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -412,7 +420,11 @@ export class CompetitionsPage {
                       >
                       @if (auth.can('competencias.editar') && p.status !== 'BAJA') {
                         <form class="inline-row" (ngSubmit)="join(p.id)" novalidate>
-                          <select name="player" [(ngModel)]="playerId" aria-label="Jugador elegible">
+                          <select
+                            name="player"
+                            [(ngModel)]="playerId"
+                            aria-label="Jugador elegible"
+                          >
                             <option [ngValue]="null">Jugador de {{ p.categoryName }}…</option>
                             @for (e of eligible.value() ?? []; track e.id) {
                               <option [ngValue]="e.id">{{ e.name }}</option>

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
@@ -166,7 +173,9 @@ const toInput = (v: string | null) => (v ? v.slice(0, 16) : '');
                 <strong>{{ n.audience.join(', ') }}</strong> · Vigencia:
                 <span class="tabular">{{ n.startsAt ? (n.startsAt | date: 'd MMM y') : '—' }}</span>
                 a
-                <span class="tabular">{{ n.endsAt ? (n.endsAt | date: 'd MMM y') : 'sin fin' }}</span>
+                <span class="tabular">{{
+                  n.endsAt ? (n.endsAt | date: 'd MMM y') : 'sin fin'
+                }}</span>
               </p>
               @if (auth.can('avisos.editar')) {
                 <div class="actions">

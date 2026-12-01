@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -261,7 +268,9 @@ export class CoachHomePage {
         >Desde <input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)"
       /></label>
       <label>Hasta <input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" /></label>
-      <button type="button" class="secondary sm" (click)="resetRange()">Últimos y próx. 14 días</button>
+      <button type="button" class="secondary sm" (click)="resetRange()">
+        Últimos y próx. 14 días
+      </button>
     </div>
     <app-load-state [res]="sessions" emptyText="Sin sesiones en el rango seleccionado."
       ><ng-template>

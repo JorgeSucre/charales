@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
@@ -453,7 +460,9 @@ export class UsersPage {
                             <td class="matrix-role-cell">
                               <label
                                 class="check matrix-check"
-                                [title]="isProtected(r.name, p) ? 'Permiso protegido del rol base' : ''"
+                                [title]="
+                                  isProtected(r.name, p) ? 'Permiso protegido del rol base' : ''
+                                "
                               >
                                 <input
                                   type="checkbox"
@@ -636,7 +645,8 @@ export class PermissionsPage {
       ><ng-template>
         <div class="list-meta">
           <p class="muted">
-            Mostrando <strong class="tabular">{{ (entries.value()?.items ?? []).length }}</strong> de
+            Mostrando
+            <strong class="tabular">{{ (entries.value()?.items ?? []).length }}</strong> de
             <strong class="tabular">{{ entries.value()?.total ?? 0 }}</strong> registros
           </p>
         </div>
