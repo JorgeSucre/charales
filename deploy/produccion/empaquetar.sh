@@ -116,7 +116,7 @@ size() { du -sh "$OUT/$1" | cut -f1; }
   echo "- TLS no se configura aquí: la plantilla de Apache es HTTP; con HTTPS, \`APP_URL=https://…\` y sin \`COOKIE_SECURE=false\`."
   echo "- La plantilla de Nginx no se probó con \`nginx -t\` en esta entrega; la de Apache sí (AlmaLinux 9)."
   echo "- Respaldos: no se borran solos ni se copian fuera del servidor."
-  echo "- El bundle contiene la frase del aviso «Instalación de demostración con datos ficticios.» de la pantalla de acceso: sólo se muestra con el entorno \`demo\` (APP_ENVIRONMENT, probado en environment-notes.spec.ts); en producción nunca aparece." 
+  echo "- El bundle contiene la frase del aviso «Instalación de demostración con datos ficticios.» de la pantalla de acceso: sólo se muestra con el entorno \`demo\` (APP_ENVIRONMENT, probado en environment-notes.spec.ts); en producción nunca aparece."
   echo
   echo "Integridad: \`sha256sum -c SHA256SUMS\` (todos los archivos salvo SHA256SUMS)."
 } > "$OUT/MANIFEST.md"
