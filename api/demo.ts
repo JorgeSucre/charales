@@ -10,7 +10,7 @@
  */
 import type { Pool } from 'mariadb';
 import { hashPassword } from './auth.ts';
-import { domain, unitOfWork, type Tables } from './rpc.ts';
+import { testSeed, unitOfWork, type Tables } from './rpc.ts';
 import { createPool } from './server.ts';
 
 const SECURITY = ['roles', 'permissions', 'rolePermissions'];
@@ -27,7 +27,7 @@ export function grantsOf(tables: Tables): string[] {
 }
 
 export async function loadDemo(db: Pool): Promise<void> {
-  const seed = (await domain).seedTables();
+  const seed = (await testSeed()).seedTables();
   const hash = await hashPassword('demo1234');
   await unitOfWork(db, async (tables) => {
     if (tables['users']!.length || tables['players']!.length)

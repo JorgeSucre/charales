@@ -16,7 +16,7 @@
     "db:test": "sh db/scripts/test.sh",
     "db:mariadb:test-backup": "sh db/mariadb/scripts/test-backup-restore.sh",
     "db:mariadb:dev-seed": "npm run db:setup -- --dev-seed",
-    "api:build": "esbuild api/domain/index.ts --bundle --platform\u003dnode --format\u003desm --packages\u003dexternal --tsconfig\u003dtsconfig.json --outfile\u003dapi/.build/domain.mjs --log-level\u003dwarning",
+    "api:build": "esbuild api/domain/index.ts --bundle --platform\u003dnode --format\u003desm --packages\u003dexternal --tsconfig\u003dtsconfig.json --outfile\u003dapi/.build/domain.mjs --log-level\u003dwarning \u0026\u0026 esbuild api/domain/seed.ts --bundle --platform\u003dnode --format\u003desm --packages\u003dexternal --tsconfig\u003dtsconfig.json --outfile\u003dapi/.build/seed.mjs --log-level\u003dwarning",
     "db:mariadb:migrate": "sh db/mariadb/scripts/migrate.sh",
     "db:mariadb:demo": "npm run api:build \u0026\u0026 node --env-file-if-exists\u003d.env api/demo.ts",
     "e2e": "npm run build \u0026\u0026 npm run api:build \u0026\u0026 node --env-file-if-exists\u003d.env --test e2e/*.e2e.ts",

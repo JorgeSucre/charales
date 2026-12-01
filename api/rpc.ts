@@ -36,7 +36,6 @@ interface Domain {
     tables: Tables;
     outbox: { to: string; subject: string; body: string }[];
   }>;
-  seedTables(): Tables;
   isForbidden(e: unknown): boolean;
 }
 
@@ -44,6 +43,13 @@ interface Domain {
 export const domain: Promise<Domain> = import(
   new URL('./.build/domain.mjs', import.meta.url).href
 ) as Promise<Domain>;
+
+/**
+ * The fictitious test seed (api/domain/seed.ts → .build/seed.mjs), loaded only on demand: by `db:setup -- --demo` and
+ * the tests. The production server never asks for it, and the official package does not ship it.
+ */
+export const testSeed = (): Promise<{ seedTables(): Tables }> =>
+  import(new URL('./.build/seed.mjs', import.meta.url).href) as Promise<{ seedTables(): Tables }>;
 
 /** Per database, so test and development databases on one server don't wait for each other. */
 const LOCK = 'charales_domain:';
