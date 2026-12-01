@@ -26,7 +26,8 @@
     "db:access-link": "node --env-file-if-exists\u003d.env api/access-link.ts",
     "db:datos-personales": "node --env-file-if-exists\u003d.env api/datos-personales.ts",
     "test:all": "ng test --watch\u003dfalse \u0026\u0026 npm run api:typecheck \u0026\u0026 npm run api:test",
-    "build:servidor": "ng build --configuration production,servidor"
+    "build:servidor": "ng build --configuration production,servidor",
+    "build:demo": "ng build --configuration production,demo"
   },
   "private": true,
   "packageManager": "npm@11.20.0",

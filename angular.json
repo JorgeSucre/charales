@@ -59,7 +59,11 @@
                 { "glob": ".htaccess", "input": "deploy/servidor", "output": "/" }
               ]
             },
+            "demo": {
+              "define": { "CHARALES_ENV": "'demo'" }
+            },
             "development": {
+              "define": { "CHARALES_ENV": "'development'" },
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
