@@ -1316,6 +1316,62 @@ dialog.prompt-dialog[open]:not(:modal) {
   margin: 14mm;
 }
 
+/* Touch screens (a coarse primary pointer: phones, tablets): every interactive element gets a 44 × 44 px target
+   (WCAG 2.5.5). Desktop sizes do not change. Inline links inside text keep their size. */
+@media (pointer: coarse) {
+  button:not(.link),
+  summary,
+  select:not([multiple]),
+  input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color']) {
+    min-height: 2.75rem;
+  }
+  input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color']),
+  select:not([multiple]) {
+    height: 2.75rem;
+  }
+  .icon-button,
+  .dialog-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .password-toggle {
+    width: 2.75rem;
+    min-height: 2.5rem;
+  }
+  td a,
+  td button.link,
+  .dialog-actions button,
+  .pager-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  /* Rows of 44 px, and the links in them take the whole row height as their touch area without making it taller. */
+  td {
+    padding-block: 0.6875rem;
+  }
+  td a,
+  td button.link {
+    margin-block: -0.6875rem;
+  }
+  .sidenav a,
+  .nav-section,
+  label.check {
+    min-height: 2.75rem;
+  }
+  .sidenav a {
+    display: flex;
+    align-items: center;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
 @media print {
   body {
     background: #ffffff;

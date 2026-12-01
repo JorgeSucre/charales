@@ -806,6 +806,34 @@ test('lists on a phone: the table scrolls inside its frame with a scroll hint, t
   await page.size(1280, 900);
 });
 
+test('touch screens: every control, table action and menu entry of a list page is at least 44 × 44 px', async () => {
+  await login('admin@example.com');
+  await page.touch(true);
+  try {
+    await page.size(375, 812);
+    for (const path of ['/admin/players', '/admin/coaches', '/admin/billing/receipts']) {
+      await page.goto(`${app}${path}`);
+      await page.until(`document.querySelector('main tbody tr')`);
+      const small = await page.eval<string[]>(`(() => {
+        const vis = (e) => e.offsetParent !== null && e.getBoundingClientRect().width > 0;
+        const sel = 'main button, main td a, main summary, main select, main input:not([type=hidden]), main label.check, .topbar button, .topbar summary';
+        return [...document.querySelectorAll(sel)].filter(vis).filter((e) => !(e.matches('button.link') && !e.closest('td')))
+          .filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; })
+          .map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30));
+      })()`);
+      assert.deepEqual(small, [], `${path}: menores de 44 px`);
+      assert.equal(
+        await page.eval<number>(`document.documentElement.scrollWidth - innerWidth`),
+        0,
+        `${path}: sin scroll horizontal`,
+      );
+    }
+  } finally {
+    await page.touch(false);
+    await page.size(1280, 900);
+  }
+});
+
 test('in-app confirmation of a destructive action: Volver and Escape change nothing, a double click acts once, focus returns', async () => {
   // Its own Chrome, like HU-010: in the long-lived tab shared by the whole suite, a real Escape key press stopped
   // reaching the page after the tests before it (it passes alone and next to any one of them).
