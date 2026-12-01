@@ -41,6 +41,10 @@ DB_SOCKET=/var/lib/mysql/mysql.sock DB_NAME=escuela_futbol DB_USER=charales_admi
   NODE_ENV=production npm run db:setup
 ```
 
+En una release ya activada (`npm prune --omit=dev`, sin esbuild), `npm run db:setup` falla al compilar: usa
+`node api/setup.ts` con las mismas variables, que hace lo mismo sobre `api/.build/domain.mjs` ya construido. Lo mismo
+para `npm run db:admin` → `node api/create-admin.ts`.
+
 Resultado esperado: esquema base, migraciones 001–010, matriz de permisos (106 filas) y
 `usuarios: 0 · jugadores: 0`. Sólo hay catálogos del sistema: 4 roles, 59 permisos, `version_datos`, `turnos_argon`,
 `correo_cupo`. Comprobación (todo debe ser 0):

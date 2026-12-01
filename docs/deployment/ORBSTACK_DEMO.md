@@ -9,16 +9,16 @@ en lugar de nginx y **HTTP**. Sin PM2 ni Docker. Los archivos de configuración 
 
 **Estado al 2026-12-01** (verificado; detalle en el § 11):
 
-| Qué                       | Estado                                                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Release activa            | `/srv/charales/releases/e47ba4b` (rama `jorgesucre/feat/entornos-y-favicon`), `npm run build:demo`; la anterior, `234a979-api`, se conserva |
-| Datos                     | ficticios de `db:setup -- --demo`; nunca se cargaron datos reales                                                                           |
-| Apache                    | [`deploy/orbstack/apache-charales.conf`](../../deploy/orbstack/apache-charales.conf), endurecido (§ 10)                                     |
-| journald                  | persistente, [`deploy/orbstack/journald-charales.conf`](../../deploy/orbstack/journald-charales.conf)                                       |
-| Servicio de la API        | [`deploy/orbstack/charales-api.service`](../../deploy/orbstack/charales-api.service)                                                        |
-| Endurecimiento de systemd | aplicado: [`charales-api-hardening.conf`](../../deploy/orbstack/charales-api-hardening.conf) (exposición 3.1 «OK»)                          |
-| Red                       | `machines.forward_ports=false` y `expose_ports_to_lan=false`: ningún puerto de la VM en las interfaces del Mac (§ 12)                       |
-| Reversión                 | `/root/revertir-release.sh` (release) · `/root/revertir-endurecimiento.sh` (systemd) · `/root/charales.conf.antes-*` (Apache)               |
+| Qué                       | Estado                                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Release activa            | **versión oficial** `/srv/charales/releases/5c15d69` (`npm run build`, producción); se conservan `e47ba4b` (demo) y `234a979-api`                                                                                              |
+| Datos                     | la API usa **`escuela_futbol_oficial`** (limpia, INSTALACION_OFICIAL.md); `escuela_futbol` (demo, ficticios) intacta, sin uso                                                                                                  |
+| Apache                    | [`deploy/orbstack/apache-charales.conf`](../../deploy/orbstack/apache-charales.conf), endurecido (§ 10)                                                                                                                        |
+| journald                  | persistente, [`deploy/orbstack/journald-charales.conf`](../../deploy/orbstack/journald-charales.conf)                                                                                                                          |
+| Servicio de la API        | [`deploy/orbstack/charales-api.service`](../../deploy/orbstack/charales-api.service)                                                                                                                                           |
+| Endurecimiento de systemd | aplicado: [`charales-api-hardening.conf`](../../deploy/orbstack/charales-api-hardening.conf) (exposición 3.1 «OK»)                                                                                                             |
+| Red                       | `machines.forward_ports=false` y `expose_ports_to_lan=false`: ningún puerto de la VM en las interfaces del Mac (§ 12)                                                                                                          |
+| Reversión                 | **`/root/revertir-oficial.sh`** (vuelve a `e47ba4b` + `escuela_futbol`) · `/root/revertir-endurecimiento.sh` (systemd) · `/root/charales.conf.antes-*` (Apache). `/root/revertir-release.sh` es antiguo: lleva a `234a979-api` |
 
 ## 1. Arquitectura
 
@@ -262,3 +262,32 @@ No hecho: E2E en la VM (no hay Chrome) y Postman (sin CLI). Validación visual s
 - OrbStack restaura el último estado de la máquina: abre solo al iniciar sesión (`app.start_at_login=true`) y
   arranca `charales` si estaba encendida al cerrarse; si alguien la detuvo (`orb stop charales`), sigue detenida hasta
   `orb start charales`.
+
+## 13. Versión oficial activa (2026-12-01)
+
+Activada con autorización, sin tocar la demo:
+
+| Pieza                   | Oficial                                                                                                                                 | Demo (conservada)                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Release                 | `5c15d69`, build `production`                                                                                                           | `e47ba4b`, build `demo`                           |
+| Base                    | `escuela_futbol_oficial`: esquema + migraciones + permisos, sin registros de negocio                                                    | `escuela_futbol`, datos ficticios                 |
+| Cuentas MariaDB         | `charales_oficial_admin` / `_app` (SELECT, INSERT, UPDATE, DELETE) / `_backup`, sólo sobre la base oficial                              | `charales_admin` / `_app` / `_backup`             |
+| Configuración de la API | `/etc/charales/api-oficial.env`, activada por el drop-in [`charales-api-oficial.conf`](../../deploy/orbstack/charales-api-oficial.conf) | `/etc/charales/api.env` (sin cambios)             |
+| Respaldo diario         | [`charales-backup-oficial`](../../deploy/orbstack/charales-backup-oficial.service) 02:45 → `/var/backups/charales-oficial`              | `charales-backup` 02:30 → `/var/backups/charales` |
+| Secretos                | `/etc/charales/oficial/admin.env`, `/etc/charales/backup-oficial/.my.cnf` (600)                                                         | `/etc/charales/…` (sin cambios)                   |
+
+**Primer administrador:** `administracion@charales.local`, creado con una contraseña generada que nadie conoce. El
+acceso se entrega con un enlace de un solo uso (60 min) en `/root/charales-acceso-inicial.txt` (root, 600):
+`orb -m charales -u root cat /root/charales-acceso-inicial.txt`. Al usarlo se fija la contraseña propia; después se
+borra el archivo. Si el enlace venció, el mismo archivo trae el comando para emitir otro.
+
+**Cambiar la contraseña después:** en la app, menú de usuario → «Cambiar contraseña» (pide la actual; cierra las
+demás sesiones). Si se olvidó (sin correo, `MAIL_PROVIDER=none`): un enlace nuevo con `api/access-link.ts` como arriba.
+**Otro correo o más administradores:** Sistema → Usuarios.
+
+**Volver a la demo:** `/root/revertir-oficial.sh` (borra el drop-in, apunta `current` a `e47ba4b`, reinicia y comprueba
+`/health`). La base oficial, sus cuentas y respaldos quedan para volver a activarla.
+
+Bases de ensayo creadas en la activación: `escuela_futbol_oficial_verificacion` (restauración del respaldo oficial,
+con una sede de prueba del CRUD) y la cuenta `charales_verif_app` (sólo sobre esa base). Se pueden borrar con
+autorización.
