@@ -1,0 +1,54 @@
+✔ S00 sesiones (217.950417ms)
+EVID|S01|{"http":{"200":1,"400":4},"errores":["Ya existe una sede con ese nombre."],"filas":1}
+✔ S01 cinco envíos consecutivos del mismo formulario (sede) llegan al servidor (45.706875ms)
+EVID|S02|{"http":{"200":1,"400":9},"errores":["Ya existe una sede con ese nombre."],"filas":1}
+✔ S02 diez altas concurrentes de la misma sede (56.186875ms)
+EVID|S03|{"http":{"200":1,"400":9},"errores":["Posible duplicado: Anadxwkzz Auditoría (J-0007) tiene el mismo nombre y fecha de nacimiento."],"filas":1}
+✔ S03 diez altas concurrentes del mismo jugador (48.409708ms)
+EVID|S04|{"http":{"200":1,"400":9},"errores":["El jugador ya está inscrito en esta temporada."],"inscripciones":1,"cargos_INS":1}
+✔ S04 diez inscripciones concurrentes del mismo jugador en la misma temporada (44.952167ms)
+EVID|S05|{"http":{"200":1,"400":9},"errores":["Posible duplicado: Laura Tutorempmlx ya está registrado como tutor de ese jugador con el mismo contacto."],"filas":1}
+✔ S05 diez altas concurrentes del mismo tutor (mismos datos) (46.282584ms)
+EVID|S06|{"http":{"200":1,"400":4},"errores":["El aviso «Aviso S06 fpzmry» ya se registró hoy con el mismo contenido y destinatarios."],"filas":1}
+✔ S06 cinco altas concurrentes del mismo aviso (25.579791ms)
+EVID|S07|{"http":[200,400],"filas":1}
+✔ S07 reintento de un cargo manual idéntico (respuesta perdida) (18.727583ms)
+EVID|S08|{"http":{"200":2,"400":8},"errores":["El pago excede el adeudo."],"pagos":2,"aplicado_centavos":800,"cargo":{"estado":"PARCIAL","monto_original":"1000.00"}}
+✔ S08 diez pagos concurrentes sobre un cargo de $1,000 (cada uno de $400) (65.411708ms)
+EVID|S09|{"http":[200,400],"pagos_con_misma_referencia":1,"cargo":{"estado":"PARCIAL"}}
+✔ S09 reintento del mismo pago por transferencia (misma referencia) tras respuesta ambigua (31.019166ms)
+EVID|S10|{"http":{"200":2},"esperado":{"telefono":"5511111111","direccion":"Calle Nueva 9"},"final":{"telefono":"5511111111","direccion":null}}
+✔ S10 dos usuarios editan el mismo jugador a partir de la misma lectura (42.081625ms)
+EVID|S11|{"http":{"200":1,"400":1},"errores":["La categoría está llena (3/3); registra una excepción autorizada."],"cupo":3,"vigentes":3}
+✔ S11 dos altas concurrentes en el último cupo de una categoría (60.041208ms)
+EVID|S12|{"http":{"200":1,"400":1},"errores":["El cargo tiene pagos aplicados: cancela primero esos pagos (HU-049)."],"inscripcion":{"estatus":"ACTIVA"},"cargo":{"estado":"PAGADO"},"pagos_aplicados":1}
+✔ S12 cancelar una inscripción y pagar su cargo al mismo tiempo (45.596834ms)
+EVID|S13|{"cliente":"error de red en el cliente: AbortError","filas_tras_abandono":1,"reintento":{"http":400,"body":{"error":"Ya existe una sede con ese nombre."}}}
+✔ S13 el cliente abandona la petición (red caída) y la operación se guarda igual (1835.081458ms)
+EVID|S14|{"http":503,"body":{"error":"El sistema está ocupado. Intenta de nuevo."},"espera_ms":10014,"filas":0}
+✔ S14 candado ocupado más de 10 s: 503 y nada escrito (10022.072375ms)
+EVID|S16|{"rol":"SECRETARIA","permiso":"sedes.crear","antes":200,"concurrentes_con_revocacion":{"200":4},"despues":403}
+✔ S16 revocar un permiso con operaciones del afectado en curso (el servidor manda) (266.92675ms)
+EVID|S17|{"concurrentes_con_desactivacion":{"200":4},"despues":401}
+✔ S17 desactivar una cuenta con peticiones suyas en curso (168.564667ms)
+EVID|S18|{"escrituras_concurrentes":{"200":3,"401":1},"logout":204,"guardadas":3,"escritura_posterior":401}
+✔ S18 cerrar sesión con escrituras en curso (139.994917ms)
+EVID|S19|{"http":{"401":5},"filas":0}
+✔ S19 sesión inactiva (>30 min): peticiones simultáneas (258.45225ms)
+EVID|S20|{"http":{"200":12},"errores":[]}
+✔ S20 doce lecturas simultáneas de una misma sesión (límite por sesión) (51.3085ms)
+EVID|S21|{"pedidas":[1,2,3,4,5],"completadas":[2,3,1,4,5]}
+✔ S21 cinco consultas rápidas sobre registros distintos llegan en otro orden (19.20875ms)
+EVID|S22|{"http":{"401":5,"429":5},"contadores_mayores":[5,5,5],"auditoria_fallidos":5}
+✔ S22 diez intentos simultáneos de contraseña errónea para una cuenta (237.762667ms)
+EVID|S15|{"http":{"204":1,"400":9},"tokens_usados":1}
+Base de prueba conservada: ef_rob_59739_e57d69e4
+✔ S15 (al final: cambia la contraseña de la secretaria) diez confirmaciones concurrentes del mismo enlace de un solo uso (376.192041ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16351.696209

@@ -1,0 +1,161 @@
+✔ ROB-003: the same transfer reference for the same player is registered once, also with 10 requests at once (1322.592708ms)
+✔ ROB-003: legitimate payments still pass — other reference, other method, cash, a sibling, or after cancelling (137.393792ms)
+✔ ROB-004: a manual charge with the same concept and reference for the same player is created once (40.57725ms)
+✔ ROB-004: charges that may legitimately repeat still pass — no reference, other concept or player, or the old one cancelled (79.456625ms)
+✔ ROB-004: the same discount (type, amount, reason) on one charge is applied once; a different one still passes (102.420375ms)
+✔ ROB-005: two people edit the same player from the same reading — the second save is refused, nothing is undone (53.708042ms)
+✔ ROB-005 regression: an update without the original values (older callers) behaves as before (19.604042ms)
+✔ ROB-006: the same tutor (name and contact) registered again for the same child is refused, also with 10 at once (55.404791ms)
+✔ ROB-006: namesakes and shared phones of other families are still valid tutors (37.773125ms)
+✔ ROB-006: the same notice (text, validity, audience) twice the same day is registered once, also with 5 at once (117.227666ms)
+✔ ROB-006: notices that differ (audience, validity, text) or a reminder another day still pass (159.011667ms)
+✖ ROB-005: repeating one's own edit after a lost answer is not «otra persona»: same values, accepted (21.99475ms)
+✖ ROB-006: a tutor with an older twin (registered before the rule) can still be edited (51.994291ms)
+✔ ROB-006: the same phone written with other separators is the same phone (75.809125ms)
+✖ ROB-006: a training session resent by the browser (7 identical requests) is programmed once (56.292959ms)
+✖ ROB-006: the same recurring schedule is created once (59.854042ms)
+✖ ROB-006: the same competition is created once; next season's edition is another one (55.12825ms)
+Base de prueba conservada: ef_rob_17167_78a6bad7
+✖ ROB-006: the same match is scheduled once; without an opponent yet there is no identity and it may repeat (54.382375ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 12
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2765.455916
+
+✖ failing tests:
+
+test at api/robustez.test.ts:439:1
+✖ ROB-005: repeating one's own edit after a lost answer is not «otra persona»: same values, accepted (21.99475ms)
+  AssertionError [ERR_ASSERTION]: {"error":"Otra persona modificó a este jugador mientras lo editabas. Recarga la página para ver sus cambios y vuelve a capturar los tuyos."}
+  
+  400 !== 200
+  
+      at Object.ok (file://<clon>/api/test-db.ts:127:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon>/api/robustez.test.ts:443:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:451:1
+✖ ROB-006: a tutor with an older twin (registered before the rule) can still be edited (51.994291ms)
+  AssertionError [ERR_ASSERTION]: {"error":"Posible duplicado: Laura Historica ya está registrado como tutor de ese jugador con el mismo contacto."}
+  
+  400 !== 200
+  
+      at Object.ok (file://<clon>/api/test-db.ts:127:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon>/api/robustez.test.ts:462:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:498:1
+✖ ROB-006: a training session resent by the browser (7 identical requests) is programmed once (56.292959ms)
+  AssertionError [ERR_ASSERTION]: []
+  + actual - expected
+  
+    {
+  +   '200': 7
+  -   '200': 1,
+  -   '400': 6
+    }
+  
+      at createdOnce (file://<clon>/api/robustez.test.ts:491:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon>/api/robustez.test.ts:509:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 7 },
+    expected: { '200': 1, '400': 6 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:528:1
+✖ ROB-006: the same recurring schedule is created once (59.854042ms)
+  AssertionError [ERR_ASSERTION]: []
+  + actual - expected
+  
+    {
+  +   '200': 7
+  -   '200': 1,
+  -   '400': 6
+    }
+  
+      at createdOnce (file://<clon>/api/robustez.test.ts:491:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 7 },
+    expected: { '200': 1, '400': 6 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:538:1
+✖ ROB-006: the same competition is created once; next season's edition is another one (55.12825ms)
+  AssertionError [ERR_ASSERTION]: []
+  + actual - expected
+  
+    {
+  +   '200': 7
+  -   '200': 1,
+  -   '400': 6
+    }
+  
+      at createdOnce (file://<clon>/api/robustez.test.ts:491:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 7 },
+    expected: { '200': 1, '400': 6 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:558:1
+✖ ROB-006: the same match is scheduled once; without an opponent yet there is no identity and it may repeat (54.382375ms)
+  AssertionError [ERR_ASSERTION]: []
+  + actual - expected
+  
+    {
+  +   '200': 7
+  -   '200': 1,
+  -   '400': 6
+    }
+  
+      at createdOnce (file://<clon>/api/robustez.test.ts:491:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon>/api/robustez.test.ts:571:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 7 },
+    expected: { '200': 1, '400': 6 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

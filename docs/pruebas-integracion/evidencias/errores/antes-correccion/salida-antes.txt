@@ -1,0 +1,34 @@
+✔ INT-010 Categorías: alta en la temporada actual (3518.606375ms)
+✔ INT-011 Sedes: alta y persistencia en sedes (544.1255ms)
+✔ INT-038 API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez (681.978625ms)
+✖ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (575.8705ms)
+Base de prueba conservada: ef_int_70116_b224e3bb
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5819.17325
+
+✖ failing tests:
+
+test at e2e/integracion.e2e.ts:145:3
+✖ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (575.8705ms)
+  AssertionError [ERR_ASSERTION]: una sola petición
+
+  2 !== 1
+
+      at e2e/integracion.e2e.ts:1694:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (e2e/integracion.e2e.ts:150:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

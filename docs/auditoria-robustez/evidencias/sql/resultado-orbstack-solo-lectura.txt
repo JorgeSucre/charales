@@ -1,0 +1,4 @@
+=== escuela_futbol
+ V01 version_datos presente = 1
+=== escuela_futbol_oficial
+ V01 version_datos presente = 1

@@ -1,0 +1,83 @@
+EVID|F1|{"aviso":{"kind":"error","text":"No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."},"peticiones":1,"filas":1}
+✖ F1 ROB-002: 502 después de que la API guardó (Apache real) (2440.663875ms)
+EVID|F2|{"aviso":{"kind":"error","text":"No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo."},"peticiones":7,"filas":1}
+✔ F2 Corte sin respuesta en todos los intentos: reenvíos de Chrome (741.37075ms)
+EVID|F3|{"se_podia_escribir_antes_de_cargar":true,"texto_escrito_perdido":true,"editable_al_cargar":true}
+✖ F3 ROB-010: escribir antes de que cargue el jugador (1674.862ms)
+EVID|F4|{"la_sesion_sigue_en_el_servidor":200,"avisa":false}
+✖ F4 ROB-009: «Salir» sin llegar a la API (1137.422625ms)
+Base de prueba conservada: ef_rob2_17811_1987922d
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6529.792208
+
+✖ failing tests:
+
+test at e2e/zz-f3.e2e.ts:174:3
+✖ F1 ROB-002: 502 después de que la API guardó (Apache real) (2440.663875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /puede que sí se haya guardado/. Input:
+  
+  'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+  
+      at file://<clon>/e2e/zz-f3.e2e.ts:356:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon>/e2e/zz-f3.e2e.ts:179:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    expected: /puede que sí se haya guardado/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at e2e/zz-f3.e2e.ts:174:3
+✖ F3 ROB-010: escribir antes de que cargue el jugador (1674.862ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!(r.enfoca && final !== 'ESCRITO ANTES'))
+  
+      at file://<clon>/e2e/zz-f3.e2e.ts:369:10
+      at async TestContext.<anonymous> (file://<clon>/e2e/zz-f3.e2e.ts:179:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at e2e/zz-f3.e2e.ts:174:3
+✖ F4 ROB-009: «Salir» sin llegar a la API (1137.422625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /No se pudo confirmar el cierre de sesión/. Input:
+  
+  'ESCUELA FORMATIVA CHARALES\n' +
+    '\n' +
+    'Iniciar sesión\n' +
+    '\n' +
+    'Ingresa con tu correo y contraseña para acceder a la plataforma.\n' +
+    '\n' +
+    'Correo electrónico\n' +
+    'Contraseña\n' +
+    'Entrar\n' +
+    '¿Olvidaste tu contraseña?'
+  
+      at file://<clon>/e2e/zz-f3.e2e.ts:378:10
+      at async TestContext.<anonymous> (file://<clon>/e2e/zz-f3.e2e.ts:179:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ESCUELA FORMATIVA CHARALES\n\nIniciar sesión\n\nIngresa con tu correo y contraseña para acceder a la plataforma.\n\nCorreo electrónico\nContraseña\nEntrar\n¿Olvidaste tu contraseña?',
+    expected: /No se pudo confirmar el cierre de sesión/,
+    operator: 'match',
+    diff: 'simple'
+  }

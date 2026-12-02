@@ -1,0 +1,74 @@
+EVID|R02a|{"api_respondio":{"op":"NoticeService.save","apiStatus":200},"aviso":{"kind":"error","text":"No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."},"filas_tras_504":1,"aviso_reintento":{"kind":"ok","text":"Aviso guardado."},"filas_finales":2,"peticiones":2}
+✖ R02a ROB-002: 504 tras guardar un aviso; el usuario reintenta (2410.635667ms)
+EVID|R02c|{"api_respondio":{"op":"NoticeService.save","apiStatus":200},"peticiones_vistas_por_el_proxy":2,"aviso":{"kind":"ok","text":"Aviso guardado."},"filas":2}
+✖ R02c Conexión cortada sin respuesta: el navegador reenvía el POST por su cuenta (542.823875ms)
+EVID|R02b|{"primero":504,"api_respondio":{"op":"BillingService.registerPayment","apiStatus":200},"reintento":{"status":200,"error":null},"pagos":2}
+✖ R02b ROB-002/003: 504 al registrar un pago por transferencia; el reintento (95.846625ms)
+Base de prueba conservada: ef_rob2_97289_24494d66
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3554.467709
+
+✖ failing tests:
+
+test at e2e/zz-r02.e2e.ts:174:3
+✖ R02a ROB-002: 504 tras guardar un aviso; el usuario reintenta (2410.635667ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /puede que sí se haya guardado/. Input:
+  
+  'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+  
+      at file://<clon-fase2>/e2e/zz-r02.e2e.ts:364:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon-fase2>/e2e/zz-r02.e2e.ts:179:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    expected: /puede que sí se haya guardado/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at e2e/zz-r02.e2e.ts:174:3
+✖ R02c Conexión cortada sin respuesta: el navegador reenvía el POST por su cuenta (542.823875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at file://<clon-fase2>/e2e/zz-r02.e2e.ts:377:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon-fase2>/e2e/zz-r02.e2e.ts:179:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at e2e/zz-r02.e2e.ts:174:3
+✖ R02b ROB-002/003: 504 al registrar un pago por transferencia; el reintento (95.846625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at file://<clon-fase2>/e2e/zz-r02.e2e.ts:394:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<clon-fase2>/e2e/zz-r02.e2e.ts:179:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

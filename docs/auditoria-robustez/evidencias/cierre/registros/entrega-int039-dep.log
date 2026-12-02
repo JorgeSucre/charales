@@ -1,0 +1,12 @@
+✔ INT-010 Categorías: alta en la temporada actual (2262.968875ms)
+✔ INT-038 API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez (705.370959ms)
+✔ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (844.515125ms)
+Base de prueba conservada: ef_int_60084_294e67b6
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4300.540084

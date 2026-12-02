@@ -1,0 +1,232 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.221 seconds] - 2026-12-02T04:26:28.140Z
+
+
+ RUN  v5.0.3 <clon>
+
+ ❯  project  src/app/core/auth/api-auth.service.spec.ts (4 tests | 3 failed) 20ms
+   ❯ ApiAuthService: late answers (4)
+     × ROB-007: a session check in flight does not bring the user back after «Salir» 13ms
+     × ROB-007: nor does an old «no session» answer close a login made meanwhile 2ms
+     × ROB-009: says so when the server could not confirm the logout; a new login clears it 3ms
+ ❯  project  src/app/core/api/charales-api.service.spec.ts (14 tests | 4 failed) 44ms
+   ❯ CharalesApi (HTTP layer to the REST API) (14)
+     × ROB-002: an operation without the API's answer is «maybe saved», never «try again» 6ms
+     × ROB-002: a refusal is told as such — the API's own 503, or a proxy that could not deliver the request 3ms
+     × ROB-014: a password change whose answer was lost is «maybe saved» too 2ms
+     × ROB-013: a request that never answers ends with the same message instead of blocking the form 3ms
+ ❯  project  src/app/shared/shared.spec.ts (21 tests | 1 failed) 89ms
+   ❯ Submission (one operation at a time) (3)
+     × ROB-008: the operation happened, so a success text that fails is never shown as its error 3ms
+ ❯  project  src/app/features/tutors/tutors.page.spec.ts (8 tests | 1 failed) 16525ms
+   ❯ tutors page (HU-011) (8)
+     × ROB-001: the tutor opened while another one is being saved stays open, with what was typed 1144ms
+ ❯  project  src/app/features/players/players.pages.spec.ts (15 tests | 1 failed) 22164ms
+   ❯ players pages (F3.1) (15)
+     × ROB-010: the edit form takes no input until the player is loaded, so nothing typed can be overwritten 148ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   project  src/app/shared/shared.spec.ts > Submission (one operation at a time) > ROB-008: the operation happened, so a success text that fails is never shown as its error
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/shared/shared.spec.ts:344:16
+    342|       (r) => `Cuenta ${r.email} vinculada.`,
+    343|     );
+    344|     expect(ok).toBe(true);
+       |                ^
+    345|     expect(submission.result()).toEqual({ ok: true, text: 'Operación r…
+    346|     expect(submission.busy()).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL   project  src/app/core/api/charales-api.service.spec.ts > CharalesApi (HTTP layer to the REST API) > ROB-002: an operation without the API's answer is «maybe saved», never «try again»
+AssertionError: expected [Function] to throw error including 'No se recibió la respuesta del servid…' but got 'No se pudo conectar con el servidor. …'
+
+Expected: "No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo."
+Received: "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+
+ ❯ src/app/core/api/charales-api.service.spec.ts:157:24
+    155|       const lost = save();
+    156|       http.expectOne('/api/rpc').flush('<h1>Proxy Error</h1>', { statu…
+    157|       await expect(lost).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+       |                        ^
+    158|     }
+    159|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL   project  src/app/core/api/charales-api.service.spec.ts > CharalesApi (HTTP layer to the REST API) > ROB-002: a refusal is told as such — the API's own 503, or a proxy that could not deliver the request
+AssertionError: expected [Function] to throw error including 'No se pudo conectar con el servidor' but got 'Ocurrió un error inesperado. Inténtal…'
+
+Expected: "No se pudo conectar con el servidor"
+Received: "Ocurrió un error inesperado. Inténtalo de nuevo; si continúa, avisa al administrador."
+
+ ❯ src/app/core/api/charales-api.service.spec.ts:174:22
+    172|       .expectOne('/api/rpc')
+    173|       .flush('<h1>Service Unavailable</h1>', { status: 503, statusText…
+    174|     await expect(down).rejects.toThrow('No se pudo conectar con el ser…
+       |                      ^
+    175|   });
+    176|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL   project  src/app/core/api/charales-api.service.spec.ts > CharalesApi (HTTP layer to the REST API) > ROB-014: a password change whose answer was lost is «maybe saved» too
+AssertionError: expected [Function] to throw error including 'No se recibió la respuesta del servid…' but got 'No se pudo conectar con el servidor. …'
+
+Expected: "No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo."
+Received: "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+
+ ❯ src/app/core/api/charales-api.service.spec.ts:180:24
+    178|     const change = api.changePassword('demo1234', 'Nueva2026x');
+    179|     http.expectOne('/auth/password').flush('', { status: 502, statusTe…
+    180|     await expect(change).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+       |                        ^
+    181|     const reset = api.confirmPasswordReset('token', 'Nueva2026x');
+    182|     http.expectOne('/auth/password-reset/confirm').error(new ProgressE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL   project  src/app/core/api/charales-api.service.spec.ts > CharalesApi (HTTP layer to the REST API) > ROB-013: a request that never answers ends with the same message instead of blocking the form
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/core/api/charales-api.service.spec.ts:195:33
+    193|       expect(request.cancelled).toBe(false);
+    194|       await vi.advanceTimersByTimeAsync(2_000);
+    195|       expect(request.cancelled).toBe(true);
+       |                                 ^
+    196|       await outcome;
+    197|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL   project  src/app/core/api/charales-api.service.spec.ts > CharalesApi (HTTP layer to the REST API) > ROB-013: a request that never answers ends with the same message instead of blocking the form
+Error: Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. This assertion is asynchronous and must be awaited; otherwise, it is not guaranteed to complete before the test finishes:
+
+await expect(actual).rejects.toThrow(expected)
+
+ ❯ src/app/core/api/charales-api.service.spec.ts:190:34
+    188|     try {
+    189|       const hung = api.rpc('VenueService', 'save', [{}]);
+    190|       const outcome = expect(hung).rejects.toThrow(OUTCOME_UNKNOWN_MES…
+       |                                  ^
+    191|       const request = http.expectOne('/api/rpc');
+    192|       await vi.advanceTimersByTimeAsync(89_000); // longer than any pr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL   project  src/app/core/auth/api-auth.service.spec.ts > ApiAuthService: late answers > ROB-007: a session check in flight does not bring the user back after «Salir»
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/core/auth/api-auth.service.spec.ts:37:25
+     35|     auth.logout();
+     36|     answer(user);
+     37|     expect(await check).toBe(false);
+       |                         ^
+     38|     expect(auth.isLoggedIn()).toBe(false);
+     39|     expect(sessionStorage.length).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL   project  src/app/core/auth/api-auth.service.spec.ts > ApiAuthService: late answers > ROB-007: nor does an old «no session» answer close a login made meanwhile
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/core/auth/api-auth.service.spec.ts:46:25
+     44|     await auth.login('admin@example.com', 'x');
+     45|     answer(null);
+     46|     expect(await check).toBe(true);
+       |                         ^
+     47|     expect(auth.isLoggedIn()).toBe(true);
+     48|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL   project  src/app/core/auth/api-auth.service.spec.ts > ApiAuthService: late answers > ROB-009: says so when the server could not confirm the logout; a new login clears it
+AssertionError: expected null to be 'x' // Object.is equality
+
+- Expected:
+"x"
+
++ Received:
+null
+
+ ❯ src/app/core/auth/api-auth.service.spec.ts:69:30
+     67|     await new Promise((r) => setTimeout(r));
+     68|     expect(auth.isLoggedIn()).toBe(false);
+     69|     expect(notice.message()).toBe(LOGOUT_UNCONFIRMED);
+       |                              ^
+     70|     await auth.login('admin@example.com', 'x');
+     71|     expect(notice.message()).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL   project  src/app/features/players/players.pages.spec.ts > players pages (F3.1) > ROB-010: the edit form takes no input until the player is loaded, so nothing typed can be overwritten
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/features/players/players.pages.spec.ts:276:40
+    274|     harness.detectChanges();
+    275|     const form = harness.routeNativeElement!.querySelector('form')!;
+    276|     expect(form.hasAttribute('inert')).toBe(true);
+       |                                        ^
+    277|     release();
+    278|     await settle();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL   project  src/app/features/tutors/tutors.page.spec.ts > tutors page (HU-011) > ROB-001: the tutor opened while another one is being saved stays open, with what was typed
+AssertionError: expected undefined to be 2 // Object.is equality
+
+- Expected:
+2
+
++ Received:
+undefined
+
+ ❯ src/app/features/tutors/tutors.page.spec.ts:243:32
+    241|     gate.resolve();
+    242|     await saving;
+    243|     expect(page.editing()?.id).toBe(b.id);
+       |                                ^
+    244|     expect(form.value.address).toBe('Escrito mientras se guardaba A');
+    245|     expect(db.tutors.find((t) => t.id === b.id)!.firstName).toBe(b.fir…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  10 failed | 52 passed (62)
+   Start at  22:26:28
+   Duration  23.36s (tests 89%, environment 6%, setup 2%, transform 2%)
+

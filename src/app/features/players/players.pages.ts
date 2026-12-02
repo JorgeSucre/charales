@@ -250,7 +250,14 @@ export class PlayersPage {
       </div>
     </div>
 
-    <form #formEl [formGroup]="form" (ngSubmit)="submit()" novalidate class="grid-form">
+    <form
+      #formEl
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+      class="grid-form"
+      [attr.inert]="player.isLoading() ? '' : null"
+    >
       <fieldset class="stack">
         <legend>Datos personales</legend>
         <div>
@@ -426,7 +433,7 @@ export class PlayerFormPage {
     const ok = await this.submission.run(
       async () => {
         const p = id
-          ? await this.service.update(id, draft)
+          ? await this.service.update(id, draft, this.player.value() ?? undefined)
           : await this.service.create(draft, status);
         savedId = p.id;
         return p;

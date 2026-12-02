@@ -1,0 +1,382 @@
+/**
+ * AUDITORÍA DE ROBUSTEZ (docs/auditoria-robustez) — copia aislada de la infraestructura de e2e/integracion.e2e.ts con
+ * dos fallas nuevas en el proxy (respuesta lenta, respuesta perdida). No forma parte del repositorio.
+ *
+ * Pruebas de integración frontend ↔ API ↔ MariaDB (docs/pruebas-integracion/). Cada caso INT-### maneja la interfaz
+ * Angular real (build de producción, Chrome headless) contra la API real y una base MariaDB temporal `ef_int_*` con los
+ * datos ficticios de demostración, y comprueba el resultado directamente en MariaDB con SELECT de sólo lectura.
+ *
+ *   npm run e2e                                    # junto con app.e2e.ts
+ *   INT_EVIDENCIAS=docs/pruebas-integracion/evidencias node --test e2e/integracion.e2e.ts   # guarda capturas y SQL
+ *
+ * Igual que app.e2e.ts: el build se sirve en el mismo origen que la API (proxy de /api y /auth). El proxy además
+ * registra cada llamada a la API (método, ruta, servicio.operación, estado HTTP) y permite inyectar fallas
+ * controladas (500, API caída) sin tocar ningún servicio compartido. Los registros creados llevan la marca
+ * QA_INT_2026_### (o el correo qa_int_2026_###@example.test en los nombres de persona, que no admiten dígitos).
+ */
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer, request, type Server } from 'node:http';
+import { mkdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import type { AddressInfo } from 'node:net';
+import { openTestDb, type TestDb } from '../api/test-db.ts';
+import { chromeAvailable, openBrowser, type Page } from './browser.ts';
+
+const DIST = new URL('../dist/project/browser/', import.meta.url).pathname;
+const EVID = process.env['INT_EVIDENCIAS'];
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.json': 'application/json',
+};
+const PRODUCTION_HEADERS: Record<string, string> = Object.fromEntries(
+  [
+    ...readFileSync('deploy/nginx/security-headers.conf', 'utf8').matchAll(
+      /^add_header (\S+) "([^"]*)" always;$/gm,
+    ),
+  ].map((m) => [m[1]!, m[2]!]),
+);
+
+let t: TestDb;
+let web: Server;
+let app: string;
+let page: Page;
+let apiBase = '';
+
+/** Lo que vio el proxy: cada petición a la API, en orden. */
+interface Call {
+  method: string;
+  path: string;
+  op: string | null;
+  status: number;
+}
+let calls: Call[] = [];
+/** Auditoría de robustez: respuesta lenta (ms) o perdida (la API la procesa, el navegador recibe 502) para la siguiente petición que cumpla `when`. */
+let slow: { when: (path: string, op: string | null) => boolean; ms: number } | null = null;
+let lose: { when: (path: string, op: string | null) => boolean; as?: 'cut' | number } | null = null;
+const lost: { op: string | null; apiStatus: number }[] = [];
+/** Falla controlada para la siguiente petición que cumpla `when` (sólo en este proxy de prueba). */
+let fault: {
+  when: (path: string, op: string | null) => boolean;
+  status: number;
+  type: string;
+  body: string;
+} | null = null;
+
+function serve(): Server {
+  return createServer((req, res) => {
+    const path = new URL(req.url ?? '/', 'http://x').pathname;
+    if (/^\/(api|auth|health)(\/|$)/.test(path)) {
+      const chunks: Buffer[] = [];
+      req.on('data', (c: Buffer) => chunks.push(c));
+      req.on('end', () => {
+        const body = Buffer.concat(chunks);
+        let op: string | null = null;
+        if (path === '/api/rpc')
+          try {
+            const j = JSON.parse(body.toString());
+            op = `${j.service}.${j.method}`;
+          } catch {
+            op = '(cuerpo inválido)';
+          }
+        const call: Call = { method: req.method ?? '', path, op, status: 0 };
+        calls.push(call);
+        const losing = lose?.when(path, op) ? (lose.as ?? 502) : null;
+        if (losing !== null && losing !== 'cut') lose = null;
+        const delay = slow?.when(path, op) ? slow.ms : 0;
+        if (delay) slow = null;
+        if (fault?.when(path, op)) {
+          const f = fault;
+          fault = null;
+          call.status = f.status;
+          res.writeHead(f.status, { 'Content-Type': f.type });
+          res.end(f.body);
+          return;
+        }
+        const api = new URL(apiBase);
+        const upstream = request(
+          {
+            host: api.hostname,
+            port: api.port,
+            path: req.url,
+            method: req.method,
+            headers: req.headers,
+          },
+          (r) => {
+            call.status = r.statusCode ?? 502;
+            if (losing !== null) {
+              // La API ya procesó (y confirmó) la operación; la respuesta se pierde en el camino.
+              r.resume();
+              r.on('end', () => {
+                lost.push({ op, apiStatus: r.statusCode ?? 0 });
+                if (losing === 'cut') {
+                  call.status = 0;
+                  req.socket.destroy(); // conexión cortada: el navegador ve un error de red (estado 0)
+                  return;
+                }
+                call.status = losing;
+                res.writeHead(losing, { 'Content-Type': 'text/html' });
+                res.end('<html><body><h1>' + losing + '</h1></body></html>');
+              });
+              return;
+            }
+            setTimeout(() => {
+              res.writeHead(r.statusCode ?? 502, r.headers);
+              r.pipe(res);
+            }, delay);
+          },
+        );
+        // La API no responde (caída): lo mismo que contestaría Apache/nginx, un 502 sin detalles.
+        upstream.on('error', () => {
+          call.status = 502;
+          res.writeHead(502, { 'Content-Type': 'text/html' });
+          res.end('<html><body><h1>502 Bad Gateway</h1></body></html>');
+        });
+        upstream.end(body);
+      });
+      return;
+    }
+    const file = join(DIST, path);
+    const target = existsSync(file) && extname(file) ? file : join(DIST, 'index.html');
+    res.writeHead(200, {
+      'Content-Type': TYPES[extname(target)] ?? 'application/octet-stream',
+      ...PRODUCTION_HEADERS,
+    });
+    res.end(readFileSync(target));
+  }).listen(0, '127.0.0.1');
+}
+
+// ---------------------------------------------------------------------------------------------- evidencias
+
+type Category = 'consultas' | 'registros' | 'actualizaciones' | 'errores';
+interface Evidence {
+  id: string;
+  category: Category;
+  title: string;
+  sql: { query: string; params: unknown[]; rows: unknown[] }[];
+  calls: Call[];
+  notes: string[];
+  screenshots: string[];
+  status?: 'APROBADA' | 'FALLIDA';
+  error?: string;
+}
+const evidence: Evidence[] = [];
+let current: Evidence | null = null;
+
+/** Un caso INT-###: registra SQL, llamadas a la API, capturas y su resultado real (también si falla). */
+function caso(id: string, category: Category, title: string, body: () => Promise<void>): void {
+  test(`${id} ${title}`, async () => {
+    current = { id, category, title, sql: [], calls: [], notes: [], screenshots: [] };
+    evidence.push(current);
+    calls = [];
+    try {
+      await body();
+      current.status = 'APROBADA';
+    } catch (e) {
+      current.status = 'FALLIDA';
+      current.error = (e as Error).message.slice(0, 2000);
+      await shot('fallo').catch(() => undefined);
+      throw e;
+    } finally {
+      current.calls = calls.filter((c) => c.path !== '/auth/session' || c.status !== 200);
+      fault = null;
+      apiBase = t.base;
+    }
+  });
+}
+
+/** SELECT de verificación (sólo lectura): se guarda la consulta y lo que devolvió MariaDB. */
+async function sql<T = Record<string, unknown>>(
+  query: string,
+  params: unknown[] = [],
+): Promise<T[]> {
+  assert.match(query.trim(), /^SELECT\b/i, 'la verificación sólo usa SELECT');
+  const rows = [...(await t.db.query(query, params))].map((r) => ({ ...r }));
+  current?.sql.push({ query, params, rows: JSON.parse(JSON.stringify(rows, bigints)) });
+  return rows as T[];
+}
+const bigints = (_: string, v: unknown) => (typeof v === 'bigint' ? Number(v) : v);
+const note = (text: string) => current?.notes.push(text);
+
+async function shot(name = ''): Promise<void> {
+  if (!EVID || !current) return;
+  const dir = join(EVID, current.category);
+  mkdirSync(dir, { recursive: true });
+  const file = `${current.id}${name ? `-${name}` : ''}.png`;
+  writeFileSync(join(dir, file), await page.screenshot());
+  current.screenshots.push(`${current.category}/${file}`);
+}
+
+// ---------------------------------------------------------------------------------------------- navegador
+
+const settled = `document.querySelector('main') && !document.querySelector('[role=status]')?.textContent?.includes('Cargando')`;
+
+/** Funciones auxiliares dentro de la página: llenan controles como lo haría el usuario (eventos input/change). */
+const HELPERS = `
+  const el = (n) => document.querySelector('[formcontrolname="' + n + '"], [name="' + n + '"]');
+  const set = (n, v) => { const i = typeof n === 'string' ? el(n) : n; if (!i) throw new Error('no existe el control ' + n);
+    if (i.type === 'checkbox') { if (i.checked !== v) i.click(); return; }
+    i.value = v; i.dispatchEvent(new Event(i.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); };
+  const choose = (n, text) => { const s = typeof n === 'string' ? el(n) : n; if (!s) throw new Error('no existe el control ' + n);
+    const i = [...s.options].findIndex((o) => o.text.includes(text)); if (i < 0) throw new Error('sin opción «' + text + '» en ' + n);
+    s.selectedIndex = i; s.dispatchEvent(new Event('change', { bubbles: true })); };
+  const button = (text, scope = document) => { const b = [...scope.querySelectorAll('button')].find((x) => x.textContent.trim() === text);
+    if (!b) throw new Error('no existe el botón «' + text + '»'); b.click(); };
+  const submit = (sel = 'form') => document.querySelector(sel + ' button[type=submit]').click();
+  const row = (text) => [...document.querySelectorAll('main tbody tr')].find((r) => r.textContent.includes(text));
+`;
+/** Ejecuta `code` en la página; un error dentro (control u opción inexistente) llega aquí con su mensaje. */
+async function ui<T = unknown>(code: string): Promise<T> {
+  const r = await page.eval<{ ok: T } | { err: string }>(
+    `(() => { try { ${HELPERS} return { ok: (() => { ${code} })() }; } catch (e) { return { err: String(e && e.message || e) }; } })()`,
+  );
+  if ('err' in r) throw new Error(`En la página: ${r.err}`);
+  return r.ok;
+}
+const text = (sel = 'main') =>
+  page.eval<string>(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ''`);
+const alertText = `document.querySelector('main .alert')?.textContent?.trim()`;
+/** Espera el aviso del formulario (correcto o error) y exige el tipo `kind`; si llega el otro, falla con su texto. */
+async function alert(kind: 'ok' | 'error'): Promise<string> {
+  await page.until(
+    `document.querySelector('main .alert.ok, main .alert.error, main [aria-invalid=true]')`,
+    10_000,
+  );
+  const got = await page.eval<{ kind: string; text: string }>(`(() => {
+    const a = document.querySelector('main .alert.ok, main .alert.error');
+    if (a) return { kind: a.classList.contains('ok') ? 'ok' : 'error', text: a.textContent.trim() };
+    return { kind: 'campo', text: [...document.querySelectorAll('main [aria-invalid=true]')].map((i) => (i.getAttribute('formcontrolname') ?? i.name) + ': ' + (document.getElementById(i.getAttribute('aria-describedby') ?? '')?.textContent ?? '')).join(' | ') };
+  })()`);
+  assert.equal(
+    got.kind,
+    kind,
+    `se esperaba un aviso «${kind}» y la página mostró ${got.kind}: ${got.text}`,
+  );
+  return got.text;
+}
+
+async function logoutAll(): Promise<void> {
+  await page.goto(`${app}/forgot-password`);
+  await page.eval(`fetch('/auth/logout', { method: 'POST' }).then(() => sessionStorage.clear())`);
+}
+
+async function login(email: string, password = 'demo1234'): Promise<void> {
+  await logoutAll();
+  await page.size(1280, 900);
+  await page.goto(`${app}/login`);
+  await page.until(`document.querySelector('input[type=email]')`);
+  await ui(`set(document.querySelector('input[type=email]'), ${JSON.stringify(email)});
+    set(document.querySelector('input[type=password]'), ${JSON.stringify(password)});
+    document.querySelector('button[type=submit]').click();`);
+  await page.until(`!location.pathname.startsWith('/login')`);
+  await page.until(settled);
+}
+
+async function open(path: string, ready = settled): Promise<void> {
+  await page.goto(`${app}${path}`);
+  await page.until(ready, 10_000);
+}
+
+/** Número que muestra la página en «Mostrando N …». */
+const shown = () =>
+  page.eval<number>(
+    `Number(document.querySelector('.list-meta strong')?.textContent.replace(/\\D/g, '') ?? NaN)`,
+  );
+
+/** Expresión (para `page.until`) de la fila de la tabla que contiene `text`. */
+const rowWith = (text: string) =>
+  `[...document.querySelectorAll('main tbody tr')].find((r) => r.textContent.includes(${JSON.stringify(text)}))`;
+const opsSeen = () => calls.filter((c) => c.op).map((c) => `${c.op} → ${c.status}`);
+const assertNoConsoleErrors = () => assert.deepEqual(page.errors(), [], 'errores en la consola');
+
+before(async () => {
+  assert.ok(chromeAvailable(), 'Google Chrome no encontrado (CHROME_PATH)');
+  assert.ok(existsSync(join(DIST, 'index.html')), 'Falta el build: npm run build');
+  t = await openTestDb('ef_rob2', { realClock: true });
+  apiBase = t.base;
+  web = serve();
+  await new Promise((resolve) => web.once('listening', resolve));
+  app = `http://127.0.0.1:${(web.address() as AddressInfo).port}`;
+  page = await openBrowser();
+});
+
+after(async () => {
+  if (EVID) {
+    mkdirSync(join(EVID, 'reportes'), { recursive: true });
+    writeFileSync(
+      join(EVID, 'reportes', 'correcciones-resultados.json'),
+      JSON.stringify(
+        { database: t?.name, ejecutado: new Date().toISOString(), casos: evidence },
+        null,
+        2,
+      ) + '\n',
+    );
+  }
+  await page?.close();
+  web?.close();
+  await t?.close();
+});
+
+// Identificadores creados por la suite (se informan al final, en la evidencia de cada caso).
+const ids: Record<string, number> = {};
+
+const EV = (id: string, data: unknown) => console.log(`EVID|${id}|${JSON.stringify(data)}`);
+const isOp = (name: string) => (_p: string, op: string | null) => op === name;
+const countOp = (name: string) => calls.filter((c) => c.op === name).length;
+const noticeForm = async (title: string) => {
+  await open('/admin/notices', `document.querySelector('main h1')`);
+  await ui(`button('Nuevo aviso')`);
+  await page.until(`document.querySelector('#notice-form input[name=title]')`);
+  await ui(`set('title', ${JSON.stringify(title)}); set('message', 'Mensaje de la auditoría de robustez');`);
+};
+
+/** El aviso que muestre el formulario, sea de éxito o de error (para registrar el «antes» sin presuponerlo). */
+async function shownAlert(): Promise<{ kind: string; text: string }> {
+  await page.until(`document.querySelector('main .alert.ok, main .alert.error')`, 10_000);
+  return page.eval(`(() => { const a = document.querySelector('main .alert.ok, main .alert.error');
+    return { kind: a.classList.contains('ok') ? 'ok' : 'error', text: a.textContent.trim() }; })()`);
+}
+
+
+const guardar = async (titulo: string, as: 'cut' | number) => {
+  await noticeForm(titulo); calls = []; lose = { when: isOp('NoticeService.save'), as };
+  await ui(`submit('#notice-form')`);
+  const a = await shownAlert(); await new Promise((r) => setTimeout(r, 500)); lose = null;
+  return { aviso: a, peticiones: countOp('NoticeService.save'), filas: (await sql('SELECT id FROM avisos WHERE titulo = ?', [titulo])).length };
+};
+caso('F1', 'errores', 'ROB-002: 502 después de que la API guardó (Apache real)', async () => {
+  await login('admin@example.com');
+  const r = await guardar('F3 502', 502); await shot(); EV('F1', r);
+  assert.match(r.aviso.text, /puede que sí se haya guardado/); assert.equal(r.filas, 1);
+});
+caso('F2', 'errores', 'Corte sin respuesta en todos los intentos: reenvíos de Chrome', async () => {
+  const r = await guardar('F3 corte', 'cut'); EV('F2', r); assert.equal(r.filas, 1);
+});
+caso('F3', 'errores', 'ROB-010: escribir antes de que cargue el jugador', async () => {
+  slow = { when: isOp('PlayerService.get'), ms: 1500 };
+  await page.goto(app + '/admin/players/1/edit'); await page.until("document.querySelector('[formcontrolname=address]')");
+  const r = await page.eval<{ enfoca: boolean }>("(() => { const i = document.querySelector('[formcontrolname=address]'); i.focus(); const enfoca = document.activeElement === i; if (enfoca) { i.value = 'ESCRITO ANTES'; i.dispatchEvent(new Event('input', { bubbles: true })); } return { enfoca }; })()");
+  await page.until("document.querySelector('[formcontrolname=firstName]').value !== ''");
+  const final = await page.eval<string>("document.querySelector('[formcontrolname=address]').value");
+  const despues = await page.eval<boolean>("(() => { const i = document.querySelector('[formcontrolname=address]'); i.focus(); return document.activeElement === i; })()");
+  EV('F3', { se_podia_escribir_antes_de_cargar: r.enfoca, texto_escrito_perdido: r.enfoca && final !== 'ESCRITO ANTES', editable_al_cargar: despues });
+  assert.ok(!(r.enfoca && final !== 'ESCRITO ANTES')); assert.ok(despues);
+});
+caso('F4', 'errores', 'ROB-009: «Salir» sin llegar a la API', async () => {
+  await login('admin@example.com'); await open('/admin/dashboard');
+  apiBase = 'http://127.0.0.1:9';
+  await ui("button('Salir')"); await page.until("location.pathname === '/login'"); await new Promise((r) => setTimeout(r, 500));
+  const texto = await text('main'); apiBase = t.base; await shot();
+  const sesion = await page.eval<number>("fetch('/auth/session').then((r) => r.status)");
+  EV('F4', { la_sesion_sigue_en_el_servidor: sesion, avisa: /No se pudo confirmar el cierre/.test(texto) });
+  assert.match(texto, /No se pudo confirmar el cierre de sesión/);
+  await login('admin@example.com'); await open('/admin/dashboard'); assert.doesNotMatch(await text('main'), /No se pudo confirmar/);
+  await ui("button('Salir')"); await page.until("location.pathname === '/login'"); await new Promise((r) => setTimeout(r, 500));
+  assert.doesNotMatch(await text('main'), /No se pudo confirmar/); assert.equal(await page.eval("fetch('/auth/session').then((r) => r.status)"), 401);
+});

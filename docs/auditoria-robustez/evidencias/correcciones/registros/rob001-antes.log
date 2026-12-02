@@ -1,0 +1,79 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.246 seconds] - 2026-12-02T03:40:22.105Z
+
+
+ RUN  v5.0.3 <clon-fase2>
+
+ ❯  project  src/app/features/tutors/tutors.page.spec.ts (7 tests | 2 failed) 14822ms
+   ❯ tutors page (HU-011) (7)
+     × ROB-001: a late answer after linking never replaces the tutor opened meanwhile; «Guardar» only touches that one 1033ms
+     × ROB-001: closing the form while the answer is on its way leaves it closed 1009ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   project  src/app/features/tutors/tutors.page.spec.ts > tutors page (HU-011) > ROB-001: a late answer after linking never replaces the tutor opened meanwhile; «Guardar» only touches that one
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ src/app/features/tutors/tutors.page.spec.ts:196:32
+    194|     late.resolve(a);
+    195|     await refresh;
+    196|     expect(page.editing()?.id).toBe(b.id);
+       |                                ^
+    197|
+    198|     const before = { a: snapshot(a.id), b: snapshot(b.id) };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL   project  src/app/features/tutors/tutors.page.spec.ts > tutors page (HU-011) > ROB-001: closing the form while the answer is on its way leaves it closed
+AssertionError: expected { id: 3, userId: 6, …(11) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "accountEmail": "marta@example.com",
+  "address": null,
+  "createdAt": "2026-08-01T09:00:00",
+  "email": "marta@example.com",
+  "firstName": "Marta",
+  "id": 3,
+  "lastName1": "Díaz",
+  "lastName2": null,
+  "links": [
+    {
+      "isPrimary": true,
+      "playerId": 5,
+      "playerName": "Emiliano Díaz",
+      "relationship": "Madre",
+    },
+  ],
+  "name": "Marta Díaz",
+  "phone": "0000000012",
+  "updatedAt": "2026-08-01T09:00:00",
+  "userId": 6,
+}
+
+ ❯ src/app/features/tutors/tutors.page.spec.ts:213:28
+    211|     late.resolve(a);
+    212|     await refresh;
+    213|     expect(page.editing()).toBeNull();
+       |                            ^
+    214|   }, 20_000);
+    215|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  21:40:22
+   Duration  15.76s (tests 95%, environment 3%, transform 1%, setup 1%)
+

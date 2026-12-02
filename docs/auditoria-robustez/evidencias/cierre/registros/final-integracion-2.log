@@ -1,0 +1,83 @@
+✔ INT-001 Autenticación: inicio de sesión por el formulario crea la sesión en MariaDB (2346.413625ms)
+✔ INT-002 Jugadores: la lista muestra lo que hay en MariaDB (495.792917ms)
+✔ INT-003 Categorías: nombres, rangos de edad y cupo coinciden con MariaDB (493.935709ms)
+✔ INT-004 Pagos y recibos: cada folio de MariaDB aparece con su importe (484.71325ms)
+✔ INT-005 Portal del tutor: sólo ve a los hijos vinculados en tutor_jugador (367.943042ms)
+✔ INT-006 Tablero: el indicador de jugadores activos coincide con MariaDB (482.881667ms)
+✔ INT-007 Jugadores: alta por el formulario y persistencia en jugadores (606.628583ms)
+✔ INT-008 Tutores: alta con vínculo al jugador (tutores + tutor_jugador) (608.42375ms)
+✔ INT-009 Temporadas: alta y persistencia en temporadas (597.994417ms)
+✔ INT-010 Categorías: alta en la temporada actual (606.462208ms)
+✔ INT-011 Sedes: alta y persistencia en sedes (601.186625ms)
+✔ INT-012 Inscripción anual: inscripción y su cargo (inscripciones + cargos) (600.137417ms)
+✔ INT-013 Pagos: pago total del cargo de inscripción (pagos + pago_aplicacion + cargo pagado) (704.645458ms)
+✔ INT-014 Jugador → categoría: asignación desde el expediente (jugador_categoria) (593.679792ms)
+✔ INT-015 Sesiones de entrenamiento: programar sesión (sesiones_entrenamiento) (600.500291ms)
+✔ INT-016 Asistencias: captura de asistencia de la sesión (asistencias) (588.926083ms)
+✔ INT-017 Partidos: alta de rival y programación del partido (rivales + partidos) (709.070292ms)
+✔ INT-018 Avisos: alta publicada para la categoría de prueba (avisos + aviso_destinatario) (634.223417ms)
+✔ INT-019 Uniformes: pedido con su cargo (pedidos_uniforme + detalle_uniforme + cargos) (605.717625ms)
+✔ INT-020 Jugadores: edición de teléfono y dirección persiste y no toca otros registros (733.307375ms)
+✔ INT-021 Sedes: edición y desactivación persisten en sedes (718.673375ms)
+✔ INT-022 Categorías: edición del cupo máximo persiste (601.674917ms)
+✔ INT-023 Tutores: edición del teléfono persiste sin perder el vínculo (595.010875ms)
+✔ INT-024 Jugadores: cambio de estatus con confirmación y bitácora (historial_estatus) (603.260209ms)
+✔ INT-025 Partidos: registro del resultado persiste goles y estado (592.76425ms)
+✔ INT-026 Eliminación: quitar a un jugador del tutor borra sólo ese vínculo (tutor_jugador) (1083.9855ms)
+✔ INT-027 Formulario incompleto: el alta de jugador vacía no envía nada y señala los campos (498.828167ms)
+✔ INT-028 Datos inválidos: teléfono mal formado y edades invertidas se rechazan sin escribir (728.094292ms)
+✔ INT-029 Correo duplicado: crear una cuenta con un correo existente se rechaza con mensaje claro (606.021792ms)
+✔ INT-030 Registro inexistente: el expediente de un jugador que no existe muestra un mensaje, no rompe la página (501.662458ms)
+✔ INT-031 Sesión expirada (30 min sin uso): la siguiente operación lleva al login y no escribe (612.516958ms)
+✔ INT-032 Usuario sin permisos (tutor): la ruta lleva a «sin permiso» y la API responde 403 sin escribir (502.257083ms)
+✔ INT-033 HTTP 400: cuerpo mal formado y datos inválidos reciben un mensaje en español sin detalles internos (388.011584ms)
+✔ INT-034 HTTP 401: sin sesión la API responde 401 y la interfaz lleva al login (168.176541ms)
+✔ INT-035 HTTP 404: operación y ruta inexistentes (351.426375ms)
+✔ INT-036 HTTP 409 (inyectado en el proxy): el formulario muestra el mensaje y conserva los datos (599.385ms)
+✔ INT-037 HTTP 500 (inyectado): la lista muestra un mensaje genérico con «Reintentar» y se recupera (616.434083ms)
+✖ INT-038 API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez (538.537625ms)
+✖ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (500.688417ms)
+✔ INT-040 Credenciales incorrectas: 401 con mensaje que no revela si la cuenta existe (593.995167ms)
+Base de prueba conservada: ef_int_39239_e6051827
+ℹ tests 40
+ℹ suites 0
+ℹ pass 38
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25377.855834
+
+✖ failing tests:
+
+test at e2e/integracion.e2e.ts:145:3
+✖ INT-038 API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez (538.537625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      kind: 'error',
+  +   text: 'No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo.'
+  -   text: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+    }
+  
+      at file://<clon>/e2e/integracion.e2e.ts:1643:12
+      at async TestContext.<anonymous> (file://<clon>/e2e/integracion.e2e.ts:150:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'error', text: 'No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo.' },
+    expected: { kind: 'error', text: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at e2e/integracion.e2e.ts:145:3
+✖ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (500.688417ms)
+  Error: En la página: sin opción «QA_INT_2026_038» en venue
+      at ui (file://<clon>/e2e/integracion.e2e.ts:210:25)
+      at async file://<clon>/e2e/integracion.e2e.ts:1681:5
+      at async TestContext.<anonymous> (file://<clon>/e2e/integracion.e2e.ts:150:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

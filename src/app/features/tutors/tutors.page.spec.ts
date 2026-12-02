@@ -1,10 +1,13 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { baseProviders } from '../../app.config';
 import { AuthService } from '../../core/auth/auth.service';
 import { MockDb } from '../../core/data/mock-db';
 import { Confirmation } from '../../shared/confirm-dialog';
+import { TutorService, TutorView } from './tutor.service';
+import { TutorsPage } from './tutors.page';
 
 /** HU-011 form: phone formats accepted as the API accepts them, and a warning before leaving a player without primary. */
 describe('tutors page (HU-011)', () => {
@@ -130,5 +133,115 @@ describe('tutors page (HU-011)', () => {
       .click();
     el = await settle();
     expect(el.querySelectorAll('.link-row').length).toBe(beforeLinks + 1);
+  }, 20_000);
+
+  /** The page's own handlers, as the template calls them. */
+  type Page = {
+    edit(t: TutorView): void;
+    cancel(): void;
+    submit(): Promise<void>;
+    editing(): TutorView | null;
+    refresh(id: number): Promise<void>;
+  };
+  function deferred<T>() {
+    let resolve!: (v: T) => void;
+    return { promise: new Promise<T>((r) => (resolve = r)), resolve };
+  }
+
+  /**
+   * ROB-001 (docs/auditoria-robustez): link()/unlink() end with refresh(A), which waits for the tutor. If the user opened
+   * tutor B meanwhile, the late answer used to put A back in `editing`, and «Guardar» wrote B's form over A.
+   * A: a tutor without payments; B: a secondary tutor (no primary links), the case the domain rules don't stop.
+   */
+  async function lateRefresh() {
+    await open();
+    const page = harness.fixture.debugElement.query(By.directive(TutorsPage))
+      .componentInstance as unknown as Page;
+    const db = TestBed.inject(MockDb);
+    const service = TestBed.inject(TutorService);
+    const paid = new Set(db.payments.map((p) => p.tutorId));
+    let all = await service.list();
+    const a0 = all.find((t) => !paid.has(t.id) && t.links.length)!;
+    const b0 = all.find(
+      (t) =>
+        t.id !== a0.id &&
+        t.links.length &&
+        !t.links.some((l) => a0.links.some((m) => m.playerId === l.playerId)),
+    )!;
+    db.tutorPlayers = db.tutorPlayers.map((tp) =>
+      tp.tutorId === b0.id ? { ...tp, isPrimary: false } : tp,
+    );
+    all = await service.list();
+    const a = all.find((t) => t.id === a0.id)!;
+    const b = all.find((t) => t.id === b0.id)!;
+    const snapshot = (id: number) => ({
+      tutor: { ...db.tutors.find((t) => t.id === id)! },
+      links: db.tutorPlayers
+        .filter((tp) => tp.tutorId === id)
+        .map((tp) => `${tp.playerId}:${tp.isPrimary}`)
+        .sort(),
+    });
+    const late = deferred<TutorView>();
+    page.edit(a);
+    const get = vi.spyOn(service, 'get').mockImplementationOnce(() => late.promise);
+    const refresh = page.refresh(a.id);
+    return { page, db, a, b, late, refresh, get, snapshot };
+  }
+
+  it('ROB-001: a late answer after linking never replaces the tutor opened meanwhile; «Guardar» only touches that one', async () => {
+    const { page, a, b, late, refresh, snapshot } = await lateRefresh();
+    page.edit(b);
+    late.resolve(a);
+    await refresh;
+    expect(page.editing()?.id).toBe(b.id);
+
+    const before = { a: snapshot(a.id), b: snapshot(b.id) };
+    vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(true);
+    harness.detectChanges();
+    await page.submit();
+    await settle();
+    expect(snapshot(a.id)).toEqual(before.a); // the other tutor: untouched, children included
+    expect(snapshot(b.id).links).toEqual(before.b.links);
+    expect(snapshot(b.id).tutor.firstName).toBe(b.firstName);
+  }, 20_000);
+
+  it('ROB-001: closing the form while the answer is on its way leaves it closed', async () => {
+    const { page, a, late, refresh } = await lateRefresh();
+    page.cancel();
+    late.resolve(a);
+    await refresh;
+    expect(page.editing()).toBeNull();
+  }, 20_000);
+
+  it('ROB-001 regression: with the same tutor still open, the refresh shows the fresh data (e.g. the linked account)', async () => {
+    const { page, a, late, refresh } = await lateRefresh();
+    late.resolve({ ...a, accountEmail: 'cuenta.nueva@example.com' });
+    await refresh;
+    expect(page.editing()?.accountEmail).toBe('cuenta.nueva@example.com');
+  }, 20_000);
+
+  it('ROB-001: the tutor opened while another one is being saved stays open, with what was typed', async () => {
+    const { page, a, b, late, refresh, db } = await lateRefresh();
+    late.resolve(a);
+    await refresh;
+    const service = TestBed.inject(TutorService);
+    const original = service.save.bind(service);
+    const gate = deferred<void>();
+    vi.spyOn(service, 'save').mockImplementation(async (d) => {
+      await gate.promise;
+      return original(d);
+    });
+    vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(true);
+    const saving = page.submit();
+    page.edit(b);
+    const form = (
+      page as unknown as { form: { patchValue(v: object): void; value: { address: string } } }
+    ).form;
+    form.patchValue({ address: 'Escrito mientras se guardaba A' });
+    gate.resolve();
+    await saving;
+    expect(page.editing()?.id).toBe(b.id);
+    expect(form.value.address).toBe('Escrito mientras se guardaba A');
+    expect(db.tutors.find((t) => t.id === b.id)!.firstName).toBe(b.firstName);
   }, 20_000);
 });

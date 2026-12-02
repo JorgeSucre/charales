@@ -61,6 +61,32 @@ export class NoticeService {
     for (const id of draft.tutorIds) this.db.get(this.db.tutors, id, 'Tutor');
     for (const id of draft.coachIds) this.db.get(this.db.coaches, id, 'Entrenador');
     const now = nowDateTime();
+    // ROB-006: the same notice (text, validity and audience) registered twice the same day is a repeated capture, and
+    // families would get it twice. Repeating a reminder another day stays allowed. Validity compared to the minute:
+    // the form sends 'YYYY-MM-DDTHH:MM', MariaDB returns the seconds.
+    const audienceOf = (c: Id[], t: Id[], e: Id[]) =>
+      [...new Set([...c.map((i) => `C${i}`), ...t.map((i) => `T${i}`), ...e.map((i) => `E${i}`)])]
+        .sort()
+        .join();
+    const minute = (d: DateTime | null) => (d ?? '').slice(0, 16);
+    const twin = draft.id
+      ? undefined
+      : this.db.notices.find((n) => {
+          if (n.createdAt.slice(0, 10) !== now.slice(0, 10) || n.title !== title) return false;
+          if (n.message !== message || minute(n.startsAt) !== minute(startsAt)) return false;
+          if (minute(n.endsAt) !== minute(endsAt)) return false;
+          const r = this.db.noticeRecipients.filter((x) => x.noticeId === n.id);
+          const ids = (k: 'categoryId' | 'tutorId' | 'coachId') =>
+            r.flatMap((x) => (x[k] ? [x[k]] : []));
+          return (
+            audienceOf(ids('categoryId'), ids('tutorId'), ids('coachId')) ===
+            audienceOf(draft.categoryIds, draft.tutorIds, draft.coachIds)
+          );
+        });
+    if (twin)
+      throw new Error(
+        `El aviso «${title}» ya se registró hoy con el mismo contenido y destinatarios.`,
+      );
     const notice = this.db.transaction(() => {
       const data = { title, message, startsAt, endsAt, published: draft.published, updatedAt: now };
       let saved: Notice;

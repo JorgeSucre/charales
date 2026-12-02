@@ -1,0 +1,13 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [2.674 seconds] - 2026-12-02T03:46:14.153Z
+
+
+ RUN  v5.0.3 <clon-fase2>
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  21:46:14
+   Duration  22.15s (tests 97%, environment 1%, transform 1%, setup 1%)
+

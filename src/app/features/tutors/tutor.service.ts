@@ -14,6 +14,7 @@ import {
   optionalPhone,
   personName,
   required,
+  sameName,
 } from '../../shared/validate';
 import { UserService } from '../users/user.service';
 
@@ -83,6 +84,20 @@ export class TutorService {
     if (!draft.links.length) throw new Error('Selecciona al menos un jugador.');
     const ids = draft.links.map((l) => l.playerId);
     if (new Set(ids).size !== ids.length) throw new Error('Un jugador aparece dos veces.');
+    // ROB-006 (only when registering: older twins must stay editable): an evident duplicate is the same person registered again for the same child: same full name and the same
+    // phone or e-mail as a tutor already linked to one of these players. Namesakes, or a shared family phone, elsewhere
+    // stay valid.
+    const twin = this.db.tutors.find(
+      (t) =>
+        !draft.id &&
+        sameName(fullName(t), fullName(data)) &&
+        ((!!data.phone && t.phone === data.phone) || (!!data.email && t.email === data.email)) &&
+        this.db.tutorPlayers.some((tp) => tp.tutorId === t.id && ids.includes(tp.playerId)),
+    );
+    if (twin)
+      throw new Error(
+        `Posible duplicado: ${fullName(twin)} ya está registrado como tutor de ese jugador con el mismo contacto.`,
+      );
     for (const link of draft.links) {
       this.db.get(this.db.players, link.playerId, 'Jugador');
       required(link.relationship, 'El parentesco', 50);

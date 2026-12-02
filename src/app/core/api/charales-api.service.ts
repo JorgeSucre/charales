@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, firstValueFrom } from 'rxjs';
+import { Observable, TimeoutError, firstValueFrom, timeout } from 'rxjs';
 import { AuthUser, SessionStore } from '../auth/session.store';
 import { Category, Player } from '../models';
 import { AppNotice } from '../services/app-notice.service';
@@ -56,7 +56,10 @@ export class CharalesApi {
 
   /** HU-005: change with the current password; the API keeps this session and closes the others (D2). */
   changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    return this.call(this.http.post<void>('/auth/password', { currentPassword, newPassword }));
+    return this.call(
+      this.http.post<void>('/auth/password', { currentPassword, newPassword }),
+      true,
+    );
   }
 
   /** HU-005: always succeeds the same way, whether the account exists or not (D7); 503 without mail transport. */
@@ -66,7 +69,10 @@ export class CharalesApi {
 
   /** HU-005 recovery and the initial access of new accounts (D3e): single-use token from the e-mail link. */
   confirmPasswordReset(token: string, newPassword: string): Promise<void> {
-    return this.call(this.http.post<void>('/auth/password-reset/confirm', { token, newPassword }));
+    return this.call(
+      this.http.post<void>('/auth/password-reset/confirm', { token, newPassword }),
+      true,
+    );
   }
 
   /**
@@ -84,6 +90,7 @@ export class CharalesApi {
           method,
           args: sent,
         }),
+        true,
       );
       if (mailPending) this.notice.show(MAIL_PENDING_NOTICE);
       return result;
@@ -106,29 +113,45 @@ export class CharalesApi {
     return (await this.call(this.http.get<CategoriaRow[]>('/api/categorias'))).map(toCategory);
   }
 
-  private async call<T>(request: Observable<T>): Promise<T> {
+  private async call<T>(request: Observable<T>, operation = false): Promise<T> {
     try {
-      return await firstValueFrom(request);
+      return await firstValueFrom(request.pipe(timeout(NO_ANSWER_MS)));
     } catch (e) {
-      throw e instanceof HttpErrorResponse ? new ApiError(e) : e;
+      if (e instanceof TimeoutError)
+        throw new ApiError(new HttpErrorResponse({ status: 0 }), operation);
+      throw e instanceof HttpErrorResponse ? new ApiError(e, operation) : e;
     }
   }
 }
 
-/** 0: network error; 502/504: the dev-server proxy could not reach the API (it is not running). */
-const UNREACHABLE = [0, 502, 504];
+/** ROB-013: longer than the proxies wait for the API (Apache 30 s, nginx 60 s); without one, nothing else ends it. */
+const NO_ANSWER_MS = 90_000;
+
+/** No answer from the API: connection cut or none (0), proxy error (502, 504), proxy with the API down (503, no JSON). */
+const UNREACHABLE = [0, 502, 503, 504];
+/**
+ * ROB-002: after these a write may have been saved, so «inténtalo de nuevo» made people duplicate it. Measured with
+ * Apache 2.4 (docs/auditoria-robustez/10-cierre-integral.md): 502 comes AFTER handing the request to the API (it died, or
+ * passed ProxyTimeout); with the API down it is 503, and nothing was sent.
+ */
+const OUTCOME_UNKNOWN = [0, 502, 504];
+export const OUTCOME_UNKNOWN_MESSAGE =
+  'No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo.';
 
 /** HTTP failure with the API's Spanish message (`{ error }`), or a clear one when the API is unreachable. */
 export class ApiError extends Error {
   readonly status: number;
-  constructor(response: HttpErrorResponse) {
+  /** `operation`: it may write, so its outcome is unknown when no answer came back (OUTCOME_UNKNOWN). */
+  constructor(response: HttpErrorResponse, operation = false) {
     const body = response.error as { error?: unknown } | null;
     super(
-      UNREACHABLE.includes(response.status)
-        ? 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
-        : typeof body?.error === 'string'
-          ? body.error
-          : UNEXPECTED_MESSAGE,
+      operation && OUTCOME_UNKNOWN.includes(response.status)
+        ? OUTCOME_UNKNOWN_MESSAGE
+        : UNREACHABLE.includes(response.status) && typeof body?.error !== 'string'
+          ? 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+          : typeof body?.error === 'string'
+            ? body.error
+            : UNEXPECTED_MESSAGE,
     );
     this.status = response.status;
   }

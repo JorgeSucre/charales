@@ -46,6 +46,18 @@ export interface PlayerDraft {
   address: string | null;
 }
 
+/** The fields a player form edits (PlayerDraft), compared by update() to detect a concurrent change. */
+const PLAYER_FIELDS: (keyof PlayerDraft)[] = [
+  'firstName',
+  'lastName1',
+  'lastName2',
+  'birthDate',
+  'sex',
+  'phone',
+  'email',
+  'address',
+];
+
 export interface PlayerSearch {
   query?: string;
   categoryId?: Id | null;
@@ -242,11 +254,23 @@ export class PlayerService {
     return this.db.respond(player);
   }
 
-  /** HU-009: keeps id/identifier/status; updates actualizado_en; audits before/after. */
-  async update(id: Id, draft: PlayerDraft): Promise<Player> {
+  /**
+   * HU-009: keeps id/identifier/status; updates actualizado_en; audits before/after. `original`: the values the form
+   * loaded; if someone saved the player since, the edit is refused instead of silently undoing their change (ROB-005).
+   * Without it (older callers) the last save wins, as before.
+   */
+  async update(id: Id, draft: PlayerDraft, original?: PlayerDraft): Promise<Player> {
     this.authz.require('jugadores.editar');
     const before = this.db.get(this.db.players, id, 'Jugador');
     const data = this.validate(draft);
+    // A field already holding what this edit writes is no conflict: it is the retry of an edit whose answer was lost.
+    if (
+      original &&
+      PLAYER_FIELDS.some((k) => before[k] !== (original[k] ?? null) && before[k] !== data[k])
+    )
+      throw new Error(
+        'Otra persona modificó a este jugador mientras lo editabas. Recarga la página para ver sus cambios y vuelve a capturar los tuyos.',
+      );
     const duplicate = this.db.players.find(
       (p) => p.id !== id && p.birthDate === data.birthDate && sameName(fullName(p), fullName(data)),
     );

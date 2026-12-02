@@ -1,0 +1,80 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [2.278 seconds] - 2026-12-02T03:25:38.816Z
+
+
+ RUN  v5.0.3 <clon-auditoria>
+
+stdout | src/app/zz-robustez.spec.ts > ROB · Submission (DEF-01 y variantes) > UF01 triple clic / Enter+clic en el mismo tick: una sola ejecución
+EVID|UF01|{"llamadas":1,"resultados":[true,false,false],"busy":false}
+EVID|UF01|{"llamadas":1,"resultados":[true,false,false],"busy":false}
+
+stdout | src/app/zz-robustez.spec.ts > ROB · Submission (DEF-01 y variantes) > UF02 la acción se completó pero el texto de éxito falla: ¿se informa como error?
+EVID|UF02|{"accion_ejecutada":true,"run_devuelve":false,"resultado":{"ok":false,"text":"Cannot read properties of undefined (reading 'email')"},"busy":false}
+
+stdout | src/app/zz-robustez.spec.ts > ROB · Submission (DEF-01 y variantes) > UF03 una petición que nunca responde deja el formulario ocupado indefinidamente
+EVID|UF03|{"busy_tras_espera":true,"segundo_intento_ejecutado":false}
+
+stdout | src/app/zz-robustez.spec.ts > ROB · sesión en el navegador > UF04 «Salir» mientras una comprobación de sesión sigue en curso
+EVID|UF04|{"tras_salir":false,"tras_respuesta_tardia":true}
+
+ ✓  project  src/app/zz-robustez.spec.ts > ROB · Submission (DEF-01 y variantes) > UF01 triple clic / Enter+clic en el mismo tick: una sola ejecución 2ms
+ ×  project  src/app/zz-robustez.spec.ts > ROB · Submission (DEF-01 y variantes) > UF02 la acción se completó pero el texto de éxito falla: ¿se informa como error? 4ms
+   → expected false to be true // Object.is equality
+ ✓  project  src/app/zz-robustez.spec.ts > ROB · Submission (DEF-01 y variantes) > UF03 una petición que nunca responde deja el formulario ocupado indefinidamente 51ms
+ ×  project  src/app/zz-robustez.spec.ts > ROB · sesión en el navegador > UF04 «Salir» mientras una comprobación de sesión sigue en curso 9ms
+   → expected true to be false // Object.is equality
+stdout | src/app/zz-robustez.spec.ts > ROB · respuestas tardías en páginas > UF05 Tutores: la recarga tras vincular/desvincular pisa al tutor que el usuario abrió después
+EVID|UF05|{"abierto_por_el_usuario":"Jorge Ruiz","formulario_muestra":"Marta Díaz"}
+
+stdout | src/app/zz-robustez.spec.ts > ROB · respuestas tardías en páginas > UF05 Tutores: la recarga tras vincular/desvincular pisa al tutor que el usuario abrió después
+EVID|UF06|{"tutor_A_antes":{"id":3,"nombre":"Marta Díaz","hijos":[5]},"tutor_A_despues":{"id":3,"nombre":"Jorge Ruiz","hijos":[3,6]},"tutor_B":{"id":2,"nombre":"Jorge Ruiz","hijos":[3,6]},"confirmacion_mostrada":["Emiliano Díaz quedará sin contacto principal. Puedes asignarlo después desde el expediente. ¿Guardar de todos modos?"],"resultado_guardar":{"ok":true,"text":"Tutor actualizado."},"formulario_invalido":true}
+
+ ✓  project  src/app/zz-robustez.spec.ts > ROB · respuestas tardías en páginas > UF05 Tutores: la recarga tras vincular/desvincular pisa al tutor que el usuario abrió después 1827ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   project  src/app/zz-robustez.spec.ts > ROB · Submission (DEF-01 y variantes) > UF02 la acción se completó pero el texto de éxito falla: ¿se informa como error?
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/zz-robustez.spec.ts:52:25
+     50|     EVID('UF02', { accion_ejecutada: done, run_devuelve: ok, resultado…
+     51|     // Esperado: si la operación se hizo, no debe presentarse como fal…
+     52|     expect(ok || !done).toBe(true);
+       |                         ^
+     53|   });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL   project  src/app/zz-robustez.spec.ts > ROB · sesión en el navegador > UF04 «Salir» mientras una comprobación de sesión sigue en curso
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/app/zz-robustez.spec.ts:104:31
+    102|     logout.resolve();
+    103|     EVID('UF04', { tras_salir: afterLogout, tras_respuesta_tardia: aut…
+    104|     expect(auth.isLoggedIn()).toBe(false);
+       |                               ^
+    105|   });
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  21:25:38
+   Duration  2.69s (tests 74%, environment 11%, transform 7%, setup 4%, import 3%)
+

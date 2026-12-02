@@ -1,0 +1,33 @@
+#!/bin/bash
+# Qué recibe el navegador de un Apache real según cómo falle la API. Instancia temporal (:8092), API simulada (127.0.0.4:3120).
+set -u
+T=/var/tmp/charales-f3-apache; [ -e $T ] && exit 1; mkdir -p $T; chmod 755 $T
+cat > $T/stub.mjs <<'JS'
+import http from 'node:http'; import { appendFileSync } from 'node:fs';
+http.createServer((q, r) => { q.resume(); q.on('end', () => { if (q.method==='POST') appendFileSync(process.argv[2], q.url + '\n'); const s = q.socket;
+  if (q.url.includes('corta')) return s.destroy();
+  if (q.url.includes('lenta')) return; // nunca responde
+  if (q.url.includes('ocupado')) { r.writeHead(503, {'Content-Type':'application/json'}); return r.end('{"error":"El sistema está ocupado. Intenta de nuevo."}'); }
+  r.end('{}'); }); }).listen(3120, '127.0.0.4');
+JS
+: > $T/recibidas; node $T/stub.mjs $T/recibidas & N=$!
+cat > $T/h.conf <<C
+ServerRoot /etc/httpd
+ServerName localhost
+Include conf.modules.d/*.conf
+Listen 127.0.0.1:8092
+PidFile $T/h.pid
+TypesConfig /etc/mime.types
+User apache
+Group apache
+ErrorLog $T/e.log
+DefaultRuntimeDir $T
+ProxyTimeout 3
+ProxyPass /cerrada/ http://127.0.0.4:3999/
+ProxyPass /api/ http://127.0.0.4:3120/api/
+C
+httpd -t -f $T/h.conf; httpd -f $T/h.conf -k start; sleep 1; cat $T/e.log 2>/dev/null | tail -4
+p() { curl -s -o $T/b -w '%{http_code} %{content_type}' -X POST -d '{}' "http://127.0.0.1:8092$1"; }
+curl -s -o /dev/null http://127.0.0.1:8092/api/calienta
+for u in cerrada/x api/corta api/lenta api/ocupado; do : > $T/recibidas; c=$(p /$u); echo "$u → navegador: $c · la API recibió: $(wc -l < $T/recibidas) POST"; done
+httpd -f $T/h.conf -k stop; kill $N; sleep 2; rm -rf $T; ss -ltnH | grep -E '8092|3120' || echo limpio

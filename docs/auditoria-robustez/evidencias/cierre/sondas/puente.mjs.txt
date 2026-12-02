@@ -1,0 +1,5 @@
+// 127.0.0.1:33110 (Mac) → `orb` → 127.0.0.1:33110 de la VM (sólo la base de pruebas).
+import net from 'node:net'; import { spawn } from 'node:child_process';
+const R = "const s=require('net').connect(33110,'127.0.0.1');s.setNoDelay();process.stdin.pipe(s);s.pipe(process.stdout);s.on('close',()=>process.exit());s.on('error',()=>process.exit(1))";
+net.createServer((c) => { c.setNoDelay(); const p = spawn('orb', ['-m', 'charales', '-u', 'root', 'node', '<scratchpad>'], { stdio: ['pipe', 'pipe', 'inherit'] });
+  c.pipe(p.stdin); p.stdout.pipe(c); p.on('exit', () => c.destroy()); c.on('close', () => p.kill()); for (const x of [c, p.stdin, p.stdout]) x.on('error', () => p.kill()); }).listen(33110, '127.0.0.1');

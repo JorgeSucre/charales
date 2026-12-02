@@ -1,0 +1,20 @@
+✔ ROB-003: the same transfer reference for the same player is registered once, also with 10 requests at once (1827.224958ms)
+✔ ROB-003: legitimate payments still pass — other reference, other method, cash, a sibling, or after cancelling (77.863208ms)
+✔ ROB-004: a manual charge with the same concept and reference for the same player is created once (18.388375ms)
+✔ ROB-004: charges that may legitimately repeat still pass — no reference, other concept or player, or the old one cancelled (48.1105ms)
+✔ ROB-004: the same discount (type, amount, reason) on one charge is applied once; a different one still passes (60.897792ms)
+✔ ROB-005: two people edit the same player from the same reading — the second save is refused, nothing is undone (29.883459ms)
+✔ ROB-005 regression: an update without the original values (older callers) behaves as before (11.32225ms)
+✔ ROB-006: the same tutor (name and contact) registered again for the same child is refused, also with 10 at once (32.819625ms)
+✔ ROB-006: namesakes and shared phones of other families are still valid tutors (31.745ms)
+✔ ROB-006: the same notice (text, validity, audience) twice the same day is registered once, also with 5 at once (71.265875ms)
+Base de prueba conservada: ef_rob_96658_c6849620
+✔ ROB-006: notices that differ (audience, validity, text) or a reminder another day still pass (144.107583ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2603.212375

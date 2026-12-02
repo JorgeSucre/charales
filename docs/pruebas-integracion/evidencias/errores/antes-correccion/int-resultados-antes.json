@@ -1,0 +1,287 @@
+{
+  "database": "ef_int_70116_b224e3bb",
+  "ejecutado": "2026-12-02T02:11:25.147Z",
+  "casos": [
+    {
+      "id": "INT-010",
+      "category": "registros",
+      "title": "Categorías: alta en la temporada actual",
+      "sql": [
+        {
+          "query": "SELECT id, nombre FROM temporadas WHERE es_actual = 1",
+          "params": [],
+          "rows": [
+            {
+              "id": 2,
+              "nombre": "Temporada 2026-2027"
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, temporada_id, nombre, edad_minima, edad_maxima, cupo_maximo, activo FROM categorias WHERE nombre = ?",
+          "params": ["QA_INT_2026_010 Sub-11"],
+          "rows": [
+            {
+              "id": 4,
+              "temporada_id": 2,
+              "nombre": "QA_INT_2026_010 Sub-11",
+              "edad_minima": 9,
+              "edad_maxima": 11,
+              "cupo_maximo": 20,
+              "activo": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-010.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-011",
+      "category": "registros",
+      "title": "Sedes: alta y persistencia en sedes",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, ubicacion, referencia, activo FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_011 Cancha"],
+          "rows": [
+            {
+              "id": 3,
+              "nombre": "QA_INT_2026_011 Cancha",
+              "ubicacion": "Calle de prueba 14",
+              "referencia": "QA",
+              "activo": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-011.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-038",
+      "category": "errores",
+      "title": "API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez",
+      "sql": [
+        {
+          "query": "SELECT id FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_038 Sede reintento"],
+          "rows": []
+        },
+        {
+          "query": "SELECT id, nombre FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_038 Sede reintento"],
+          "rows": [
+            {
+              "id": 4,
+              "nombre": "QA_INT_2026_038 Sede reintento"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 502
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Falla controlada: el proxy apunta a un puerto cerrado (127.0.0.1:9) → 502.",
+        "Mostrado: No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+      ],
+      "screenshots": ["errores/INT-038-caida.png", "errores/INT-038-recuperada.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-039",
+      "category": "errores",
+      "title": "Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro",
+      "sql": [
+        {
+          "query": "SELECT id, fecha, hora_inicio, objetivo FROM sesiones_entrenamiento WHERE objetivo = ?",
+          "params": ["QA_INT_2026_039 Doble clic"],
+          "rows": [
+            {
+              "id": 5,
+              "fecha": "2026-12-02",
+              "hora_inicio": "07:00:00",
+              "objetivo": "QA_INT_2026_039 Doble clic"
+            },
+            {
+              "id": 6,
+              "fecha": "2026-12-02",
+              "hora_inicio": "07:00:00",
+              "objetivo": "QA_INT_2026_039 Doble clic"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.program",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.program",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Sesión: llamadas observadas TrainingService.program → 200, TrainingService.program → 200, TrainingService.list → 200"
+      ],
+      "screenshots": ["errores/INT-039-fallo.png"],
+      "status": "FALLIDA",
+      "error": "una sola petición\n\n2 !== 1\n"
+    }
+  ]
+}

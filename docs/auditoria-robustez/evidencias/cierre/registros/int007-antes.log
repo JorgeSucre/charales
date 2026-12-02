@@ -1,0 +1,27 @@
+✖ INT-007 Jugadores: alta por el formulario y persistencia en jugadores (2549.338084ms)
+Base de prueba conservada: ef_int_17879_de16e5d5
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3459.343
+
+✖ failing tests:
+
+test at e2e/zz-int007.e2e.ts:146:3
+✖ INT-007 Jugadores: alta por el formulario y persistencia en jugadores (2549.338084ms)
+  AssertionError [ERR_ASSERTION]: el expediente lo muestra
+      at file://<clon>/e2e/zz-int007.e2e.ts:493:12
+      at async TestContext.<anonymous> (file://<clon>/e2e/zz-int007.e2e.ts:151:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '← Jugadores\nCargando…',
+    expected: /Qaint Registro/,
+    operator: 'match',
+    diff: 'simple'
+  }

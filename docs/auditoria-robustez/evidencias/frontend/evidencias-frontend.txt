@@ -1,0 +1,6 @@
+EVID|UF01|{"llamadas":1,"resultados":[true,false,false],"busy":false}
+EVID|UF02|{"accion_ejecutada":true,"run_devuelve":false,"resultado":{"ok":false,"text":"Cannot read properties of undefined (reading 'email')"},"busy":false}
+EVID|UF03|{"busy_tras_espera":true,"segundo_intento_ejecutado":false}
+EVID|UF04|{"tras_salir":false,"tras_respuesta_tardia":true}
+EVID|UF05|{"abierto_por_el_usuario":"Jorge Ruiz","formulario_muestra":"Marta Díaz"}
+EVID|UF06|{"tutor_A_antes":{"id":3,"nombre":"Marta Díaz","hijos":[5]},"tutor_A_despues":{"id":3,"nombre":"Jorge Ruiz","hijos":[3,6]},"tutor_B":{"id":2,"nombre":"Jorge Ruiz","hijos":[3,6]},"confirmacion_mostrada":["Emiliano Díaz quedará sin contacto principal. Puedes asignarlo después desde el expediente. ¿Guardar de todos modos?"],"resultado_guardar":{"ok":true,"text":"Tutor actualizado."},"formulario_invalido":true}

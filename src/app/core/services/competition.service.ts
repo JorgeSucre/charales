@@ -16,7 +16,7 @@ import {
 import { AuditService } from './audit.service';
 import { isISODate, nowDateTime, today } from '../../shared/dates';
 import { assertCents } from '../../shared/money';
-import { catalogName, oneOf, optional } from '../../shared/validate';
+import { catalogName, oneOf, optional, sameName } from '../../shared/validate';
 
 export type CompetitionDraft = Pick<
   Competition,
@@ -127,6 +127,20 @@ export class CompetitionService {
     if (data.startDate && data.endDate && data.endDate < data.startDate)
       throw new Error('La fecha de fin no puede ser anterior al inicio.');
     if (data.seasonId !== null) this.db.get(this.db.seasons, data.seasonId, 'Temporada');
+    // ROB-006: the same competition sent twice; another season, type or dates is another edition.
+    if (
+      !draft.id &&
+      this.db.competitions.some(
+        (c) =>
+          c.status !== 'CANCELADA' &&
+          sameName(c.name, data.name) &&
+          c.seasonId === data.seasonId &&
+          c.type === data.type &&
+          c.startDate === data.startDate &&
+          c.endDate === data.endDate,
+      )
+    )
+      throw new Error(`Ya existe la competencia «${data.name}» con esas fechas en la temporada.`);
     let competition: Competition;
     if (draft.id) {
       const before = this.db.get(this.db.competitions, draft.id, 'Competencia');

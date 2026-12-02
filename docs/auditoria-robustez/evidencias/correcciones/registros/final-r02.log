@@ -1,0 +1,15 @@
+EVID|R02a|{"api_respondio":{"op":"NoticeService.save","apiStatus":200},"aviso":{"kind":"error","text":"No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo."},"filas_tras_504":1,"aviso_reintento":{"kind":"error","text":"El aviso «ROB R02 Espera» ya se registró hoy con el mismo contenido y destinatarios."},"filas_finales":1,"peticiones":2}
+✔ R02a ROB-002: 504 tras guardar un aviso; el usuario reintenta (3158.835416ms)
+EVID|R02c|{"api_respondio":{"op":"NoticeService.save","apiStatus":200},"peticiones_vistas_por_el_proxy":2,"aviso":{"kind":"error","text":"El aviso «ROB R02 Corte» ya se registró hoy con el mismo contenido y destinatarios."},"filas":1}
+✔ R02c Conexión cortada sin respuesta: el navegador reenvía el POST por su cuenta (555.791833ms)
+EVID|R02b|{"primero":504,"api_respondio":{"op":"BillingService.registerPayment","apiStatus":200},"reintento":{"status":400,"error":"Ya está registrado el pago R-0004 con esa referencia para Emiliano Díaz."},"pagos":1}
+✔ R02b ROB-002/003: 504 al registrar un pago por transferencia; el reintento (104.223667ms)
+Base de prueba conservada: ef_rob2_14235_e4a66189
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4339.306458

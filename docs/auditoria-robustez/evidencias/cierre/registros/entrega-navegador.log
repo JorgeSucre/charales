@@ -1,0 +1,17 @@
+EVID|F1|{"aviso":{"kind":"error","text":"No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo."},"peticiones":1,"filas":1}
+✔ F1 ROB-002: 502 después de que la API guardó (Apache real) (2434.177792ms)
+EVID|F2|{"aviso":{"kind":"error","text":"No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo."},"peticiones":7,"filas":1}
+✔ F2 Corte sin respuesta en todos los intentos: reenvíos de Chrome (751.264792ms)
+EVID|F3|{"se_podia_escribir_antes_de_cargar":false,"texto_escrito_perdido":false,"editable_al_cargar":true}
+✔ F3 ROB-010: escribir antes de que cargue el jugador (1678.542375ms)
+EVID|F4|{"la_sesion_sigue_en_el_servidor":200,"avisa":true}
+✔ F4 ROB-009: «Salir» sin llegar a la API (2154.245459ms)
+Base de prueba conservada: ef_rob2_59799_f6d7e5b2
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7563.449708

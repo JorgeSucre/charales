@@ -12,6 +12,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { APP_ENVIRONMENT } from '../../core/config/app-environment';
 import { FieldA11y, FieldError } from '../../shared/field-error';
 import { focusFirstInvalid } from '../../shared/focus';
+import { AppNotice } from '../../core/services/app-notice.service';
 import { Submission } from '../../shared/submission';
 
 /** HU-001/002/003: one login for every role; the landing page depends on the roles/profiles of the account. */
@@ -35,6 +36,10 @@ import { Submission } from '../../shared/submission';
 
         @if (expired) {
           <p class="alert info" role="status">Tu sesión expiró. Vuelve a iniciar sesión.</p>
+        }
+
+        @if (notice.message(); as message) {
+          <p class="alert info" role="status">{{ message }}</p>
         }
 
         <form #formEl [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -108,6 +113,8 @@ export class LoginPage {
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  /** The shell is gone here: the notice of a logout the server didn't confirm (ROB-009). */
+  protected notice = inject(AppNotice);
   private formEl = viewChild.required<ElementRef<HTMLFormElement>>('formEl');
   protected expired = this.route.snapshot.queryParamMap.get('expired') === '1';
   /** A demo build says so here, discreetly; production never does (core/config/app-environment.ts). */

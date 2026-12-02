@@ -1,0 +1,279 @@
+{
+  "database": "ef_robe_94462_65841537",
+  "ejecutado": "2026-12-02T03:29:08.633Z",
+  "casos": [
+    {
+      "id": "E01",
+      "category": "errores",
+      "title": "Sedes: Enter (envío implícito) y clic en «Guardar» en el mismo instante",
+      "sql": [
+        {
+          "query": "SELECT id FROM sedes WHERE nombre = ?",
+          "params": ["ROB E01 Sede Enter y clic"],
+          "rows": [
+            {
+              "id": 3
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["errores/E01-sede-guardada.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "E02",
+      "category": "errores",
+      "title": "Avisos: triple clic en «Guardar» (sin regla de unicidad en MariaDB)",
+      "sql": [
+        {
+          "query": "SELECT id FROM avisos WHERE titulo = ?",
+          "params": ["ROB E02 Triple clic"],
+          "rows": [
+            {
+              "id": 5
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": [],
+      "status": "APROBADA"
+    },
+    {
+      "id": "E03",
+      "category": "errores",
+      "title": "Avisos: la API guarda pero la respuesta se pierde; el usuario reintenta",
+      "sql": [
+        {
+          "query": "SELECT id FROM avisos WHERE titulo = ?",
+          "params": ["ROB E03 Respuesta perdida"],
+          "rows": [
+            {
+              "id": 6
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, titulo, publicado FROM avisos WHERE titulo = ?",
+          "params": ["ROB E03 Respuesta perdida"],
+          "rows": [
+            {
+              "id": 6,
+              "titulo": "ROB E03 Respuesta perdida",
+              "publicado": 1
+            },
+            {
+              "id": 7,
+              "titulo": "ROB E03 Respuesta perdida",
+              "publicado": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 502
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CoachService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["errores/E03-error-mostrado.png", "errores/E03-avisos-duplicados.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "E04",
+      "category": "errores",
+      "title": "Sedes: respuesta lenta (3 s) y el usuario cambia de módulo antes de que llegue",
+      "sql": [
+        {
+          "query": "SELECT id FROM sedes WHERE nombre = ?",
+          "params": ["ROB E04 Sede lenta"],
+          "rows": [
+            {
+              "id": 4
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CoachService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": [],
+      "status": "APROBADA"
+    },
+    {
+      "id": "E05",
+      "category": "errores",
+      "title": "Cerrar sesión con una escritura lenta en curso",
+      "sql": [
+        {
+          "query": "SELECT id FROM avisos WHERE titulo = ?",
+          "params": ["ROB E05 Escritura y salida"],
+          "rows": [
+            {
+              "id": 8
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "GET",
+          "path": "/auth/session",
+          "op": null,
+          "status": 401
+        }
+      ],
+      "notes": [],
+      "screenshots": ["errores/E05-tras-salir.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "E06",
+      "category": "errores",
+      "title": "Expediente: abrir el jugador A (lento) y enseguida el B; ¿qué expediente queda en pantalla?",
+      "sql": [
+        {
+          "query": "SELECT id, nombre FROM jugadores ORDER BY id LIMIT 2",
+          "params": [],
+          "rows": [
+            {
+              "id": 1,
+              "nombre": "Diego"
+            },
+            {
+              "id": 2,
+              "nombre": "Lucía"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["errores/E06-expediente-final.png"],
+      "status": "APROBADA"
+    }
+  ]
+}

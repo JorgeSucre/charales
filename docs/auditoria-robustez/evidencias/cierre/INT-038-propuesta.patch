@@ -1,0 +1,11 @@
+--- a/e2e/integracion.e2e.ts
++++ b/e2e/integracion.e2e.ts
+@@ -1642,7 +1642,7 @@
+     note(`Mostrado: ${r.text}`);
+     assert.deepEqual(r, {
+       kind: 'error',
+-      text: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
++      text: 'No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo.',
+     });
+     assert.equal(
+       (await sql('SELECT id FROM sedes WHERE nombre = ?', ['QA_INT_2026_038 Sede reintento']))

@@ -327,6 +327,19 @@ export class BillingService {
   }): Promise<Charge> {
     this.authz.require('cobranza.crear');
     const reference = optional(draft.reference, 'La referencia', 100);
+    // ROB-004: with a reference, player + concept + reference identify the charge; repeating it (a retry whose answer
+    // was lost) would bill twice. A cancelled one doesn't count. Without a reference, repeated charges stay allowed.
+    if (
+      reference &&
+      this.db.charges.some(
+        (c) =>
+          c.playerId === draft.playerId &&
+          c.conceptId === draft.conceptId &&
+          c.status !== 'CANCELADO' &&
+          c.reference?.toLowerCase() === reference.toLowerCase(),
+      )
+    )
+      throw new Error('Ya existe un cargo de ese concepto con esa referencia para el jugador.');
     const charge = this.db.transaction(() =>
       this.insertCharge({
         playerId: draft.playerId,
@@ -416,6 +429,22 @@ export class BillingService {
     const reference = optional(draft.reference, 'La referencia del comprobante', 100);
     if (METHODS_WITH_REFERENCE.includes(draft.method) && !reference)
       throw new Error(REFERENCE_REQUIRED_MESSAGE);
+    // ROB-003: one transfer/card voucher pays a player once. The same reference again for that player is a repeated
+    // capture or a retry whose answer was lost. Cancelling the payment frees it; siblings may share a family transfer.
+    const repeated =
+      reference && METHODS_WITH_REFERENCE.includes(draft.method)
+        ? this.db.payments.find(
+            (p) =>
+              p.playerId === draft.playerId &&
+              p.method === draft.method &&
+              p.status === 'APLICADO' &&
+              p.reference?.toLowerCase() === reference.toLowerCase(),
+          )
+        : undefined;
+    if (repeated)
+      throw new Error(
+        `Ya está registrado el pago ${repeated.folio} con esa referencia para ${fullName(player)}.`,
+      );
     this.assertAmount(draft.amountCents, false);
     if (
       draft.tutorId !== null &&
@@ -672,6 +701,17 @@ export class BillingService {
     const balance = chargeBalance(charge, this.effectiveApps(), this.db.discounts);
     if (draft.adjustmentCents > balance)
       throw new Error('El descuento no puede ser mayor al saldo pendiente.');
+    // ROB-004: the same adjustment (type, amount and reason) twice on one charge is a repeated capture, not a second one.
+    if (
+      this.db.discounts.some(
+        (d) =>
+          d.chargeId === charge.id &&
+          d.type === draft.type &&
+          d.adjustmentCents === draft.adjustmentCents &&
+          d.reason.toLowerCase() === reason.toLowerCase(),
+      )
+    )
+      throw new Error('Ese ajuste ya está aplicado a este cargo.');
     const discount = this.db.transaction(() => {
       const original = netAmount(charge, this.db.discounts);
       const created = this.db.insert(this.db.discounts, {

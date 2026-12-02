@@ -1,0 +1,45 @@
+Fecha: 2026-12-01 20:08:12 CST
+
+$ curl -s -o /dev/null -w GET / → HTTP %{http_code}, %{content_type}, %{size_download} bytes\n http://charales.orb.local/
+GET / → HTTP 200, text/html; charset=UTF-8, 2201 bytes
+
+
+$ sh -c curl -s 'http://charales.orb.local/' | grep -o '<app-root[^>]*>' | head -1
+<app-root>
+
+
+$ curl -s -w \n→ HTTP %{http_code} http://charales.orb.local/auth/session
+{"error":"Tu sesión no está iniciada o ya expiró. Inicia sesión de nuevo."}
+→ HTTP 401
+
+$ curl -s -w \n→ HTTP %{http_code} -X POST -H Content-Type: application/json -d {"service":"PlayerService","method":"search","args":[]} http://charales.orb.local/api/rpc
+{"error":"Tu sesión no está iniciada o ya expiró. Inicia sesión de nuevo."}
+→ HTTP 401
+
+$ curl -s -w \n→ HTTP %{http_code} -X POST -H Content-Type: application/json -H Origin: http://sitio-ajeno.example -d {"service":"PlayerService","method":"search","args":[]} http://charales.orb.local/api/rpc
+{"error":"Solicitud rechazada: no viene de la aplicación."}
+→ HTTP 403
+
+$ curl -s -o /dev/null -w GET /health desde el Mac → HTTP %{http_code}\n http://charales.orb.local/health
+GET /health desde el Mac → HTTP 403
+
+
+$ curl -s -w \n→ HTTP %{http_code} -X POST -H Content-Type: application/json -d {"service":"PlayerService","method":"borrarTodo","args":[]} http://charales.orb.local/api/rpc
+{"error":"Esa operación no está disponible."}
+→ HTTP 404
+
+--- Dentro de la VM (sólo lectura) ---
+release activa: /srv/charales/releases/5c15d69
+servicios: active active active
+health (local): {"status":"ok","database":"ok"}
+DB_NAME en uso: DB_NAME=escuela_futbol_oficial
+Database (escuela_futbol%)
+escuela_futbol
+escuela_futbol_oficial
+escuela_futbol_oficial_verificacion
+== escuela_futbol
+jugadores	tutores	sesiones	asistencias	partidos	pagos	usuarios
+6	4	4	5	4	3	6
+== escuela_futbol_oficial
+jugadores	tutores	sesiones	asistencias	partidos	pagos	usuarios
+0	0	0	0	0	0	1

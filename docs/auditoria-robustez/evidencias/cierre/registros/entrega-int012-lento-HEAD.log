@@ -1,0 +1,49 @@
+✔ INT-007 Jugadores: alta por el formulario y persistencia en jugadores (2063.643ms)
+✖ INT-009 Temporadas: alta y persistencia en temporadas (596.482917ms)
+✖ INT-012 Inscripción anual: inscripción y su cargo (inscripciones + cargos) (487.02375ms)
+Base de prueba conservada: ef_int_60235_73cec074
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4050.794792
+
+✖ failing tests:
+
+test at e2e/zz-lento.e2e.ts:146:3
+✖ INT-009 Temporadas: alta y persistencia en temporadas (596.482917ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /QA_INT_2026_009 Temporada/. Input:
+  
+  'Temporadas\n' +
+    '\n' +
+    'Ciclos escolares y deportivos; define la temporada actual sin perder historial de ciclos cerrados.\n' +
+    '\n' +
+    'Nueva temporada\n' +
+    '\n' +
+    'Temporada guardada.\n' +
+    '\n' +
+    'Cargando…'
+  
+      at file://<clon>/e2e/zz-lento.e2e.ts:568:10
+      at async TestContext.<anonymous> (file://<clon>/e2e/zz-lento.e2e.ts:151:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Temporadas\n\nCiclos escolares y deportivos; define la temporada actual sin perder historial de ciclos cerrados.\n\nNueva temporada\n\nTemporada guardada.\n\nCargando…',
+    expected: /QA_INT_2026_009 Temporada/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at e2e/zz-lento.e2e.ts:146:3
+✖ INT-012 Inscripción anual: inscripción y su cargo (inscripciones + cargos) (487.02375ms)
+  Error: En la página: sin opción «QA_INT_2026_009 Temporada» en seasonId
+      at ui (file://<clon>/e2e/zz-lento.e2e.ts:211:25)
+      at async file://<clon>/e2e/zz-lento.e2e.ts:643:5
+      at async TestContext.<anonymous> (file://<clon>/e2e/zz-lento.e2e.ts:151:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
