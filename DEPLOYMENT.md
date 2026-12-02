@@ -540,8 +540,8 @@ cd ~/charales/backend && node --env-file=.env deploy/servidor/verificar-env.ts &
 
 La base dañada queda intacta para revisarla; bórrala tú sólo cuando ya no la necesites. Para comprobar que un
 respaldo es fiel antes de necesitarlo: restáuralo en una base de prueba y compara con
-`sh /home/charales/charales/backend/db/mariadb/scripts/verify-backup.sh charalesdb charalesdb_restaurada` (cuenta
-filas y sumas de cada tabla).
+`sh /home/charales/charales/backend/db/mariadb/scripts/verify-backup.sh charalesdb charalesdb_restaurada` (compara
+esquema, filas y contenido de cada tabla).
 
 ## 15. Qué toca cada comando y seguridad
 

@@ -93,9 +93,9 @@ describe('Phase 4C: trainings, attendance & matches pages', () => {
     el = await settle();
 
     expect(el.textContent).toContain('Sesión cancelada.');
-    expect(
-      TestBed.inject(MockDb).trainingSessions.some((s) => s.status === 'CANCELADO'),
-    ).toBe(true);
+    expect(TestBed.inject(MockDb).trainingSessions.some((s) => s.status === 'CANCELADO')).toBe(
+      true,
+    );
   }, 20_000);
 
   it('MatchesPage uses PromptDialog for cancellation and Escape closes reschedule panel', async () => {

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, numberAttribute, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  numberAttribute,
+  resource,
+  signal,
+} from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -22,6 +30,7 @@ import { COMPETITION_TONE, PARTICIPATION_TONE } from '../../shared/status-tone';
 import { Submission } from '../../shared/submission';
 import { SubmissionAlert, centsFromInput } from '../../shared/ui';
 import { SeasonService } from '../seasons/season.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 /** HU-034: tournaments, leagues and others (competencias.tipo) with season, organizer, dates and status. */
 @Component({
@@ -412,7 +421,11 @@ export class CompetitionsPage {
                       >
                       @if (auth.can('competencias.editar') && p.status !== 'BAJA') {
                         <form class="inline-row" (ngSubmit)="join(p.id)" novalidate>
-                          <select name="player" [(ngModel)]="playerId" aria-label="Jugador elegible">
+                          <select
+                            name="player"
+                            [(ngModel)]="playerId"
+                            aria-label="Jugador elegible"
+                          >
                             <option [ngValue]="null">Jugador de {{ p.categoryName }}…</option>
                             @for (e of eligible.value() ?? []; track e.id) {
                               <option [ngValue]="e.id">{{ e.name }}</option>
@@ -435,6 +448,7 @@ export class CompetitionsPage {
   `,
 })
 export class CompetitionDetailPage {
+  private confirmation = inject(Confirmation);
   readonly id = input.required<Id, unknown>({ transform: numberAttribute });
   private service = inject(CompetitionService);
   private categoryService = inject(CategoryService);
@@ -517,7 +531,15 @@ export class CompetitionDetailPage {
   }
 
   async setStatus(id: Id, status: ParticipationStatus): Promise<void> {
-    if (status === 'BAJA' && !confirm('¿Dar de baja la participación? Se conserva el historial.'))
+    if (
+      status === 'BAJA' &&
+      !(await this.confirmation.ask({
+        title: 'Dar de baja la participación',
+        message: '¿Dar de baja la participación? Se conserva el historial.',
+        confirmText: 'Dar de baja',
+        tone: 'danger',
+      }))
+    )
       return;
     await this.submission.run(
       () => this.service.setParticipationStatus(id, status),
@@ -539,7 +561,15 @@ export class CompetitionDetailPage {
   }
 
   async leave(entryId: Id): Promise<void> {
-    if (!confirm('¿Dar de baja al jugador del plantel?')) return;
+    if (
+      !(await this.confirmation.ask({
+        title: 'Baja del plantel',
+        message: '¿Dar de baja al jugador del plantel?',
+        confirmText: 'Dar de baja',
+        tone: 'danger',
+      }))
+    )
+      return;
     if (await this.submission.run(() => this.service.removeFromRoster(entryId), 'Baja registrada.'))
       this.reloadRoster();
   }

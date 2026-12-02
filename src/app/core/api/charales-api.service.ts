@@ -6,13 +6,7 @@ import { AuthUser, SessionStore } from '../auth/session.store';
 import { Category, Player } from '../models';
 import { AppNotice } from '../services/app-notice.service';
 import { UNEXPECTED_MESSAGE } from '../../shared/validate';
-
-declare const CHARALES_API_URL: string | undefined;
-/**
- * Where the API is when the app is served apart from it (Apache + PM2, DEPLOYMENT.md): set at build time by the
- * `servidor` configuration (angular.json `define`). Empty = same origin (dev-server proxy, nginx), as before.
- */
-export const API_URL = typeof CHARALES_API_URL === 'string' ? CHARALES_API_URL : '';
+import { API_URL } from '../config/app-environment';
 
 /** Sends the API paths to API_URL, with the cookie (cross-origin, same-site: the API answers CORS for APP_URL). */
 export const apiUrlInterceptor: HttpInterceptorFn = (req, next) =>

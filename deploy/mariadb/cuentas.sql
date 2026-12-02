@@ -1,6 +1,6 @@
--- Propuesta de cuentas de MariaDB para producción (F5-13). PLANTILLA: no se ha ejecutado; se revisa y se aplica a mano, una
--- vez, por quien administre el servidor. Sustituye CAMBIAR_* por contraseñas generadas y guardadas fuera del repositorio.
--- Pendiente de verificar en un entorno de prueba: que la API completa funciona con charales_app (F5-13).
+-- Cuentas de MariaDB para producción (F5-13), con privilegios mínimos. Se aplica a mano, una vez, por quien administre el
+-- servidor, sustituyendo CAMBIAR_* por contraseñas generadas y guardadas sólo en el servidor (README-INSTALACION.md § 4).
+-- Verificado el 2026-12-01: la API completa funciona con charales_app (instalación oficial en OrbStack).
 
 -- Migraciones y mantenimiento: la usa una persona, no el servicio.
 CREATE USER IF NOT EXISTS 'charales_admin'@'localhost' IDENTIFIED BY 'CAMBIAR_ADMIN';

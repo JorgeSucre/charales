@@ -9,6 +9,7 @@ import {
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { APP_ENVIRONMENT } from '../../core/config/app-environment';
 import { FieldA11y, FieldError } from '../../shared/field-error';
 import { focusFirstInvalid } from '../../shared/focus';
 import { Submission } from '../../shared/submission';
@@ -96,6 +97,9 @@ import { Submission } from '../../shared/submission';
         <div class="auth-footer">
           <a routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
         </div>
+        @if (isDemo) {
+          <p class="auth-note">Instalación de demostración con datos ficticios.</p>
+        }
       </main>
     </div>
   `,
@@ -106,6 +110,8 @@ export class LoginPage {
   private route = inject(ActivatedRoute);
   private formEl = viewChild.required<ElementRef<HTMLFormElement>>('formEl');
   protected expired = this.route.snapshot.queryParamMap.get('expired') === '1';
+  /** A demo build says so here, discreetly; production never does (core/config/app-environment.ts). */
+  protected isDemo = inject(APP_ENVIRONMENT) === 'demo';
   protected showPassword = signal(false);
   protected submission = new Submission();
   protected form = inject(FormBuilder).nonNullable.group({

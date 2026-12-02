@@ -185,7 +185,7 @@ rutas de macOS se han probado.
 ```bash
 sh db/mariadb/scripts/backup.sh escuela_futbol respaldos/          # crea respaldos/escuela_futbol_<fecha>.sql.gz
 sh db/mariadb/scripts/restore.sh respaldos/<archivo>.sql.gz escuela_futbol_restaurada   # sólo en una base NUEVA
-sh db/mariadb/scripts/verify-backup.sh escuela_futbol escuela_futbol_restaurada        # compara filas y sumas
+sh db/mariadb/scripts/verify-backup.sh escuela_futbol escuela_futbol_restaurada        # compara esquema, filas y contenido
 ```
 
 Usan `mariadb-dump`/`mariadb` con tu configuración de cliente (en Windows, desde Git Bash). `restore.sh` se niega a

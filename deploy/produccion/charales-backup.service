@@ -1,0 +1,13 @@
+# /etc/systemd/system/charales-backup.service — respaldo con la cuenta charales_backup (/etc/charales/backup/.my.cnf:
+# [client] user=charales_backup password=…, root 600). No borra respaldos: la limpieza y la copia externa son manuales.
+[Unit]
+Description=Respaldo de la base de Charales (MariaDB)
+Requires=mariadb.service
+After=mariadb.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/etc/charales/backup
+UMask=0077
+Nice=10
+ExecStart=/bin/sh /srv/charales/current/backend/db/mariadb/scripts/backup.sh escuela_futbol /var/backups/charales

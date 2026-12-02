@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { baseProviders } from '../../app.config';
 import { AuthService } from '../../core/auth/auth.service';
 import { MockDb } from '../../core/data/mock-db';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 /** HU-011 form: phone formats accepted as the API accepts them, and a warning before leaving a player without primary. */
 describe('tutors page (HU-011)', () => {
@@ -78,13 +79,13 @@ describe('tutors page (HU-011)', () => {
     const box = el.querySelector<HTMLInputElement>('[formcontrolname=isPrimary]')!;
     box.click();
     el = await settle();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const confirm = vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(false);
     el.querySelector<HTMLButtonElement>('form button[type=submit]')!.click();
     el = await settle();
-    expect(confirm.mock.calls[0][0]).toMatch(/quedará sin contacto principal/);
+    expect(confirm.mock.calls[0]![0].message).toMatch(/quedará sin contacto principal/);
     expect(primaries()).toBe(before);
 
-    confirm.mockReturnValue(true);
+    confirm.mockResolvedValue(true);
     el.querySelector<HTMLButtonElement>('form button[type=submit]')!.click();
     await settle();
     expect(primaries()).toBe(before - 1);
@@ -99,7 +100,7 @@ describe('tutors page (HU-011)', () => {
     expect(portal.textContent).toContain('Acceso al portal familiar');
     expect(portal.textContent).toContain('Activo');
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(true);
     [...portal.querySelectorAll<HTMLButtonElement>('button')]
       .find((b) => /desvincular cuenta/i.test(b.textContent ?? ''))!
       .click();

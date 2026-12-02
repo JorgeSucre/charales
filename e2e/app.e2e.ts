@@ -10,7 +10,8 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request, type Server } from 'node:http';
-import { mkdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { openTestDb, type TestDb } from '../api/test-db.ts';
@@ -27,6 +28,8 @@ const TYPES: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.json': 'application/json',
 };
 
 let t: TestDb;
@@ -291,10 +294,24 @@ test('HU-010 through the UI: changing the status asks for confirmation; dismissi
   }
 });
 
+/** The in-app confirmation (shared/confirm-dialog.ts): waits for it, answers it and returns its question. */
+async function answerConfirm(accept: boolean): Promise<string> {
+  await page.until(`document.querySelector('dialog.confirm-dialog[open]')`);
+  const question = await page.eval<string>(
+    `document.querySelector('dialog.confirm-dialog .dialog-desc').textContent.trim()`,
+  );
+  await page.eval(
+    `document.querySelector('dialog.confirm-dialog button[data-confirm=${accept ? 'accept' : 'cancel'}]').click()`,
+  );
+  await page.until(`!document.querySelector('dialog.confirm-dialog[open]')`);
+  return question;
+}
+const confirmOpen = () =>
+  page.eval<boolean>(`!!document.querySelector('dialog.confirm-dialog[open]')`);
+
 async function confirmationFlow(): Promise<void> {
   await login('secretaria@example.com');
   const changeTo = async (accept: boolean) => {
-    page.dialogs(accept);
     await page.goto(`${app}/admin/players/6`);
     await page.until(`document.querySelector('[role=tab]')`);
     await page.eval(
@@ -306,11 +323,13 @@ async function confirmationFlow(): Promise<void> {
       const r = document.querySelector('input[name=statusReason]'); r.value = 'Viaje familiar'; r.dispatchEvent(new Event('input', { bubbles: true }));
       [...document.querySelectorAll('button[type=submit]')].find((b) => b.textContent.includes('Cambiar estatus')).click();
     })()`);
+    const asked = await answerConfirm(accept);
     await new Promise((r) => setTimeout(r, 800));
-    return page.dialogs(true);
+    return [asked];
   };
   const asked = await changeTo(false);
   assert.match(asked.join(), /¿Cambiar el estatus de Sofía/, '1) asks for confirmation');
+  assert.deepEqual(page.dialogs(true), [], 'in the app, never window.confirm()');
   assert.equal(
     (await t.db.query('SELECT estatus FROM jugadores WHERE id = 6'))[0].estatus,
     'ACTIVO',
@@ -515,7 +534,8 @@ test('side menu: compact mode on desktop (remembered) and tablet, tooltips, coll
   await page.eval(`localStorage.removeItem('charales.nav.rail')`);
   await page.goto(`${app}/sports/categories`);
   await page.until(settled);
-  assert.equal(await width('.sidenav'), 240);
+  // 248 px: the expanded column of .layout since the sidebar redesign of 234a979 (src/styles.css); compact is 4.5rem.
+  assert.equal(await width('.sidenav'), 248);
   assert.equal(
     await page.eval<string>(
       `document.querySelector('.nav-group.current .nav-section').getAttribute('aria-expanded')`,
@@ -661,13 +681,14 @@ async function transferReferenceFlow(): Promise<void> {
     ),
     'true',
   );
-  assert.deepEqual(page.dialogs(true), [], 'no confirm() before the form is valid');
+  assert.equal(await confirmOpen(), false, 'no confirmation before the form is valid');
   assert.equal(await t.count('SELECT COUNT(*) AS n FROM pagos WHERE jugador_id = 2'), before);
   // with a reference: stored trimmed
   await page.eval(`(() => {
     const r = document.querySelector('input[name=reference]'); r.value = '  SPEI-E2E-1  '; r.dispatchEvent(new Event('input', { bubbles: true }));
     document.querySelector('form button[type=submit]').click();
   })()`);
+  assert.match(await answerConfirm(true), /¿Registrar el pago por \$50\?/);
   await page.until(`document.querySelector('.alert.ok')?.textContent.includes('folio')`, 8000);
   const folio = (await page.eval<string>(`document.querySelector('.alert.ok').textContent`)).match(
     /folio (\S+)\./,
@@ -705,8 +726,9 @@ async function partialPaymentFlow(): Promise<void> {
   })()`);
   await page.until(`document.querySelector('dl.summary')?.textContent.includes('$100.00')`);
   await page.eval(`document.querySelector('form button[type=submit]').click()`);
+  assert.match(await answerConfirm(true), /¿Registrar el pago por \$100\?/);
   await page.until(`document.querySelector('.alert.ok')?.textContent.includes('folio')`, 8000);
-  assert.match(page.dialogs(true).join(), /¿Registrar el pago por \$100\?/);
+  assert.deepEqual(page.dialogs(true), [], 'in the app, never window.confirm()');
 
   const folio = (await page.eval<string>(`document.querySelector('.alert.ok').textContent`)).match(
     /folio (\S+)\./,
@@ -759,6 +781,286 @@ test('the production headers are really applied here, and the app works under it
   await page.goto(`${app}/admin/players`);
   await page.until(settled);
   assert.deepEqual(page.errors(), []);
+});
+
+test('lists on a phone: the table scrolls inside its frame with a scroll hint, the pager does not repeat the total', async () => {
+  await login('admin@example.com');
+  await page.size(375, 812);
+  await page.goto(`${app}/admin/players`);
+  await page.until(`document.querySelector('main .table-wrap tbody tr')`);
+  const state = await page.eval<{
+    page: number;
+    table: number;
+    layers: string;
+    pager: string;
+  }>(`(() => {
+    const w = document.querySelector('main .table-wrap');
+    return { page: document.documentElement.scrollWidth - innerWidth, table: w.scrollWidth - w.clientWidth,
+      layers: getComputedStyle(w).backgroundAttachment, pager: document.querySelector('.pager span').textContent.trim() };
+  })()`);
+  assert.equal(state.page, 0, 'no horizontal scroll of the page');
+  assert.ok(state.table > 0, 'the table has columns to the right');
+  // The hint: covers that move with the content (local) over shadows fixed at the edges (scroll).
+  assert.match(state.layers, /local, local, scroll, scroll/);
+  assert.match(state.pager, /^Página \d+ de \d+$/);
+  await page.size(1280, 900);
+});
+
+test('touch screens: every control, table action and menu entry of a list page is at least 44 × 44 px', async () => {
+  await login('admin@example.com');
+  await page.touch(true);
+  try {
+    await page.size(375, 812);
+    for (const path of ['/admin/players', '/admin/coaches', '/admin/billing/receipts']) {
+      await page.goto(`${app}${path}`);
+      await page.until(`document.querySelector('main tbody tr')`);
+      const small = await page.eval<string[]>(`(() => {
+        const vis = (e) => e.offsetParent !== null && e.getBoundingClientRect().width > 0;
+        const sel = 'main button, main td a, main summary, main select, main input:not([type=hidden]), main label.check, .topbar button, .topbar summary';
+        return [...document.querySelectorAll(sel)].filter(vis).filter((e) => !(e.matches('button.link') && !e.closest('td')))
+          .filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; })
+          .map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30));
+      })()`);
+      assert.deepEqual(small, [], `${path}: menores de 44 px`);
+      assert.equal(
+        await page.eval<number>(`document.documentElement.scrollWidth - innerWidth`),
+        0,
+        `${path}: sin scroll horizontal`,
+      );
+    }
+  } finally {
+    await page.touch(false);
+    await page.size(1280, 900);
+  }
+});
+
+test('in-app confirmation of a destructive action: Volver and Escape change nothing, a double click acts once, focus returns', async () => {
+  // Its own Chrome, like HU-010: in the long-lived tab shared by the whole suite, a real Escape key press stopped
+  // reaching the page after the tests before it (it passes alone and next to any one of them).
+  const shared = page;
+  page = await openBrowser();
+  try {
+    await destructiveConfirmationFlow();
+  } finally {
+    await page.close();
+    page = shared;
+  }
+});
+
+async function destructiveConfirmationFlow(): Promise<void> {
+  await login('admin@example.com');
+  page.dialogs(true);
+  const active = async () =>
+    Number(
+      (
+        await t.db.query(
+          "SELECT activo FROM entrenadores WHERE nombre = 'Carlos' AND apellido_paterno = 'Pérez'",
+        )
+      )[0].activo,
+    );
+  const audits = () =>
+    t.count(
+      "SELECT COUNT(*) AS n FROM auditoria WHERE modulo = 'entrenadores' AND descripcion = 'Baja'",
+    );
+  const before = await audits();
+  const open = async () => {
+    await page.goto(`${app}/admin/coaches`);
+    await page.until(
+      `[...document.querySelectorAll('main tr')].some((r) => r.textContent.includes('Carlos Pérez'))`,
+    );
+    await page.eval(`(() => {
+      const row = [...document.querySelectorAll('main tr')].find((r) => r.textContent.includes('Carlos Pérez'));
+      const b = [...row.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dar de baja');
+      b.focus(); b.click();
+    })()`);
+    await page.until(`document.querySelector('dialog.confirm-dialog[open]')`);
+    // The dialog moves the focus into itself on the next turn: a person presses keys after that.
+    await page.until(
+      `document.querySelector('dialog.confirm-dialog[open]').contains(document.activeElement)`,
+    );
+  };
+  // 1) Volver: nothing written; the focus goes back to the button that asked.
+  await open();
+  assert.equal(
+    await page.eval<string>(`document.querySelector('dialog.confirm-dialog').getAttribute('role')`),
+    'alertdialog',
+  );
+  assert.equal(
+    await page.eval<string>(`document.activeElement.dataset.confirm`),
+    'cancel',
+    'destructive: the focus starts on Volver',
+  );
+  assert.match(await answerConfirm(false), /¿Dar de baja a .*\? Conservará su historial\./);
+  await page.until(`document.activeElement?.textContent.trim() === 'Dar de baja'`);
+  assert.equal(await active(), 1);
+  // 2) Escape (real key press): nothing written.
+  await open();
+  await page.key('Escape');
+  await page.until(`!document.querySelector('dialog.confirm-dialog[open]')`);
+  assert.equal(await active(), 1);
+  assert.equal(await audits(), before);
+  // 3) A double click on «Dar de baja» in the dialog: the coach is deactivated once.
+  await open();
+  await page.eval(`(() => {
+    const b = document.querySelector('dialog.confirm-dialog button[data-confirm=accept]'); b.click(); b.click();
+  })()`);
+  await page.until(`document.querySelector('[role=status], .alert.ok')`);
+  await new Promise((r) => setTimeout(r, 500));
+  assert.equal(await active(), 0);
+  assert.equal(await audits(), before + 1, 'one write');
+  assert.deepEqual(page.dialogs(true), [], 'never window.confirm()');
+  assert.deepEqual(page.errors(), []);
+  // Back as it was for the tests after this one (reactivating asks nothing: it is not destructive).
+  await page.eval(
+    `[...[...document.querySelectorAll('main tr')].find((r) => r.textContent.includes('Carlos Pérez')).querySelectorAll('button')].find((b) => b.textContent.trim() === 'Reactivar').click()`,
+  );
+  await page.until(`!document.querySelector('dialog.confirm-dialog[open]')`);
+  for (let i = 0; i < 30 && (await active()) !== 1; i++)
+    await new Promise((r) => setTimeout(r, 100));
+  assert.equal(await active(), 1);
+}
+
+test('login, forgot password: the card is centred at every size (no implicit grid column from the shell main rule)', async () => {
+  await logoutAll();
+  for (const [w, h] of [
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1080],
+    [768, 1024],
+    [375, 812],
+  ] as const) {
+    await page.size(w, h);
+    for (const path of ['/login', '/forgot-password']) {
+      await page.goto(`${app}${path}`);
+      await page.until(`document.querySelector('.auth-box')`);
+      const box = await page.eval<{
+        l: number;
+        r: number;
+        t: number;
+        b: number;
+        w: number;
+      }>(`(() => {
+        const r = document.querySelector('.auth-box').getBoundingClientRect();
+        return { l: r.left, r: innerWidth - r.right, t: r.top, b: innerHeight - r.bottom, w: r.width };
+      })()`);
+      assert.ok(
+        Math.abs(box.l - box.r) <= 1,
+        `${path} ${w}×${h}: izquierda ${box.l} / derecha ${box.r}`,
+      );
+      if (box.t > 0 && box.b > 0)
+        assert.ok(
+          Math.abs(box.t - box.b) <= 1,
+          `${path} ${w}×${h}: arriba ${box.t} / abajo ${box.b}`,
+        );
+      assert.equal(
+        Math.round(box.w),
+        Math.min(420, w - 32),
+        `${path} ${w}×${h}: ancho de la tarjeta`,
+      );
+    }
+  }
+  await page.size(1280, 900);
+});
+
+test('filter bars: labels on one line and every single-line control of the same height (text, date, select)', async () => {
+  await login('admin@example.com');
+  for (const path of ['/admin/billing/statement', '/admin/players']) {
+    await page.goto(`${app}${path}`);
+    await page.until(`document.querySelector('main .filters label')`);
+    const row = await page.eval<{ labels: number[]; heights: number[] }>(`(() => {
+      const labels = [...document.querySelectorAll('main .filters > label')].filter((l) => l.querySelector('input, select'));
+      return { labels: labels.map((l) => Math.round(l.getBoundingClientRect().top)),
+        heights: labels.map((l) => Math.round(l.querySelector('input, select').getBoundingClientRect().height)) };
+    })()`);
+    assert.ok(row.labels.length >= 3, path);
+    assert.equal(new Set(row.labels).size, 1, `${path}: etiquetas ${row.labels}`);
+    assert.equal(new Set(row.heights).size, 1, `${path}: alturas ${row.heights}`);
+    const buttons = await page.eval<number[]>(
+      `[...document.querySelectorAll('main .filters > button')].map((b) => Math.round(b.getBoundingClientRect().height))`,
+    );
+    for (const h of buttons)
+      assert.equal(h, row.heights[0], `${path}: botón de la barra de ${h}px`);
+  }
+});
+
+test('the production build carries no fictitious data, demo credentials or the API lab page', () => {
+  // DIST is the production build of `npm run e2e` (`npm run build`): what an official installation serves.
+  const files = readdirSync(DIST).filter((f) => f.endsWith('.js'));
+  assert.ok(files.length > 0);
+  const found = files.flatMap((f) => {
+    const js = readFileSync(join(DIST, f), 'utf8');
+    // Not /api/jugadores: it is a path in CharalesApi, the shared API client (its lab methods), and the API answers
+    // 404 to it outside development. What must not ship is the fictitious data, the demo credentials and the lab page.
+    return [/@example\.com/, /demo1234/, /Datos desde la API/, /Av\. Siempre Viva/]
+      .filter((r) => r.test(js))
+      .map((r) => `${f}: ${r}`);
+  });
+  assert.deepEqual(found, []);
+});
+
+test('brand icons: every icon and the manifest that index.html links exist in the build and are the Charales crest', async () => {
+  // The static server answers index.html for a missing file: a 200 proves nothing, so the bytes are checked.
+  const get = async (href: string) => {
+    const res = await fetch(new URL(href, `${app}/`));
+    assert.equal(res.status, 200, href);
+    const body = Buffer.from(await res.arrayBuffer());
+    assert.ok(
+      !body.subarray(0, 15).toString().toLowerCase().startsWith('<!doctype'),
+      `${href}: no existe`,
+    );
+    return body;
+  };
+  const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
+  const pngSize = (b: Buffer, what: string) => {
+    assert.ok(b.subarray(0, 8).equals(PNG), `${what}: no es PNG`);
+    return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`;
+  };
+  const html = await (await fetch(`${app}/`)).text();
+  const links = [...html.matchAll(/<link\b[^>]*>/g)]
+    .map((m) => ({
+      rel: /rel="([^"]+)"/.exec(m[0])![1]!,
+      href: /href="([^"]+)"/.exec(m[0])![1]!,
+      sizes: /sizes="([^"]+)"/.exec(m[0])?.[1],
+    }))
+    .filter((l) => /^(icon|apple-touch-icon|manifest)$/.test(l.rel));
+  assert.deepEqual(
+    links.map((l) => l.rel),
+    ['icon', 'icon', 'apple-touch-icon', 'manifest'],
+  );
+  for (const link of links) {
+    const body = await get(link.href);
+    if (link.href.startsWith('favicon.ico')) {
+      // Not Angular's favicon (the one the initial commit shipped), but 16, 32 and 48 px PNG images.
+      assert.notEqual(
+        createHash('sha256').update(body).digest('hex'),
+        'f9102be80297c0529207607be5277b4f90bca89d65988fa1771b91c7894e815f',
+      );
+      assert.deepEqual([body.readUInt16LE(2), body.readUInt16LE(4)], [1, 3]);
+      const sizes = [0, 1, 2].map((i) => {
+        const [size, offset] = [body.readUInt32LE(14 + 16 * i), body.readUInt32LE(18 + 16 * i)];
+        return pngSize(body.subarray(offset, offset + size), `favicon.ico[${i}]`);
+      });
+      assert.equal(sizes.join(' '), link.sizes);
+    } else if (link.rel === 'manifest') {
+      const manifest = JSON.parse(body.toString()) as {
+        name: string;
+        short_name: string;
+        start_url: string;
+        icons: { src: string; sizes: string; type: string }[];
+      };
+      assert.equal(manifest.short_name, 'Charales');
+      assert.equal(manifest.start_url, '/');
+      assert.deepEqual(
+        manifest.icons.map((i) => i.sizes),
+        ['192x192', '512x512'],
+      );
+      for (const icon of manifest.icons) {
+        assert.equal(icon.type, 'image/png');
+        assert.equal(pngSize(await get(icon.src), icon.src), icon.sizes);
+      }
+    } else assert.equal(pngSize(body, link.href), link.sizes);
+  }
 });
 
 test('HU-005 through the UI: forgot password, the link in the e-mail, a new password, the old one no longer works', async () => {

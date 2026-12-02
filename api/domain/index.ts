@@ -78,10 +78,4 @@ export async function runDomain(input: {
   return { result, tables, outbox };
 }
 
-/** The MockDb seed (demo data of the frontend): tables keyed like MockDb, for the demo loader and the tests. */
-export function seedTables(): Tables {
-  const db = new ServerDb() as unknown as Tables;
-  return Object.fromEntries(Object.entries(db).filter(([, v]) => Array.isArray(v))) as Tables;
-}
-
 export const isForbidden = (e: unknown) => e instanceof ForbiddenError;

@@ -9,7 +9,7 @@ import type { AddressInfo } from 'node:net';
 import type { Pool } from 'mariadb';
 import { createApp } from './server.ts';
 import { grantsOf } from './demo.ts';
-import { applyChanges, cachedTables, columns, domain, loadTables, unitOfWork } from './rpc.ts';
+import { applyChanges, cachedTables, columns, loadTables, testSeed, unitOfWork } from './rpc.ts';
 import { TEST_NOW, TYPE_ERROR, TYPE_ERROR_MESSAGE, openTestDb, type TestDb } from './test-db.ts';
 
 let t: TestDb;
@@ -42,7 +42,7 @@ test('the column map round-trips every table of the MockDb seed through MariaDB'
   const conn = await db.getConnection();
   try {
     const tables = await loadTables(conn, await columns(conn));
-    const seed = (await domain).seedTables();
+    const seed = (await testSeed()).seedTables();
     for (const [key, rows] of Object.entries(tables)) {
       if (['roles', 'permissions', 'rolePermissions'].includes(key)) continue;
       const strip = (r: Record<string, unknown>[]) =>

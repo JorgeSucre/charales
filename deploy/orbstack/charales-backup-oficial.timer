@@ -1,0 +1,10 @@
+[Unit]
+Description=Respaldo diario de la base oficial de Charales
+
+[Timer]
+OnCalendar=*-*-* 02:45:00 America/Mexico_City
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { baseProviders } from '../../app.config';
 import { AuthService } from '../../core/auth/auth.service';
+import { MockDb } from '../../core/data/mock-db';
 
 describe('Phase 4E admin, coach panel, parent portal & catalogs UX', () => {
   beforeEach(() => {
@@ -110,6 +111,28 @@ describe('Phase 4E admin, coach panel, parent portal & catalogs UX', () => {
     await harness.navigateByUrl('/portal/children/3');
     el = await settle();
     expect(el.textContent).toContain('No se pudo cargar');
+  });
+
+  it('AuditPage shows «—» for an entry without module (auditoria.modulo is NULL)', async () => {
+    const db = TestBed.inject(MockDb);
+    db.insert(db.audit, {
+      userId: null,
+      action: 'OTRO',
+      module: null,
+      entity: null,
+      entityId: null,
+      description: 'Entrada sin módulo',
+      before: null,
+      after: null,
+      ip: null,
+      createdAt: '2026-10-07T11:00:00',
+    });
+    const el = await open('admin@example.com', '/admin/audit');
+    const row = [...el.querySelectorAll('tbody tr')].find((r) =>
+      r.textContent?.includes('Entrada sin módulo'),
+    );
+    expect(row).toBeDefined();
+    expect([...row!.querySelectorAll('td')].map((td) => td.textContent?.trim())).toContain('—');
   });
 
   it('NoticesPage supports live search, status filter and Limpiar filtros', async () => {

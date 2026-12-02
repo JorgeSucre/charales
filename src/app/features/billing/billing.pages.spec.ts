@@ -7,6 +7,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ChargeStatus } from '../../core/models';
 import { CHARGE_TONE } from '../../shared/status-tone';
 import { BillingService, CHARGE_STATUS_LABELS } from './billing.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 /** F3.2: manual charge form (closed until asked for), payment guidance and amount validation, status tones, KPIs and captions. */
 describe('billing pages (F3.2)', () => {
@@ -118,12 +119,12 @@ describe('billing pages (F3.2)', () => {
     expectChargeTones([...el.querySelectorAll('label.check .tag')]);
   }, 20_000);
 
-  /** Lucía's overdue charge selected, $100, the given form of payment; confirm() accepted, registerPayment spied. */
+  /** Lucía's overdue charge selected, $100, the given form of payment; confirmation accepted, registerPayment spied. */
   async function payWith(
     method: string,
   ): Promise<{ el: HTMLElement; register: ReturnType<typeof vi.spyOn> }> {
     const el = await paymentForLucia();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(true);
     const register = vi.spyOn(TestBed.inject(BillingService), 'registerPayment');
     choose(el.querySelector('select[name=method]')!, method);
     type(amountInput(el), '100');
@@ -224,7 +225,7 @@ describe('billing pages (F3.2)', () => {
 
   it('payment: an empty, zero, negative or excessive amount is shown on the field, focused, and never confirmed or sent', async () => {
     const el = await paymentForLucia();
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirmSpy = vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(true);
     const register = vi.spyOn(TestBed.inject(BillingService), 'registerPayment');
     const error = () => el.querySelector('#amount-error')!.textContent!.trim();
     expect(amountInput(el).getAttribute('aria-describedby')).toContain('amount-error');
@@ -273,15 +274,17 @@ describe('billing pages (F3.2)', () => {
     expect(el.querySelector('#amount-error')!.textContent).toContain('($600.00)');
   }, 20_000);
 
-  it('payment: a valid amount keeps confirm(), registers it and links the receipt by folio', async () => {
+  it('payment: a valid amount asks for confirmation, registers it and links the receipt by folio', async () => {
     const el = await paymentForLucia();
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirmSpy = vi.spyOn(TestBed.inject(Confirmation), 'ask').mockResolvedValue(true);
     type(amountInput(el), '100');
     await settle();
     submitButton(el).click();
     await settle();
     await settle();
-    expect(confirmSpy).toHaveBeenCalledExactlyOnceWith('¿Registrar el pago por $100?');
+    expect(confirmSpy).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: '¿Registrar el pago por $100?', tone: 'primary' }),
+    );
     expect(el.querySelector('.alert.ok')!.textContent).toMatch(/Pago registrado con folio R-\d+/);
     const link = [...el.querySelectorAll('main a')].find((a) =>
       a.textContent!.includes('imprimir recibo'),

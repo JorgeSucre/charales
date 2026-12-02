@@ -18,8 +18,9 @@ await import(process.env.ENTRY);
 // Read right after the entry point and before anything else is imported: the zone IT left in place.
 const zoneAfterEntry = new Intl.DateTimeFormat().resolvedOptions().timeZone;
 const localDateTime = () => new Date().toLocaleString('sv-SE', { timeZone: 'America/Mexico_City' });
-const d = await (await import('./api/rpc.ts')).domain;
-const seed = d.seedTables();
+const rpc = await import('./api/rpc.ts');
+const d = await rpc.domain;
+const seed = (await rpc.testSeed()).seedTables();
 const key = (id) => { const p = seed.permissions.find((x) => x.id === id); return p.module + '.' + p.action; };
 const perms = seed.rolePermissions.filter((r) => r.roleId === 1).map((r) => key(r.permissionId));
 const user = { userId: 1, sessionId: 1, email: 'admin@example.com', displayName: 'Admin', roles: ['ADMINISTRADOR'],

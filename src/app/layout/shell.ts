@@ -15,7 +15,8 @@ import { filter } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { AppNotice } from '../core/services/app-notice.service';
 import { ROLE_LABELS } from '../core/auth/permissions';
-import { NAV_ITEMS, NavSection, SECTION_ICONS, UI_ICONS } from './nav';
+import { NAV_ITEMS, NavSection, SECTION_ICONS, UI_ICONS, inEnvironment } from './nav';
+import { APP_ENVIRONMENT } from '../core/config/app-environment';
 
 /** Groups the allowed menu items by section (also used by the home page). */
 export function navSections(can: (item: (typeof NAV_ITEMS)[number]) => boolean) {
@@ -97,11 +98,6 @@ export function activeNavPath(url: string, paths: readonly string[]): string | n
           }
         </p>
         <div class="spacer"></div>
-        <span
-          class="env-indicator"
-          title="Entorno de demostración con datos locales de prueba (no es producción)"
-          >Entorno demo</span
-        >
         @if (auth.user(); as user) {
           <details #userMenu class="user-menu" (keydown.escape)="closeUserMenu(true)">
             <summary>
@@ -111,7 +107,8 @@ export function activeNavPath(url: string, paths: readonly string[]): string | n
             </summary>
             <div class="menu">
               <p class="menu-head">
-                <strong>{{ user.displayName }}</strong><small>{{ roles() }}</small>
+                <strong>{{ user.displayName }}</strong
+                ><small>{{ roles() }}</small>
               </p>
               <a routerLink="/account/password">Cambiar contraseña</a>
               <button type="button" class="link" (click)="logout()">Salir</button>
@@ -200,8 +197,11 @@ export class Shell {
   protected icons = SECTION_ICONS;
   protected ui = UI_ICONS;
   private injector = inject(Injector);
+  private env = inject(APP_ENVIRONMENT);
   protected sections = computed(() =>
-    this.auth.user() ? navSections((i) => this.auth.can(i.permission)) : [],
+    this.auth.user()
+      ? navSections((i) => inEnvironment(i, this.env) && this.auth.can(i.permission))
+      : [],
   );
   protected roles = computed(() =>
     (this.auth.user()?.roles ?? []).map((r) => ROLE_LABELS[r] ?? r).join(' + '),

@@ -35,6 +35,11 @@ describe('PromptDialog', () => {
 
     const submitBtn = dialogEl.querySelector('button[type="submit"]') as HTMLButtonElement;
     expect(submitBtn.classList.contains('danger')).toBe(true);
+    // The way out never reads like the cancellation it confirms («Cancelar» next to «Cancelar cargo»).
+    const dismissBtn = dialogEl.querySelector(
+      '.dialog-actions button.secondary',
+    ) as HTMLButtonElement;
+    expect(dismissBtn.textContent?.trim()).toBe('Volver');
 
     // Empty submit shows inline validation error and keeps dialog open
     submitBtn.click();

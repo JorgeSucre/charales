@@ -33,6 +33,7 @@ import {
   METHOD_LABELS,
   REFERENCE_REQUIRED_MESSAGE,
 } from './billing.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 /** HU-045: payment capture — player, payer (one of their tutors), charges, amount (total or partial), method → folio. */
 @Component({
@@ -245,6 +246,7 @@ import {
   `,
 })
 export class PaymentPage {
+  private confirmation = inject(Confirmation);
   private service = inject(BillingService);
   private playerService = inject(PlayerService);
   protected chargeLabels = CHARGE_STATUS_LABELS;
@@ -354,7 +356,15 @@ export class PaymentPage {
       focusFirstInvalid(this.formEl().nativeElement);
       return;
     }
-    if (!confirm(`¿Registrar el pago por $${this.amount}?`)) return;
+    if (
+      !(await this.confirmation.ask({
+        title: 'Registrar pago',
+        message: `¿Registrar el pago por $${this.amount}?`,
+        confirmText: 'Registrar pago',
+        tone: 'primary',
+      }))
+    )
+      return;
     const draft = {
       playerId: this.playerId()!,
       tutorId: this.tutorId,
@@ -873,8 +883,8 @@ export class StatementPage {
       <div>
         <h1>Adeudos</h1>
         <p class="page-subtitle">
-          Saldos abiertos por jugador con contacto familiar prioritario y acceso directo al estado de
-          cuenta.
+          Saldos abiertos por jugador con contacto familiar prioritario y acceso directo al estado
+          de cuenta.
         </p>
       </div>
     </div>

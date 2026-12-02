@@ -12,6 +12,7 @@ import { Submission } from '../../shared/submission';
 import { SubmissionAlert } from '../../shared/ui';
 import { emailValidator, personNameValidator, phoneValidator } from '../../shared/validate';
 import { TutorService, TutorView } from './tutor.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 /**
  * HU-011: tutors with one or more children (N:M); relationship and primary contact belong to each tutor–player pair.
@@ -340,6 +341,7 @@ import { TutorService, TutorView } from './tutor.service';
   `,
 })
 export class TutorsPage {
+  private confirmation = inject(Confirmation);
   private service = inject(TutorService);
   private playerService = inject(PlayerService);
   protected auth = inject(AuthService);
@@ -444,10 +446,14 @@ export class TutorsPage {
     );
     if (
       orphaned.length &&
-      !confirm(
-        `${orphaned.map((l) => l.playerName).join(', ')} quedará sin contacto principal. ` +
+      !(await this.confirmation.ask({
+        title: 'Guardar sin contacto principal',
+        message:
+          `${orphaned.map((l) => l.playerName).join(', ')} quedará sin contacto principal. ` +
           'Puedes asignarlo después desde el expediente. ¿Guardar de todos modos?',
-      )
+        confirmText: 'Guardar de todos modos',
+        tone: 'primary',
+      }))
     )
       return;
     if (
@@ -474,7 +480,15 @@ export class TutorsPage {
   }
 
   async unlink(t: TutorView): Promise<void> {
-    if (!confirm('¿Desvincular la cuenta? El tutor dejará de ver el portal.')) return;
+    if (
+      !(await this.confirmation.ask({
+        title: 'Desvincular cuenta',
+        message: '¿Desvincular la cuenta? El tutor dejará de ver el portal.',
+        confirmText: 'Desvincular',
+        tone: 'danger',
+      }))
+    )
+      return;
     if (await this.submission.run(() => this.service.unlinkAccount(t.id), 'Cuenta desvinculada.'))
       await this.refresh(t.id);
   }

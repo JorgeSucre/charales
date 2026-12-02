@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MockDb } from './mock-db';
 import { integrityViolations } from './mock-db.integrity';
+import { SEEDED_MOCK_DB } from './mock-db.seed';
 
 /**
  * HU-073: the integrity checker itself must catch what MariaDB would reject. Each case corrupts a fresh MockDb in one
@@ -10,6 +11,7 @@ describe('MockDb integrity checker', () => {
   let db: MockDb;
   beforeEach(() => {
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [SEEDED_MOCK_DB] }); // the fictitious test data
     db = TestBed.inject(MockDb);
   });
 

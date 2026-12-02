@@ -19,12 +19,7 @@ import { FieldA11y, FieldError } from '../../shared/field-error';
 import { LoadState } from '../../shared/load-state';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { sumCents } from '../../shared/money';
-import {
-  CHARGE_TONE,
-  COMPETITION_TONE,
-  MATCH_TONE,
-  ORDER_TONE,
-} from '../../shared/status-tone';
+import { CHARGE_TONE, COMPETITION_TONE, MATCH_TONE, ORDER_TONE } from '../../shared/status-tone';
 import { Submission } from '../../shared/submission';
 import { SubmissionAlert } from '../../shared/ui';
 import { emailValidator, phoneValidator } from '../../shared/validate';
@@ -68,7 +63,11 @@ const ATTENDANCE_TONE: Record<AttendanceStatus, string> = {
             <span>Saldo pendiente total</span>
             <strong>{{ totalBalanceCents() | money }}</strong>
           </div>
-          <div class="kpi" [class.danger]="totalOverdueCents() > 0" [class.kpi-ok]="totalOverdueCents() === 0">
+          <div
+            class="kpi"
+            [class.danger]="totalOverdueCents() > 0"
+            [class.kpi-ok]="totalOverdueCents() === 0"
+          >
             <span>Saldo vencido</span>
             <strong>{{ totalOverdueCents() | money }}</strong>
           </div>
@@ -263,9 +262,7 @@ type ChildTab = 'deportivo' | 'partidos' | 'cuenta' | 'asistencia' | 'uniformes'
                           <div class="cell-sub">Motivo: {{ m.rescheduleReason }}</div>
                         }
                       </div>
-                      <span class="tag {{ matchTone[m.status] }}">{{
-                        matchLabels[m.status]
-                      }}</span>
+                      <span class="tag {{ matchTone[m.status] }}">{{ matchLabels[m.status] }}</span>
                     </li>
                   } @empty {
                     <li class="muted">Sin partidos próximos.</li>
@@ -314,7 +311,10 @@ type ChildTab = 'deportivo' | 'partidos' | 'cuenta' | 'asistencia' | 'uniformes'
               <div class="table-wrap">
                 <table>
                   <caption class="sr-only">
-                    Cargos y estado de cuenta de {{ c.name }}
+                    Cargos y estado de cuenta de
+                    {{
+                      c.name
+                    }}
                   </caption>
                   <thead>
                     <tr>
@@ -425,9 +425,7 @@ type ChildTab = 'deportivo' | 'partidos' | 'cuenta' | 'asistencia' | 'uniformes'
                         }
                         <div class="cell-sub tabular">Total: {{ o.totalCents | money }}</div>
                       </div>
-                      <span class="tag {{ orderTone[o.status] }}">{{
-                        orderLabels[o.status]
-                      }}</span>
+                      <span class="tag {{ orderTone[o.status] }}">{{ orderLabels[o.status] }}</span>
                     </li>
                   } @empty {
                     <li class="muted">Sin pedidos de uniforme registrados.</li>
@@ -553,7 +551,9 @@ export class PortalNoticesPage {
               class="grid-form profile-form"
             >
               <div>
-                <label>Teléfono <input type="tel" formControlName="phone" autocomplete="tel" /></label>
+                <label
+                  >Teléfono <input type="tel" formControlName="phone" autocomplete="tel"
+                /></label>
                 <app-field-error [control]="form.controls.phone" />
               </div>
               <div>

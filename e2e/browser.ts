@@ -16,6 +16,10 @@ export interface Page {
   /** Waits until `expression` is truthy (polling), or fails after `ms`. */
   until(expression: string, ms?: number): Promise<void>;
   size(width: number, height: number): Promise<void>;
+  /** Touch screen emulation: (pointer: coarse) and (hover: none) match while it is on. */
+  touch(enabled: boolean): Promise<void>;
+  /** A real key press (keyDown + keyUp) on the focused element, e.g. 'Escape'. */
+  key(name: 'Escape' | 'Enter' | 'Tab'): Promise<void>;
   screenshot(): Promise<Buffer>;
   /** Uncaught exceptions and console.error since the last call. */
   errors(): string[];
@@ -177,6 +181,21 @@ export async function openBrowser(): Promise<Page> {
         deviceScaleFactor: 1,
         mobile: width < 600,
       });
+    },
+    async touch(enabled) {
+      await send('Emulation.setTouchEmulationEnabled', { enabled, maxTouchPoints: 5 });
+      await send('Emulation.setEmitTouchEventsForMouse', { enabled, configuration: 'mobile' });
+    },
+    async key(name) {
+      const code = { Escape: 27, Enter: 13, Tab: 9 }[name];
+      for (const type of ['keyDown', 'keyUp'])
+        await send('Input.dispatchKeyEvent', {
+          type,
+          key: name,
+          code: name,
+          windowsVirtualKeyCode: code,
+          nativeVirtualKeyCode: code,
+        });
     },
     async screenshot() {
       const r = (await send('Page.captureScreenshot', { format: 'png' })) as { data: string };

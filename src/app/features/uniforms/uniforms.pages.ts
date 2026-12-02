@@ -518,9 +518,7 @@ export class UniformCatalogPage {
                       <span class="tag {{ chargeTone[o.charge.status] }}">{{
                         chargeLabels[o.charge.status]
                       }}</span>
-                      <div class="cell-sub tabular">
-                        Saldo {{ o.charge.balanceCents | money }}
-                      </div>
+                      <div class="cell-sub tabular">Saldo {{ o.charge.balanceCents | money }}</div>
                     } @else {
                       <span class="muted">Sin cargo</span>
                     }
@@ -668,10 +666,7 @@ export class UniformOrdersPage {
     });
     if (!receivedBy) return;
     if (
-      await this.submission.run(
-        () => this.service.deliver(o.id, receivedBy),
-        'Entrega registrada.',
-      )
+      await this.submission.run(() => this.service.deliver(o.id, receivedBy), 'Entrega registrada.')
     )
       this.orders.reload();
   }

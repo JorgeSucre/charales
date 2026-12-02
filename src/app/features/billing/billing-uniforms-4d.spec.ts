@@ -118,9 +118,7 @@ describe('Phase 4D finance, uniforms & enrollments UX', () => {
     el = await settle();
 
     expect(el.querySelector('.receipt')?.textContent).toContain('Escuela Formativa Charales');
-    expect(el.querySelector('.receipt')?.textContent).toContain(
-      'No constituye comprobante fiscal',
-    );
+    expect(el.querySelector('.receipt')?.textContent).toContain('No constituye comprobante fiscal');
   });
 
   it('UniformOrdersPage delivers and cancels orders via PromptDialog', async () => {

@@ -1,4 +1,10 @@
 import { PermissionKey } from '../core/auth/permissions';
+import { AppEnvironment } from '../core/config/app-environment';
+
+// The build's environment define (core/config/app-environment.ts IS_DEVELOPMENT_BUILD). It is tested right in the
+// condition below, not through a constant: only there does the compiler fold it and drop the development-only entries
+// from production and demo bundles.
+declare const CHARALES_ENV: string | undefined;
 
 export type NavSection =
   | 'Resumen'
@@ -19,7 +25,13 @@ export interface NavItem {
   path: string;
   permission: PermissionKey;
   section: NavSection;
+  /** Only in these builds (core/config/app-environment.ts); its route must say the same. Absent = every build. */
+  environments?: readonly AppEnvironment[];
 }
+
+/** Whether a menu item exists in this build (the menu never offers a page its route does not serve). */
+export const inEnvironment = (item: NavItem, env: AppEnvironment) =>
+  !item.environments || item.environments.includes(env);
 
 /** 24×24 stroke icon per section (SVG path data), drawn for the menu and the Tablero's quick tasks. Decorative. */
 export const SECTION_ICONS: Record<NavSection, string> = {
@@ -288,12 +300,19 @@ export const NAV_ITEMS: NavItem[] = [
     permission: 'avisos.consultar',
   },
 
-  {
-    section: 'Sistema',
-    label: 'Datos desde la API',
-    path: '/admin/api',
-    permission: 'jugadores.consultar',
-  },
+  // Course lab page: the REST routes it reads exist only in a development API (labApi, F5-18). Only in development
+  // builds (not in the production or demo bundle at all), and filtered by environment as a second guard.
+  ...(typeof CHARALES_ENV !== 'undefined' && CHARALES_ENV === 'development'
+    ? [
+        {
+          section: 'Sistema',
+          label: 'Datos desde la API',
+          path: '/admin/api',
+          permission: 'jugadores.consultar',
+          environments: ['development'],
+        } satisfies NavItem,
+      ]
+    : []),
   {
     section: 'Sistema',
     label: 'Usuarios',

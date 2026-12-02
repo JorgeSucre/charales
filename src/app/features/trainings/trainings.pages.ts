@@ -443,8 +443,8 @@ export class TrainingsPage {
                 <span class="tag {{ trainingTone[s.status] }}">{{ labels[s.status] }}</span>
               </div>
               <p class="page-subtitle">
-                <span class="tabular">{{ s.startTime }}–{{ s.endTime }}</span> ·
-                {{ s.venueName }} · Entrenador: {{ s.coachName ?? 'Sin asignar' }}
+                <span class="tabular">{{ s.startTime }}–{{ s.endTime }}</span> · {{ s.venueName }} ·
+                Entrenador: {{ s.coachName ?? 'Sin asignar' }}
               </p>
             </div>
           </div>
@@ -561,7 +561,9 @@ export class TrainingsPage {
                   {{ submission.busy() ? 'Guardando…' : 'Guardar asistencia' }}
                 </button>
                 @if (dirtyAttendance()) {
-                  <span class="field-hint">Tienes cambios de asistencia pendientes por guardar.</span>
+                  <span class="field-hint"
+                    >Tienes cambios de asistencia pendientes por guardar.</span
+                  >
                 }
               </div>
             }
@@ -660,7 +662,9 @@ export class SessionPage {
     const players = this.session.value()?.players ?? [];
     const m = this.marks();
     const n = this.notesBy();
-    return players.some((p) => m[p.playerId] !== p.status || (n[p.playerId] ?? '') !== (p.notes ?? ''));
+    return players.some(
+      (p) => m[p.playerId] !== p.status || (n[p.playerId] ?? '') !== (p.notes ?? ''),
+    );
   });
 
   @HostListener('window:beforeunload', ['$event'])

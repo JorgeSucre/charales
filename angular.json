@@ -29,6 +29,7 @@
           },
           "configurations": {
             "production": {
+              "define": { "CHARALES_ENV": "'production'" },
               "budgets": [
                 {
                   "type": "initial",
@@ -53,13 +54,22 @@
             },
             "servidor": {
               "outputPath": { "base": "dist/servidor", "browser": "" },
-              "define": { "CHARALES_API_URL": "'http://45.80.152.66:3002'" },
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/config/deployment.ts",
+                  "with": "src/app/core/config/deployment.servidor.ts"
+                }
+              ],
               "assets": [
                 { "glob": "**/*", "input": "public" },
                 { "glob": ".htaccess", "input": "deploy/servidor", "output": "/" }
               ]
             },
+            "demo": {
+              "define": { "CHARALES_ENV": "'demo'" }
+            },
             "development": {
+              "define": { "CHARALES_ENV": "'development'" },
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
@@ -84,7 +94,10 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": ["src/test-setup.ts"]
+          }
         }
       }
     }

@@ -25,7 +25,8 @@ export class SubmissionAlert {
   template: `
     @if (page(); as p) {
       <nav class="pager" aria-label="Paginación">
-        <span>Página {{ p.page }} de {{ pages(p) }} · {{ p.total }} resultado(s)</span>
+        <!-- The total is above the table (Mostrando…/Resultados…): not repeated here. -->
+        <span>Página {{ p.page }} de {{ pages(p) }}</span>
         <div class="pager-actions">
           <button
             type="button"

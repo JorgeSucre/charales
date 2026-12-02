@@ -8,6 +8,7 @@ import { EnrollmentService } from './features/enrollments/enrollment.service';
 import { PlayerCategoryService } from './features/enrollments/player-category.service';
 import { MatchService } from './features/matches/match.service';
 import { PortalService } from './features/parent-portal/portal.service';
+import { SEEDED_MOCK_DB } from './core/data/mock-db.seed';
 
 /**
  * HU-074: the six critical flows of the backlog, end to end through the service layer (the same calls the pages make)
@@ -23,6 +24,7 @@ describe('critical flows (HU-074)', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 7, 12, 0));
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [SEEDED_MOCK_DB] }); // the fictitious test data
   });
   afterEach(() => {
     expect(integrityViolations(get(MockDb))).toEqual([]);

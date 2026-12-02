@@ -1,0 +1,29 @@
+# Charales API · adaptado de deploy/systemd/charales-api.service para la demo en OrbStack.
+# Cambios: sin acceso a los montajes del Mac (InaccessiblePaths); MariaDB por socket (Requires).
+[Unit]
+Description=Charales API
+After=network-online.target mariadb.service
+Wants=network-online.target
+Requires=mariadb.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=charales
+Group=charales
+WorkingDirectory=/srv/charales/current
+EnvironmentFile=/etc/charales/api.env
+ExecStart=/usr/bin/node api/server.ts
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/srv/charales
+InaccessiblePaths=-/mnt/mac -/Users -/Volumes -/Applications -/Library -/private -/mnt/machines
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
@@ -14,6 +21,7 @@ import { emailValidator, personNameValidator } from '../../shared/validate';
 import { Paginator, SubmissionAlert, idOrNull } from '../../shared/ui';
 import { RoleService } from './role.service';
 import { UserService, UserView } from './user.service';
+import { Confirmation } from '../../shared/confirm-dialog';
 
 const MODULE_LABELS: Record<string, string> = {
   usuarios: 'Usuarios y cuentas',
@@ -239,6 +247,7 @@ const AUDIT_ACTION_TONE: Record<string, string> = {
   `,
 })
 export class UsersPage {
+  private confirmation = inject(Confirmation);
   private service = inject(UserService);
   protected auth = inject(AuthService);
   protected query = signal('');
@@ -335,9 +344,12 @@ export class UsersPage {
   async toggle(u: UserView): Promise<void> {
     if (
       u.active &&
-      !confirm(
-        `¿Desactivar a ${u.displayName}? No podrá iniciar sesión y se cerrarán sus sesiones.`,
-      )
+      !(await this.confirmation.ask({
+        title: 'Desactivar cuenta',
+        message: `¿Desactivar a ${u.displayName}? No podrá iniciar sesión y se cerrarán sus sesiones.`,
+        confirmText: 'Desactivar',
+        tone: 'danger',
+      }))
     )
       return;
     await this.submission.run(() => this.service.setActive(u.id, !u.active), 'Estado actualizado.');
@@ -453,7 +465,9 @@ export class UsersPage {
                             <td class="matrix-role-cell">
                               <label
                                 class="check matrix-check"
-                                [title]="isProtected(r.name, p) ? 'Permiso protegido del rol base' : ''"
+                                [title]="
+                                  isProtected(r.name, p) ? 'Permiso protegido del rol base' : ''
+                                "
                               >
                                 <input
                                   type="checkbox"
@@ -636,7 +650,8 @@ export class PermissionsPage {
       ><ng-template>
         <div class="list-meta">
           <p class="muted">
-            Mostrando <strong class="tabular">{{ (entries.value()?.items ?? []).length }}</strong> de
+            Mostrando
+            <strong class="tabular">{{ (entries.value()?.items ?? []).length }}</strong> de
             <strong class="tabular">{{ entries.value()?.total ?? 0 }}</strong> registros
           </p>
         </div>
@@ -697,8 +712,8 @@ export class AuditPage {
     loader: ({ params }) => this.service.list(params),
   });
 
-  moduleLabel(mod: string): string {
-    return MODULE_LABELS[mod] ?? mod;
+  moduleLabel(mod: string | null): string {
+    return mod ? (MODULE_LABELS[mod] ?? mod) : '—';
   }
 
   actionTone(action: string): string {

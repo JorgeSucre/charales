@@ -12,6 +12,7 @@ import { loadDemo } from './demo.ts';
 import { releaseTestDatabase, setupDatabase, uniqueTestDatabase } from './schema.ts';
 import { TYPE_ERROR_MESSAGE } from './rpc.ts';
 import { createApp, createPool } from './server.ts';
+import { tableFingerprints } from './table-fingerprint.ts';
 
 export interface TestDb {
   /** The temporary database (ef_*). */
@@ -41,7 +42,8 @@ export interface TestDb {
     message?: RegExp,
   ): Promise<void>;
   /**
-   * Runs `action` and checks that no table changed (CHECKSUM TABLE: row order doesn't matter, NULL ≠ ''), except
+   * Runs `action` and checks that no table changed (content fingerprints, table-fingerprint.ts: row order doesn't
+   * matter, NULL ≠ '' ≠ 'NULL'; not CHECKSUM TABLE, unstable with STORED generated columns), except
    * `except` — by default `sesiones`, whose last use every request renews. Returns what `action` returned.
    */
   unchanged<T>(action: () => Promise<T>, except?: readonly string[]): Promise<T>;
@@ -96,22 +98,12 @@ export async function openTestDb(
       headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) },
       body: JSON.stringify({ service, method, args }),
     });
-  /** Checksum of every table of the test database but `except`, by name. */
-  const checksums = async (except: readonly string[]) => {
-    const tables: { t: string }[] = await db.query(
-      `SELECT TABLE_NAME AS t FROM information_schema.TABLES
-        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME`,
-    );
-    const names = tables.map((r) => r.t).filter((n) => !except.includes(n));
-    const rows: { Table: string; Checksum: number }[] = await db.query(
-      `CHECKSUM TABLE ${names.map((n) => `\`${n}\``).join(', ')}`,
-    );
-    return Object.fromEntries(rows.map((r) => [r.Table.split('.').pop(), r.Checksum]));
-  };
+  /** Content fingerprint of every table of the test database but `except` (table-fingerprint.ts). */
+  const fingerprints = (except: readonly string[]) => tableFingerprints(db, name, except);
   const unchanged: TestDb['unchanged'] = async (action, except = VOLATILE) => {
-    const before = await checksums(except);
+    const before = await fingerprints(except);
     const result = await action();
-    assert.deepEqual(await checksums(except), before, 'the operation wrote to the database');
+    assert.deepEqual(await fingerprints(except), before, 'the operation wrote to the database');
     return result;
   };
   return {

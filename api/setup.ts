@@ -10,13 +10,17 @@
  *
  * Then create the first administrator with `npm run db:admin`. Guide: docs/SETUP.md.
  */
-import { loadDemo } from './demo.ts';
 import { NOT_EMPTY, SetupError, existingRows, loadDevSeed, setupDatabase } from './schema.ts';
 import { createPool } from './server.ts';
 
 if (import.meta.main) {
   try {
     const devSeed = process.argv.includes('--dev-seed');
+    // An official installation never receives fictitious data, not even by a mistyped command (docs/deployment).
+    if ((devSeed || process.argv.includes('--demo')) && process.env['NODE_ENV'] === 'production')
+      throw new SetupError(
+        'Con NODE_ENV=production no se cargan datos ficticios (--demo, --dev-seed). Para el primer administrador: npm run db:admin.',
+      );
     // Refused before setupDatabase: a database with users or players is left exactly as it was (loadDevSeed checks
     // again, under lock, inside its own transaction).
     if (devSeed && (await existingRows(process.env)) > 0) throw new SetupError(NOT_EMPTY);
@@ -40,6 +44,8 @@ if (import.meta.main) {
     if (process.argv.includes('--demo')) {
       const db = createPool({ ...process.env, DB_NAME: r.database });
       try {
+        // Imported only here: an official package does not ship api/demo.ts nor the seed it loads.
+        const { loadDemo } = await import('./demo.ts');
         await loadDemo(db);
         console.log('· datos de demostración cargados (cuentas @example.com, contraseña demo1234)');
       } finally {
