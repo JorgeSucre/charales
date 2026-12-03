@@ -1,0 +1,28 @@
+✖ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (1444.8705ms)
+Base de prueba conservada: ef_int_59118_34a90989
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1944.056458
+
+✖ failing tests:
+
+test at e2e/integracion.e2e.ts:145:3
+✖ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (1444.8705ms)
+  AssertionError [ERR_ASSERTION]: depende de INT-010
+      at file://<clon>/e2e/integracion.e2e.ts:1674:12
+      at TestContext.<anonymous> (file://<clon>/e2e/integracion.e2e.ts:150:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,35 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [0.626 seconds] - 2026-12-02T03:42:18.656Z
+
+
+ RUN  v5.0.3 <clon-fase2>
+
+ ❯  project  src/app/core/api/charales-api.service.spec.ts (11 tests | 1 failed) 33ms
+   ❯ CharalesApi (HTTP layer to the REST API) (11)
+     × ROB-002: an operation with no answer (connection cut, proxy timeout) is «maybe saved», never «try again» 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   project  src/app/core/api/charales-api.service.spec.ts > CharalesApi (HTTP layer to the REST API) > ROB-002: an operation with no answer (connection cut, proxy timeout) is «maybe saved», never «try again»
+AssertionError: expected [Function] to throw error including 'No se recibió la respuesta del servid…' but got 'No se pudo conectar con el servidor. …'
+
+Expected: "No se recibió la respuesta del servidor. Si estabas guardando, puede que sí se haya guardado: revisa la información antes de volver a intentarlo."
+Received: "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+
+ ❯ src/app/core/api/charales-api.service.spec.ts:151:21
+    149|     const cut = api.rpc('NoticeService', 'save', [{}]);
+    150|     http.expectOne('/api/rpc').error(new ProgressEvent('error'), { sta…
+    151|     await expect(cut).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+       |                     ^
+    152|
+    153|     const timeout = api.rpc('BillingService', 'registerPayment', [{}]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  21:42:18
+   Duration  640ms (environment 58%, setup 21%, transform 9%, tests 7%, import 5%, worker 1%)
+

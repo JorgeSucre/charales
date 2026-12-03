@@ -1,0 +1,12 @@
+Correo 1: no enviado (ERROR).
+EVID|ROB012|{"http":200,"cuerpo":"{\"result\":{\"roleId\":1,\"firstName\":\"Lenta\",\"lastName\":\"Respuesta\",\"email\":\"lenta@example.com\",\"roleKind\":\"SEGURIDAD\",\"active\":true,\"createdAt\":\"2026-12-02T08:11:","segundos":"18.9","limite_proxy":30,"cuentas":1,"innodb_lock_wait_timeout":50}
+Base de prueba conservada: ef_rob12_39619_56d2bb0b
+✔ ROB-012 medido (19908.81125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20179.344

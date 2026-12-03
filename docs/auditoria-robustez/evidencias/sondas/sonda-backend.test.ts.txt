@@ -1,0 +1,294 @@
+/**
+ * Auditoría de robustez (docs/auditoria-robustez): escenarios de concurrencia, reintentos y autenticación contra la API
+ * real sobre una base TEMPORAL aislada (openTestDb → ef_rob_*, en el MariaDB de pruebas del scratchpad). No es parte
+ * del repositorio. Cada escenario imprime una línea «EVID|id|json» con los códigos HTTP y los conteos de MariaDB; las
+ * aserciones sólo comprueban lo que el sistema DEBE garantizar (las que fallan son hallazgos).
+ */
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { sha256 } from './auth.ts';
+import { openTestDb } from './test-db.ts';
+
+const t = await openTestDb('ef_rob', {});
+after(() => t.close());
+const EVID = (id: string, data: unknown) => console.log(`EVID|${id}|${JSON.stringify(data)}`);
+const statuses = async (rs: Promise<Response>[]) => {
+  const all = await Promise.all(rs);
+  const out: Record<string, number> = {};
+  const bodies: unknown[] = [];
+  for (const r of all) {
+    out[r.status] = (out[r.status] ?? 0) + 1;
+    bodies.push(await r.json().catch(() => null));
+  }
+  return { out, bodies };
+};
+const errorsOf = (bodies: unknown[]) =>
+  [...new Set(bodies.map((b) => (b as { error?: string } | null)?.error).filter(Boolean))];
+let admin = '';
+let secre = '';
+const today = '2026-10-13';
+let n = 0;
+const letters = () => { let x = ++n, s = ''; do { s += 'abcdefghij'[x % 10]; x = Math.floor(x / 10); } while (x); return s + Array.from({ length: 5 }, () => 'klmnopqrstuvwxyz'[Math.floor(Math.random() * 16)]).join(''); };
+const uniq = (p: string) => `${p} ${letters()}`;
+const playerDraft = (first: string, birth = '2015-04-04') => ({
+  firstName: first, lastName1: 'Auditoría', lastName2: null, birthDate: birth, sex: 'M',
+  phone: '5512345678', email: null, address: null,
+});
+
+test('S00 sesiones', async () => {
+  admin = await t.login('admin@example.com');
+  secre = await t.login('secretaria@example.com');
+});
+
+test('S01 cinco envíos consecutivos del mismo formulario (sede) llegan al servidor', async () => {
+  const name = uniq('Sede S01');
+  const res = [];
+  for (let i = 0; i < 5; i++) res.push(await t.call(admin, 'VenueService', 'save', { name, location: 'Calle 1', reference: null }));
+  const { out, bodies } = await statuses(res.map((r) => Promise.resolve(r)));
+  const rows = await t.count('SELECT COUNT(*) n FROM sedes WHERE nombre = ?', [name]);
+  EVID('S01', { http: out, errores: errorsOf(bodies), filas: rows });
+  assert.equal(rows, 1);
+});
+
+test('S02 diez altas concurrentes de la misma sede', async () => {
+  const name = uniq('Sede S02');
+  const { out, bodies } = await statuses(Array.from({ length: 10 }, () => t.call(admin, 'VenueService', 'save', { name, location: 'Calle 2', reference: null })));
+  const rows = await t.count('SELECT COUNT(*) n FROM sedes WHERE nombre = ?', [name]);
+  EVID('S02', { http: out, errores: errorsOf(bodies), filas: rows });
+  assert.equal(rows, 1);
+});
+
+let s03Player = 0;
+test('S03 diez altas concurrentes del mismo jugador', async () => {
+  const first = letters();
+  const { out, bodies } = await statuses(Array.from({ length: 10 }, () => t.call(admin, 'PlayerService', 'create', playerDraft(`Ana${first}`))));
+  const rows = await t.count('SELECT COUNT(*) n FROM jugadores WHERE nombre = ?', [`Ana${first}`]);
+  s03Player = (bodies.find((b) => (b as { result?: { id: number } }).result) as { result: { id: number } }).result.id;
+  EVID('S03', { http: out, errores: errorsOf(bodies), filas: rows });
+  assert.equal(rows, 1);
+});
+
+test('S04 diez inscripciones concurrentes del mismo jugador en la misma temporada', async () => {
+  const draft = { playerId: s03Player, seasonId: 2, enrolledOn: today, amountCents: 120000, status: 'ACTIVA', conceptId: 2, dueDate: '2026-11-30' };
+  const { out, bodies } = await statuses(Array.from({ length: 10 }, () => t.call(admin, 'EnrollmentService', 'enroll', draft)));
+  const rows = await t.count('SELECT COUNT(*) n FROM inscripciones WHERE jugador_id = ? AND temporada_id = 2', [s03Player]);
+  const charges = await t.count("SELECT COUNT(*) n FROM cargos WHERE jugador_id = ? AND referencia LIKE 'INS-%'", [s03Player]);
+  EVID('S04', { http: out, errores: errorsOf(bodies), inscripciones: rows, cargos_INS: charges });
+  assert.equal(rows, 1);
+  assert.equal(charges, 1);
+});
+
+test('S05 diez altas concurrentes del mismo tutor (mismos datos)', async () => {
+  const last = 'Tutor' + letters();
+  const draft = { firstName: 'Laura', lastName1: last, lastName2: null, phone: '5598765432', email: null, address: null, links: [{ playerId: 5, relationship: 'Madre', isPrimary: false }] };
+  const { out, bodies } = await statuses(Array.from({ length: 10 }, () => t.call(admin, 'TutorService', 'save', draft)));
+  const rows = await t.count('SELECT COUNT(*) n FROM tutores WHERE apellido_paterno = ?', [last]);
+  EVID('S05', { http: out, errores: errorsOf(bodies), filas: rows });
+});
+
+test('S06 cinco altas concurrentes del mismo aviso', async () => {
+  const title = uniq('Aviso S06');
+  const draft = { title, message: 'Mensaje de prueba de auditoría', startsAt: null, endsAt: null, published: true, categoryIds: [], tutorIds: [], coachIds: [] };
+  const { out, bodies } = await statuses(Array.from({ length: 5 }, () => t.call(admin, 'NoticeService', 'save', draft)));
+  const rows = await t.count('SELECT COUNT(*) n FROM avisos WHERE titulo = ?', [title]);
+  EVID('S06', { http: out, errores: errorsOf(bodies), filas: rows });
+});
+
+test('S07 reintento de un cargo manual idéntico (respuesta perdida)', async () => {
+  const ref = uniq('REF-S07');
+  const draft = { playerId: 5, conceptId: 3, amountCents: 35000, dueDate: '2026-12-15', reference: ref };
+  const a = await t.call(admin, 'BillingService', 'createCharge', draft);
+  const b = await t.call(admin, 'BillingService', 'createCharge', draft);
+  const rows = await t.count('SELECT COUNT(*) n FROM cargos WHERE referencia = ?', [ref]);
+  EVID('S07', { http: [a.status, b.status], filas: rows });
+});
+
+let s08Charge = 0;
+test('S08 diez pagos concurrentes sobre un cargo de $1,000 (cada uno de $400)', async () => {
+  const ref = uniq('REF-S08');
+  const c = await t.ok<{ id: number }>(t.call(admin, 'BillingService', 'createCharge', { playerId: 5, conceptId: 3, amountCents: 100000, dueDate: '2026-12-15', reference: ref }));
+  s08Charge = c.id;
+  const pay = () => t.call(admin, 'BillingService', 'registerPayment', { playerId: 5, tutorId: null, amountCents: 40000, method: 'EFECTIVO', reference: null, chargeIds: [c.id] });
+  const { out, bodies } = await statuses(Array.from({ length: 10 }, pay));
+  const applied = await t.count('SELECT COALESCE(SUM(pa.importe_aplicado),0) n FROM pago_aplicacion pa JOIN pagos p ON p.id = pa.pago_id WHERE pa.cargo_id = ? AND p.estado = ?', [c.id, 'APLICADO']);
+  const payments = await t.count('SELECT COUNT(*) n FROM pago_aplicacion WHERE cargo_id = ?', [c.id]);
+  const [cargo] = await t.db.query('SELECT estado, monto_original FROM cargos WHERE id = ?', [c.id]);
+  EVID('S08', { http: out, errores: errorsOf(bodies), pagos: payments, aplicado_centavos: applied, cargo });
+  assert.ok(applied <= 100000, 'sobrepago');
+  assert.equal(payments, 2);
+});
+
+test('S09 reintento del mismo pago por transferencia (misma referencia) tras respuesta ambigua', async () => {
+  const c = await t.ok<{ id: number }>(t.call(admin, 'BillingService', 'createCharge', { playerId: 5, conceptId: 3, amountCents: 100000, dueDate: '2026-12-15', reference: uniq('REF-S09c') }));
+  const ref = uniq('TRF-S09');
+  const draft = { playerId: 5, tutorId: null, amountCents: 30000, method: 'TRANSFERENCIA', reference: ref, chargeIds: [c.id] };
+  const a = await t.call(admin, 'BillingService', 'registerPayment', draft);
+  const b = await t.call(admin, 'BillingService', 'registerPayment', draft);
+  const rows = await t.count('SELECT COUNT(*) n FROM pagos WHERE referencia = ?', [ref]);
+  const [cargo] = await t.db.query('SELECT estado FROM cargos WHERE id = ?', [c.id]);
+  EVID('S09', { http: [a.status, b.status], pagos_con_misma_referencia: rows, cargo });
+});
+
+test('S10 dos usuarios editan el mismo jugador a partir de la misma lectura', async () => {
+  const p = await t.ok<{ id: number }>(t.call(admin, 'PlayerService', 'create', playerDraft('Bruno' + letters(), '2016-02-02')));
+  const base = await t.ok<Record<string, unknown>>(t.call(admin, 'PlayerService', 'get', p.id));
+  const draftOf = (x: Record<string, unknown>) => ({ firstName: x['firstName'], lastName1: x['lastName1'], lastName2: x['lastName2'], birthDate: x['birthDate'], sex: x['sex'], phone: x['phone'], email: x['email'], address: x['address'] });
+  const snap = (base['player'] ?? base) as Record<string, unknown>;
+  const a = t.call(admin, 'PlayerService', 'update', p.id, { ...draftOf(snap), phone: '5511111111' });
+  const b = t.call(secre, 'PlayerService', 'update', p.id, { ...draftOf(snap), address: 'Calle Nueva 9' });
+  const { out } = await statuses([a, b]);
+  const [row] = await t.db.query('SELECT telefono, direccion FROM jugadores WHERE id = ?', [p.id]);
+  EVID('S10', { http: out, esperado: { telefono: '5511111111', direccion: 'Calle Nueva 9' }, final: row });
+});
+
+test('S11 dos altas concurrentes en el último cupo de una categoría', async () => {
+  const cats = await t.ok<{ id: number; seasonId: number; name: string; minAge: number; maxAge: number; maxCapacity: number | null; occupancy: number }[]>(t.call(admin, 'CategoryService', 'list'));
+  const sub12 = cats.find((c) => c.id === 2)!;
+  await t.ok(t.call(admin, 'CategoryService', 'save', { id: 2, seasonId: sub12.seasonId, name: sub12.name, minAge: sub12.minAge, maxAge: sub12.maxAge, maxCapacity: sub12.occupancy + 1 }));
+  const p1 = await t.ok<{ id: number }>(t.call(admin, 'PlayerService', 'create', playerDraft('Carlos' + letters(), '2015-03-03')));
+  const p2 = await t.ok<{ id: number }>(t.call(admin, 'PlayerService', 'create', playerDraft('Dario' + letters(), '2015-05-05')));
+  const assign = (pid: number, who: string) => t.call(who, 'PlayerCategoryService', 'assign', { playerId: pid, categoryId: 2, date: today, exceptionReason: null });
+  const { out, bodies } = await statuses([assign(p1.id, admin), assign(p2.id, secre)]);
+  const vigentes = await t.count('SELECT COUNT(*) n FROM jugador_categoria WHERE categoria_id = 2 AND activo AND fecha_fin IS NULL');
+  EVID('S11', { http: out, errores: errorsOf(bodies), cupo: sub12.occupancy + 1, vigentes });
+  assert.equal(vigentes, sub12.occupancy + 1);
+});
+
+test('S12 cancelar una inscripción y pagar su cargo al mismo tiempo', async () => {
+  const p = await t.ok<{ id: number }>(t.call(admin, 'PlayerService', 'create', playerDraft('Elena' + letters(), '2016-06-06')));
+  const e = await t.ok<{ id: number }>(t.call(admin, 'EnrollmentService', 'enroll', { playerId: p.id, seasonId: 2, enrolledOn: today, amountCents: 50000, status: 'ACTIVA', conceptId: 2, dueDate: '2026-12-01' }));
+  const [charge] = await t.db.query("SELECT id FROM cargos WHERE referencia = ?", [`INS-${e.id}`]);
+  const cancel = t.call(secre, 'EnrollmentService', 'setStatus', e.id, 'CANCELADA', 'Baja de prueba de auditoría');
+  const pay = t.call(admin, 'BillingService', 'registerPayment', { playerId: p.id, tutorId: null, amountCents: 50000, method: 'EFECTIVO', reference: null, chargeIds: [Number(charge.id)] });
+  const { out, bodies } = await statuses([cancel, pay]);
+  const [ins] = await t.db.query('SELECT estatus FROM inscripciones WHERE id = ?', [e.id]);
+  const [cg] = await t.db.query('SELECT estado FROM cargos WHERE id = ?', [charge.id]);
+  const pagos = await t.count("SELECT COUNT(*) n FROM pago_aplicacion pa JOIN pagos p ON p.id = pa.pago_id WHERE pa.cargo_id = ? AND p.estado = 'APLICADO'", [charge.id]);
+  EVID('S12', { http: out, errores: errorsOf(bodies), inscripcion: ins, cargo: cg, pagos_aplicados: pagos });
+  assert.ok(!(ins.estatus === 'CANCELADA' && pagos > 0), 'inscripción cancelada con pago aplicado');
+  assert.ok(!(cg.estado === 'CANCELADO' && pagos > 0), 'cargo cancelado con pago aplicado');
+});
+
+test('S13 el cliente abandona la petición (red caída) y la operación se guarda igual', async () => {
+  const name = uniq('Sede S13');
+  const conn = await t.db.getConnection();
+  await conn.query('SELECT GET_LOCK(CONCAT(?, DATABASE()), 5)', ['charales_domain:']);
+  const ac = new AbortController();
+  const req = fetch(`${t.base}/api/rpc`, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', Cookie: admin }, body: JSON.stringify({ service: 'VenueService', method: 'save', args: [{ name, location: 'Calle 13', reference: null }] }) });
+  await new Promise((r) => setTimeout(r, 300));
+  ac.abort();
+  const client = await req.then((r) => `HTTP ${r.status}`, (e) => `error de red en el cliente: ${(e as Error).name}`);
+  await conn.query('SELECT RELEASE_LOCK(CONCAT(?, DATABASE()))', ['charales_domain:']);
+  conn.release();
+  await new Promise((r) => setTimeout(r, 1500));
+  const rows = await t.count('SELECT COUNT(*) n FROM sedes WHERE nombre = ?', [name]);
+  const retry = await t.call(admin, 'VenueService', 'save', { name, location: 'Calle 13', reference: null });
+  EVID('S13', { cliente: client, filas_tras_abandono: rows, reintento: { http: retry.status, body: await retry.json() } });
+});
+
+test('S14 candado ocupado más de 10 s: 503 y nada escrito', async () => {
+  const name = uniq('Sede S14');
+  const conn = await t.db.getConnection();
+  await conn.query('SELECT GET_LOCK(CONCAT(?, DATABASE()), 5)', ['charales_domain:']);
+  const t0 = performance.now();
+  const r = await t.call(admin, 'VenueService', 'save', { name, location: 'Calle 14', reference: null });
+  const ms = Math.round(performance.now() - t0);
+  await conn.query('SELECT RELEASE_LOCK(CONCAT(?, DATABASE()))', ['charales_domain:']);
+  conn.release();
+  const rows = await t.count('SELECT COUNT(*) n FROM sedes WHERE nombre = ?', [name]);
+  EVID('S14', { http: r.status, body: await r.json(), espera_ms: ms, filas: rows });
+  assert.equal(r.status, 503);
+  assert.equal(rows, 0);
+});
+
+test('S16 revocar un permiso con operaciones del afectado en curso (el servidor manda)', async () => {
+  const sec = await t.login('secretaria@example.com');
+  const matrix = await t.ok<{ roles: { id: number; name: string }[]; permissions: { id: number; module: string; action: string }[]; granted: string[] }>(t.call(admin, 'RoleService', 'matrix'));
+  const role = matrix.roles.find((r) => r.name === 'SECRETARIA')!;
+  const perm = matrix.permissions.find((p) => p.module === 'sedes' && p.action === 'crear')!;
+  const hadIt = matrix.granted.includes(`${role.id}:${perm.id}`);
+  await t.ok(t.call(admin, 'RoleService', 'setPermission', role.id, perm.id, true));
+  const save = () => t.call(sec, 'VenueService', 'save', { name: uniq('Sede S16'), location: 'Calle 16', reference: null });
+  const before = await save();
+  const inflight = Array.from({ length: 3 }, save);
+  const revoke = t.call(admin, 'RoleService', 'setPermission', role.id, perm.id, false);
+  const during = await statuses([...inflight, revoke]);
+  const after = await save();
+  await t.ok(t.call(admin, 'RoleService', 'setPermission', role.id, perm.id, hadIt));
+  EVID('S16', { rol: role.name, permiso: 'sedes.crear', antes: before.status, concurrentes_con_revocacion: during.out, despues: after.status });
+  assert.equal(before.status, 200);
+  assert.equal(after.status, 403);
+});
+
+test('S17 desactivar una cuenta con peticiones suyas en curso', async () => {
+  const coach = await t.login('coach@example.com');
+  const users = await t.ok<{ id: number; email: string }[]>(t.call(admin, 'UserService', 'list'));
+  const u = users.find((x) => x.email === 'coach@example.com')!;
+  const inflight = Array.from({ length: 3 }, () => t.call(coach, 'CoachPanelService', 'myCategories'));
+  const off = t.call(admin, 'UserService', 'setActive', u.id, false);
+  const during = await statuses([...inflight, off]);
+  const after = await t.call(coach, 'CoachPanelService', 'myCategories');
+  await t.ok(t.call(admin, 'UserService', 'setActive', u.id, true));
+  EVID('S17', { concurrentes_con_desactivacion: during.out, despues: after.status });
+  assert.equal(after.status, 401);
+});
+
+test('S18 cerrar sesión con escrituras en curso', async () => {
+  const s = await t.login('admin@example.com');
+  const names = Array.from({ length: 4 }, () => uniq('Sede S18'));
+  const writes = names.map((name) => t.call(s, 'VenueService', 'save', { name, location: 'Calle 18', reference: null }));
+  const logout = fetch(`${t.base}/auth/logout`, { method: 'POST', headers: { Cookie: s } });
+  const w = await statuses(writes);
+  const l = await logout;
+  const afterW = await t.call(s, 'VenueService', 'save', { name: uniq('Sede S18 tarde'), location: 'Calle 18', reference: null });
+  const saved = await t.count(`SELECT COUNT(*) n FROM sedes WHERE nombre IN (${names.map(() => '?').join(',')})`, names);
+  EVID('S18', { escrituras_concurrentes: w.out, logout: l.status, guardadas: saved, escritura_posterior: afterW.status });
+  assert.equal(afterW.status, 401);
+});
+
+test('S19 sesión inactiva (>30 min): peticiones simultáneas', async () => {
+  const s = await t.login('admin@example.com');
+  await t.advance(31 * 60_000);
+  const name = uniq('Sede S19');
+  const { out } = await statuses(Array.from({ length: 5 }, () => t.call(s, 'VenueService', 'save', { name, location: 'Calle 19', reference: null })));
+  const rows = await t.count('SELECT COUNT(*) n FROM sedes WHERE nombre = ?', [name]);
+  EVID('S19', { http: out, filas: rows });
+  assert.equal(rows, 0);
+  admin = await t.login('admin@example.com');
+});
+
+test('S20 doce lecturas simultáneas de una misma sesión (límite por sesión)', async () => {
+  const { out, bodies } = await statuses(Array.from({ length: 12 }, () => t.call(admin, 'ReportService', 'dashboard')));
+  EVID('S20', { http: out, errores: errorsOf(bodies) });
+  assert.ok(!out['500']);
+});
+
+test('S21 cinco consultas rápidas sobre registros distintos llegan en otro orden', async () => {
+  const ids = [1, 2, 3, 4, 5];
+  const order: number[] = [];
+  await Promise.all(ids.map((id) => t.call(admin, 'PlayerService', 'get', id).then(async (r) => { await r.json(); order.push(id); })));
+  EVID('S21', { pedidas: ids, completadas: order });
+});
+
+test('S22 diez intentos simultáneos de contraseña errónea para una cuenta', async () => {
+  const before = await t.count("SELECT COUNT(*) n FROM auditoria WHERE accion IN ('LOGIN_FALLIDO','FALLIDO') OR descripcion LIKE '%fallid%'");
+  const { out } = await statuses(Array.from({ length: 10 }, () => fetch(`${t.base}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'tutor@example.com', password: 'Incorrecta123' }) })));
+  const rows = await t.db.query('SELECT intentos FROM limite_acceso ORDER BY intentos DESC LIMIT 3');
+  const after = await t.count("SELECT COUNT(*) n FROM auditoria WHERE accion IN ('LOGIN_FALLIDO','FALLIDO') OR descripcion LIKE '%fallid%'");
+  EVID('S22', { http: out, contadores_mayores: rows.map((r: { intentos: number }) => r.intentos), auditoria_fallidos: after - before });
+});
+
+test('S15 (al final: cambia la contraseña de la secretaria) diez confirmaciones concurrentes del mismo enlace de un solo uso', async () => {
+  // Mismo enlace que emite api/access-link.ts (INVITACION, 60 min): fila en tokens_recuperacion con el sha256 del token.
+  const token = randomBytes(32).toString('base64url');
+  const [u] = await t.db.query("SELECT id FROM usuarios WHERE email = 'secretaria@example.com'");
+  await t.db.query("INSERT INTO tokens_recuperacion (usuario_id, finalidad, token_hash, creado_en, expira_en) VALUES (?, 'INVITACION', ?, ?, ?)", [u.id, sha256(token), '2026-10-13 12:00:00', '2026-10-13 13:00:00']);
+  const confirm = (i: number) => fetch(`${t.base}/auth/password-reset/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, newPassword: `Nueva${i}Clave2026x` }) });
+  const { out } = await statuses(Array.from({ length: 10 }, (_, i) => confirm(i)));
+  const used = await t.count('SELECT COUNT(*) n FROM tokens_recuperacion WHERE token_hash = ? AND usado_en IS NOT NULL', [sha256(token)]);
+  EVID('S15', { http: out, tokens_usados: used });
+  assert.equal(out['204'], 1);
+  secre = '';
+});
+

@@ -62,6 +62,15 @@ export class ScheduleService {
       startTime: draft.startTime,
       endTime: draft.endTime,
     };
+    // ROB-006: the same weekly slot sent twice (it would generate every session twice).
+    if (
+      !draft.id &&
+      this.db.schedules.some(
+        (s) =>
+          s.active && (Object.keys(data) as (keyof typeof data)[]).every((k) => s[k] === data[k]),
+      )
+    )
+      throw new Error('Ese horario ya existe para la categoría.');
     let schedule: TrainingSchedule;
     if (draft.id) {
       const before = this.db.get(this.db.schedules, draft.id, 'Horario');

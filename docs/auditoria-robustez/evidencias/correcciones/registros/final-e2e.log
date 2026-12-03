@@ -1,0 +1,135 @@
+
+> project@0.0.0 e2e
+> npm run build && npm run api:build && node --env-file-if-exists=.env --test e2e/*.e2e.ts
+
+
+> project@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names              |  Raw size | Estimated transfer size
+main-WVNLB7P5.js    | main               | 212.07 kB |                51.45 kB
+chunk-Dy3oroUQ.js   | -                  | 194.81 kB |                57.05 kB
+styles-7KOD337R.css | styles             |  48.76 kB |                 8.16 kB
+chunk-7rusPic7.js   | -                  |  15.09 kB |                 4.24 kB
+chunk-Ct5yFhCq.js   | -                  |  10.90 kB |                 3.74 kB
+chunk-ChyyoW-l.js   | -                  |   6.87 kB |                 2.58 kB
+chunk-BNVtzML5.js   | -                  |   6.17 kB |                 2.14 kB
+chunk-BAoOcNzu.js   | -                  |   4.79 kB |                 1.70 kB
+chunk-D47kv-R9.js   | -                  | 693 bytes |               693 bytes
+
+                    | Initial total      | 500.16 kB |               131.75 kB
+
+Lazy chunk files    | Names              |  Raw size | Estimated transfer size
+chunk-IR09kZV8.js   | -                  |  57.13 kB |                11.28 kB
+chunk-HmURqji2.js   | players-pages      |  35.10 kB |                 9.16 kB
+chunk-CQMyTxYu.js   | reports-pages      |  33.37 kB |                 8.61 kB
+chunk-1qkRwG9h.js   | payments-pages     |  32.88 kB |                 8.54 kB
+chunk-B33fIcx3.js   | billing-pages      |  28.77 kB |                 7.03 kB
+chunk-CqEaEvnA.js   | trainings-pages    |  28.45 kB |                 7.04 kB
+chunk-DhFruwbv.js   | coaches-pages      |  26.98 kB |                 5.68 kB
+chunk-DUg5coaX.js   | system-pages       |  21.86 kB |                 6.33 kB
+chunk-BZnyVo_J.js   | uniforms-pages     |  21.81 kB |                 5.73 kB
+chunk-rrVWprHU.js   | matches-page       |  20.09 kB |                 5.16 kB
+chunk-DXlXxVV0.js   | portal-pages       |  19.87 kB |                 5.51 kB
+chunk-CZ0dKxrg.js   | competitions-pages |  19.35 kB |                 5.16 kB
+chunk-B9izI1J-.js   | coach-panel-pages  |  19.07 kB |                 4.78 kB
+chunk-_OlH2VDy.js   | categories-pages   |  18.23 kB |                 4.87 kB
+chunk-BKc3Jprn.js   | tutors-page        |  15.19 kB |                 4.71 kB
+...and 16 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [3.498 seconds] - 2026-12-02T03:59:12.785Z
+
+▲ [WARNING] bundle initial exceeded maximum budget. Budget 500.00 kB was not met by 156 bytes with a total of 500.16 kB.
+
+
+Output location: <clon-fase2>/dist/project
+
+
+> project@0.0.0 api:build
+> esbuild api/domain/index.ts --bundle --platform=node --format=esm --packages=external --tsconfig=tsconfig.json --outfile=api/.build/domain.mjs --log-level=warning && esbuild api/domain/seed.ts --bundle --platform=node --format=esm --packages=external --tsconfig=tsconfig.json --outfile=api/.build/seed.mjs --log-level=warning
+
+.env not found. Continuing without it.
+.env not found. Continuing without it.
+✔ admin@example.com: logs in through the form, lands on /admin/dashboard and every menu page works at 375/768/1280 px (14367.472666ms)
+✔ secretaria@example.com: logs in through the form, lands on /admin/dashboard and every menu page works at 375/768/1280 px (11212.392958ms)
+✔ coach@example.com: logs in through the form, lands on /coach and every menu page works at 375/768/1280 px (1900.755083ms)
+✔ tutor@example.com: logs in through the form, lands on /portal and every menu page works at 375/768/1280 px (1554.496875ms)
+✔ marta@example.com: logs in through the form, lands on /coach and every menu page works at 375/768/1280 px (3080.9905ms)
+✔ HU-002/003: direct URLs are guarded by the server session — anonymous → login, tutor → forbidden, logout ends it (991.769625ms)
+✔ HU-004.3 / HU-002.4: an account deactivated on the server is sent to the login on its next navigation (445.598209ms)
+✔ skip link: away from Inicio it focuses <main> on the same page (with <base href="/">, #main meant /#main) (980.565667ms)
+✔ HU-008 through the UI: the secretary registers a player with the form and it is stored in MariaDB (620.08425ms)
+✔ admin@example.com: detail pages (record, receipt, attendance capture, child) work at 375/768/1280 px (2685.544292ms)
+✔ coach@example.com: detail pages (record, receipt, attendance capture, child) work at 375/768/1280 px (753.28925ms)
+✔ tutor@example.com: detail pages (record, receipt, attendance capture, child) work at 375/768/1280 px (1147.467625ms)
+✔ HU-010 through the UI: changing the status asks for confirmation; dismissing it changes nothing (2972.609792ms)
+✔ persistence: a player created and edited in the UI survives a page reload and an API restart (1093.671958ms)
+✔ user menu: its button opens it, Escape closes it back on its button, an outside click closes it (658.453041ms)
+✔ Tablero: six indicators in full rows (3 × 2 desktop, 2 × 3 tablet/phone), charts with text, quick tasks, a large amount fits, phone menu closes on Escape (890.561417ms)
+✔ side menu: compact mode on desktop (remembered) and tablet, tooltips, collapsible areas, accessible phone panel (931.272542ms)
+✔ HU-045 through the UI: a partial payment of $100 to an overdue charge is stored, applied and gets its receipt (1454.202792ms)
+✔ HU-045 through the UI: a transfer needs its reference — refused next to the field, then stored in MariaDB and shown on the receipt (1592.666375ms)
+✔ the production headers are really applied here, and the app works under its CSP (503.029542ms)
+✔ lists on a phone: the table scrolls inside its frame with a scroll hint, the pager does not repeat the total (504.299917ms)
+✔ touch screens: every control, table action and menu entry of a list page is at least 44 × 44 px (760.134042ms)
+✔ in-app confirmation of a destructive action: Volver and Escape change nothing, a double click acts once, focus returns (2253.879083ms)
+✔ login, forgot password: the card is centred at every size (no implicit grid column from the shell main rule) (1387.89475ms)
+✔ filter bars: labels on one line and every single-line control of the same height (text, date, select) (605.035333ms)
+✔ the production build carries no fictitious data, demo credentials or the API lab page (3.562042ms)
+✔ brand icons: every icon and the manifest that index.html links exist in the build and are the Charales crest (6.279708ms)
+✔ HU-005 through the UI: forgot password, the link in the e-mail, a new password, the old one no longer works (699.934917ms)
+✔ stored markup is shown as text: a notice with a script runs nothing, in a real browser (598.271417ms)
+✔ the login form tells the limit without saying whether the account exists (2067.954791ms)
+Base de prueba conservada: ef_e2e_13996_bb700fc8
+.env not found. Continuing without it.
+✔ INT-001 Autenticación: inicio de sesión por el formulario crea la sesión en MariaDB (2535.816667ms)
+✔ INT-002 Jugadores: la lista muestra lo que hay en MariaDB (507.239125ms)
+✔ INT-003 Categorías: nombres, rangos de edad y cupo coinciden con MariaDB (496.975667ms)
+✔ INT-004 Pagos y recibos: cada folio de MariaDB aparece con su importe (502.704833ms)
+✔ INT-005 Portal del tutor: sólo ve a los hijos vinculados en tutor_jugador (390.969625ms)
+✔ INT-006 Tablero: el indicador de jugadores activos coincide con MariaDB (459.041542ms)
+✔ INT-007 Jugadores: alta por el formulario y persistencia en jugadores (631.873917ms)
+✔ INT-008 Tutores: alta con vínculo al jugador (tutores + tutor_jugador) (614.489125ms)
+✔ INT-009 Temporadas: alta y persistencia en temporadas (633.508125ms)
+✔ INT-010 Categorías: alta en la temporada actual (621.464458ms)
+✔ INT-011 Sedes: alta y persistencia en sedes (617.714333ms)
+✔ INT-012 Inscripción anual: inscripción y su cargo (inscripciones + cargos) (615.355584ms)
+✔ INT-013 Pagos: pago total del cargo de inscripción (pagos + pago_aplicacion + cargo pagado) (708.962375ms)
+✔ INT-014 Jugador → categoría: asignación desde el expediente (jugador_categoria) (602.1265ms)
+✔ INT-015 Sesiones de entrenamiento: programar sesión (sesiones_entrenamiento) (604.543083ms)
+✔ INT-016 Asistencias: captura de asistencia de la sesión (asistencias) (612.118375ms)
+✔ INT-017 Partidos: alta de rival y programación del partido (rivales + partidos) (715.395166ms)
+✔ INT-018 Avisos: alta publicada para la categoría de prueba (avisos + aviso_destinatario) (612.13825ms)
+✔ INT-019 Uniformes: pedido con su cargo (pedidos_uniforme + detalle_uniforme + cargos) (604.701042ms)
+✔ INT-020 Jugadores: edición de teléfono y dirección persiste y no toca otros registros (633.654542ms)
+✔ INT-021 Sedes: edición y desactivación persisten en sedes (709.956292ms)
+✔ INT-022 Categorías: edición del cupo máximo persiste (600.261ms)
+✔ INT-023 Tutores: edición del teléfono persiste sin perder el vínculo (611.54675ms)
+✔ INT-024 Jugadores: cambio de estatus con confirmación y bitácora (historial_estatus) (612.368875ms)
+✔ INT-025 Partidos: registro del resultado persiste goles y estado (609.166333ms)
+✔ INT-026 Eliminación: quitar a un jugador del tutor borra sólo ese vínculo (tutor_jugador) (1077.635417ms)
+✔ INT-027 Formulario incompleto: el alta de jugador vacía no envía nada y señala los campos (405.84325ms)
+✔ INT-028 Datos inválidos: teléfono mal formado y edades invertidas se rechazan sin escribir (731.505542ms)
+✔ INT-029 Correo duplicado: crear una cuenta con un correo existente se rechaza con mensaje claro (596.174375ms)
+✔ INT-030 Registro inexistente: el expediente de un jugador que no existe muestra un mensaje, no rompe la página (489.243167ms)
+✔ INT-031 Sesión expirada (30 min sin uso): la siguiente operación lleva al login y no escribe (622.510875ms)
+✔ INT-032 Usuario sin permisos (tutor): la ruta lleva a «sin permiso» y la API responde 403 sin escribir (496.035125ms)
+✔ INT-033 HTTP 400: cuerpo mal formado y datos inválidos reciben un mensaje en español sin detalles internos (422.338875ms)
+✔ INT-034 HTTP 401: sin sesión la API responde 401 y la interfaz lleva al login (158.075792ms)
+✔ INT-035 HTTP 404: operación y ruta inexistentes (355.909416ms)
+✔ INT-036 HTTP 409 (inyectado en el proxy): el formulario muestra el mensaje y conserva los datos (500.053833ms)
+✔ INT-037 HTTP 500 (inyectado): la lista muestra un mensaje genérico con «Reintentar» y se recupera (588.651166ms)
+✔ INT-038 API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez (771.50675ms)
+✔ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (841.178542ms)
+✔ INT-040 Credenciales incorrectas: 401 con mensaje que no revela si la cuenta existe (609.42725ms)
+Base de prueba conservada: ef_int_13997_2623b8d1
+ℹ tests 70
+ℹ suites 0
+ℹ pass 70
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59324.794917

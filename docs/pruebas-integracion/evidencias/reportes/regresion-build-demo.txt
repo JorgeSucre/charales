@@ -1,0 +1,41 @@
+
+> project@0.0.0 build:demo
+> ng build --configuration production,demo
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names              |  Raw size | Estimated transfer size
+main-XDOBEHSK.js    | main               | 210.91 kB |                51.02 kB
+chunk-Dy3oroUQ.js   | -                  | 194.81 kB |                57.05 kB
+styles-7KOD337R.css | styles             |  48.76 kB |                 8.16 kB
+chunk-Bw2tYr9D.js   | -                  |  14.36 kB |                 4.08 kB
+chunk-BBP838q-.js   | -                  |  10.60 kB |                 3.60 kB
+chunk-ChyyoW-l.js   | -                  |   6.87 kB |                 2.58 kB
+chunk-BNVtzML5.js   | -                  |   6.17 kB |                 2.14 kB
+chunk-BAoOcNzu.js   | -                  |   4.79 kB |                 1.70 kB
+chunk-D47kv-R9.js   | -                  | 693 bytes |               693 bytes
+
+                    | Initial total      | 497.97 kB |               131.03 kB
+
+Lazy chunk files    | Names              |  Raw size | Estimated transfer size
+chunk-IR09kZV8.js   | -                  |  57.13 kB |                11.28 kB
+chunk-wiDRncsG.js   | players-pages      |  35.07 kB |                 9.14 kB
+chunk-10MxhfRQ.js   | reports-pages      |  33.37 kB |                 8.66 kB
+chunk-BZVwtgrl.js   | payments-pages     |  32.88 kB |                 8.56 kB
+chunk-BseTegDs.js   | billing-pages      |  28.77 kB |                 7.04 kB
+chunk-yzC3lhVg.js   | trainings-pages    |  28.45 kB |                 7.07 kB
+chunk-Ci999Urk.js   | coaches-pages      |  26.98 kB |                 5.68 kB
+chunk-okip8bzk.js   | system-pages       |  21.86 kB |                 6.33 kB
+chunk-nl3Syg4f.js   | uniforms-pages     |  21.81 kB |                 5.73 kB
+chunk-BVhU0ugS.js   | matches-page       |  20.09 kB |                 5.15 kB
+chunk-Cyk5qShy.js   | portal-pages       |  19.87 kB |                 5.50 kB
+chunk-C3jUcp93.js   | competitions-pages |  19.35 kB |                 5.16 kB
+chunk-BI7hpsdw.js   | coach-panel-pages  |  19.07 kB |                 4.78 kB
+chunk-Sz6x7Z_J.js   | categories-pages   |  18.23 kB |                 4.87 kB
+chunk-D0O8ZErC.js   | tutors-page        |  15.16 kB |                 4.72 kB
+...and 16 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [2.479 seconds] - 2026-12-02T02:17:29.712Z
+
+Output location: ./dist/project
+

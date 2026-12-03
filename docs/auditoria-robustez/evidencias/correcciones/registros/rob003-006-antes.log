@@ -1,0 +1,155 @@
+✖ ROB-003: the same transfer reference for the same player is registered once, also with 10 requests at once (1902.124542ms)
+✔ ROB-003: legitimate payments still pass — other reference, other method, cash, a sibling, or after cancelling (80.523167ms)
+✖ ROB-004: a manual charge with the same concept and reference for the same player is created once (39.21675ms)
+✔ ROB-004: charges that may legitimately repeat still pass — no reference, other concept or player, or the old one cancelled (56.153541ms)
+✖ ROB-004: the same discount (type, amount, reason) on one charge is applied once; a different one still passes (75.835416ms)
+✖ ROB-005: two people edit the same player from the same reading — the second save is refused, nothing is undone (33.104209ms)
+✔ ROB-005 regression: an update without the original values (older callers) behaves as before (12.551167ms)
+✖ ROB-006: the same tutor (name and contact) registered again for the same child is refused, also with 10 at once (75.221459ms)
+✔ ROB-006: namesakes and shared phones of other families are still valid tutors (24.088208ms)
+✖ ROB-006: the same notice (text, validity, audience) twice the same day is registered once, also with 5 at once (47.962083ms)
+Base de prueba conservada: ef_rob_96602_d0acdf6c
+✔ ROB-006: notices that differ (audience, validity, text) or a reminder another day still pass (167.415084ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2777.5755
+
+✖ failing tests:
+
+test at api/robustez.test.ts:61:1
+✖ ROB-003: the same transfer reference for the same player is registered once, also with 10 requests at once (1902.124542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   '200': 4,
+  +   '400': 6
+  -   '400': 10
+    }
+  
+      at TestContext.<anonymous> (file://<clon-fase2>/api/robustez.test.ts:67:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 4, '400': 6 },
+    expected: { '400': 10 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:138:1
+✖ ROB-004: a manual charge with the same concept and reference for the same player is created once (39.21675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   '200': 5
+  -   '400': 5
+    }
+  
+      at TestContext.<anonymous> (file://<clon-fase2>/api/robustez.test.ts:150:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 5 },
+    expected: { '400': 5 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:189:1
+✖ ROB-004: the same discount (type, amount, reason) on one charge is applied once; a different one still passes (75.835416ms)
+  AssertionError [ERR_ASSERTION]: {"result":{"chargeId":21,"type":"BECA","reason":"Beca deportiva","originalAmountCents":75000,"adjustmentCents":25000,"finalAmountCents":50000,"authorizedBy":1,"createdAt":"2026-10-13T12:00:00","id":3}}
+  
+  200 !== 400
+  
+      at file://<clon-fase2>/api/test-db.ts:135:16
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async unchanged (file://<clon-fase2>/api/test-db.ts:105:20)
+      at async Object.refused (file://<clon-fase2>/api/test-db.ts:132:20)
+      at async TestContext.<anonymous> (file://<clon-fase2>/api/robustez.test.ts:198:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:222:1
+✖ ROB-005: two people edit the same player from the same reading — the second save is refused, nothing is undone (33.104209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      200,
+  +   200
+  -   400
+    ]
+  
+      at TestContext.<anonymous> (file://<clon-fase2>/api/robustez.test.ts:257:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 200, 200 ],
+    expected: [ 200, 400 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:324:1
+✖ ROB-006: the same tutor (name and contact) registered again for the same child is refused, also with 10 at once (75.221459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   '200': 10
+  -   '400': 10
+    }
+  
+      at TestContext.<anonymous> (file://<clon-fase2>/api/robustez.test.ts:330:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 10 },
+    expected: { '400': 10 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at api/robustez.test.ts:386:1
+✖ ROB-006: the same notice (text, validity, audience) twice the same day is registered once, also with 5 at once (47.962083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   '200': 5
+  -   '400': 5
+    }
+  
+      at TestContext.<anonymous> (file://<clon-fase2>/api/robustez.test.ts:393:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '200': 5 },
+    expected: { '400': 5 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

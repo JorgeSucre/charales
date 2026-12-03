@@ -1,0 +1,13 @@
+#!/bin/bash
+# MariaDB 10.11 (binario de producción) AISLADO para las pruebas de la fase 2: datadir, socket, pid y puerto propios.
+# No usa /etc/my.cnf ni toca la instancia oficial (mariadb.service) ni sus bases.
+set -euo pipefail
+T=/var/tmp/charales-fase3; PW=$(cat "$1")
+install -d -o mysql -g mysql -m 750 $T/data; install -d -o mysql -g mysql -m 755 $T/run
+mariadb-install-db --no-defaults --user=mysql --datadir=$T/data --auth-root-authentication-method=socket --skip-test-db >/dev/null 2>&1
+TZ=America/Mexico_City nohup mariadbd --no-defaults --skip-name-resolve --user=mysql --datadir=$T/data --socket=$T/run/s --port=33110 \
+  --bind-address=127.0.0.1 --pid-file=$T/run/m.pid --log-error=$T/run/err.log --event-scheduler=ON \
+  --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci >/dev/null 2>&1 &
+for i in $(seq 1 30); do [ -S $T/run/s ] && mariadb -S $T/run/s -e 'SELECT 1' >/dev/null 2>&1 && break; sleep 1; done
+mariadb -S $T/run/s -e "CREATE USER 'pruebas'@'127.0.0.1' IDENTIFIED BY '$PW'; GRANT ALL ON *.* TO 'pruebas'@'127.0.0.1'; FLUSH PRIVILEGES;"
+mariadb -S $T/run/s -N -e "SELECT @@version, @@tx_isolation, @@innodb_snapshot_isolation, @@system_time_zone, @@event_scheduler"

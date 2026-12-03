@@ -1,0 +1,29 @@
+✔ the same rows and objects are OK, whatever order or path wrote them, before and after FLUSH TABLES (1342.393834ms)
+✔ detects NULL → the text NULL, and is OK again once undone (1306.168541ms)
+✔ detects NULL → empty text, and is OK again once undone (1304.304584ms)
+✔ detects empty text → NULL, and is OK again once undone (1314.877792ms)
+✔ detects a cent in a DECIMAL, and is OK again once undone (1283.756667ms)
+✔ detects 0.00 → NULL, and is OK again once undone (1290.629375ms)
+✔ detects one millisecond in a DATETIME, and is OK again once undone (1330.897042ms)
+✔ detects an accent in a text, and is OK again once undone (1300.711458ms)
+✔ detects the generated column (via its source), and is OK again once undone (1305.719459ms)
+✔ detects same row count, other duplicates (no primary key), and is OK again once undone (1264.985625ms)
+✔ detects a missing row, and is OK again once undone (1196.800541ms)
+✔ detects a column type, and is OK again once undone (1325.320667ms)
+✔ detects an index, and is OK again once undone (1354.206334ms)
+✔ detects a missing procedure, and is OK again once undone (1265.196458ms)
+✔ detects a procedure body, and is OK again once undone (1285.590125ms)
+✔ detects an event enabled, and is OK again once undone (1226.155708ms)
+✔ detects a missing trigger, and is OK again once undone (1296.635ms)
+✔ detects a view, and is OK again once undone (1246.156459ms)
+✔ detects an extra table in the copy, and is OK again once undone (1268.733333ms)
+✔ a database that does not exist is an error, not a comparison (55.369917ms)
+✔ backup.sh → restore.sh into a new database → verify-backup.sh: identical (1045.115916ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26169.4195

@@ -1,0 +1,6 @@
+EVID|E01|{"peticiones":1,"filas":1,"aviso":"Sede guardada."}
+EVID|E02|{"peticiones":1,"filas":1}
+EVID|E03|{"respuesta_api_real":{"op":"NoticeService.save","apiStatus":200},"mensaje_mostrado":"No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.","filas_tras_error":1,"formulario_abierto":true,"boton_habilitado":true,"peticiones":2,"filas_tras_reintento":2}
+EVID|E04|{"boton_deshabilitado_mientras_espera":true,"ruta_final":"/admin/notices","peticiones":1,"filas":1,"errores_consola":[]}
+EVID|E05|{"ruta_final":"/login","aviso_guardado":1,"sesion_tras_salir":401,"llamadas":["NoticeService.save → 200","logout → 204"],"errores_consola":[]}
+EVID|E06|{"pedido_lento":"Diego","pedido_final":"Lucía","titulo_en_pantalla":"Lucía Hernández López","ruta":"/admin/players/2","llamadas":["PlayerService.record → 200","PlayerService.record → 200"]}

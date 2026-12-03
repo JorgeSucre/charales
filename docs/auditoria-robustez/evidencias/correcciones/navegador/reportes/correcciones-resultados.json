@@ -1,0 +1,114 @@
+{
+  "database": "ef_rob2_97363_bb1578e6",
+  "ejecutado": "2026-12-02T03:48:50.981Z",
+  "casos": [
+    {
+      "id": "R02a",
+      "category": "errores",
+      "title": "ROB-002: 504 tras guardar un aviso; el usuario reintenta",
+      "sql": [
+        {
+          "query": "SELECT id FROM avisos WHERE titulo = ?",
+          "params": ["ROB R02 Espera"],
+          "rows": [
+            {
+              "id": 5
+            }
+          ]
+        },
+        {
+          "query": "SELECT id FROM avisos WHERE titulo = ?",
+          "params": ["ROB R02 Espera"],
+          "rows": [
+            {
+              "id": 5
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 504
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 400
+        }
+      ],
+      "notes": [],
+      "screenshots": ["errores/R02a-incierto.png", "errores/R02a-reintento.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "R02c",
+      "category": "errores",
+      "title": "Conexión cortada sin respuesta: el navegador reenvía el POST por su cuenta",
+      "sql": [
+        {
+          "query": "SELECT id FROM avisos WHERE titulo = ?",
+          "params": ["ROB R02 Corte"],
+          "rows": [
+            {
+              "id": 6
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 400
+        }
+      ],
+      "notes": [],
+      "screenshots": [],
+      "status": "APROBADA"
+    },
+    {
+      "id": "R02b",
+      "category": "errores",
+      "title": "ROB-002/003: 504 al registrar un pago por transferencia; el reintento",
+      "sql": [
+        {
+          "query": "SELECT folio FROM pagos WHERE referencia = 'TRF-R02B'",
+          "params": [],
+          "rows": [
+            {
+              "folio": "R-0004"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.registerPayment",
+          "status": 504
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.registerPayment",
+          "status": 400
+        }
+      ],
+      "notes": [],
+      "screenshots": [],
+      "status": "APROBADA"
+    }
+  ]
+}

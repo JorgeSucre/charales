@@ -1,0 +1,15 @@
+// ROB-012: ¿cuánto tarda la respuesta con el candado ocupado ~9 s y un correo que agota casi sus 10 s?
+import { test } from 'node:test'; import { openTestDb } from './test-db.ts'; import { createApp } from './server.ts';
+test('ROB-012 medido', async () => {
+  const t = await openTestDb('ef_rob12', { realClock: true });
+  const app = createApp(t.db, { secureCookie: false, mailer: () => new Promise((_, no) => setTimeout(() => no(new Error('lento')), 9800)) }).listen(0, '127.0.0.1');
+  await new Promise((r) => app.once('listening', r)); const base = `http://127.0.0.1:${(app.address() as { port: number }).port}`;
+  const cookie = await t.login('admin@example.com'); const roles = await t.ok<{ id: number }[]>(t.call(cookie, 'UserService', 'securityRoles'));
+  const c = await t.db.getConnection(); await c.query("SELECT GET_LOCK(CONCAT('charales_domain:', DATABASE()), 5)");
+  setTimeout(async () => { await c.query("SELECT RELEASE_LOCK(CONCAT('charales_domain:', DATABASE()))"); c.release(); }, 9000);
+  const t0 = performance.now();
+  const r = await fetch(base + '/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify({ service: 'UserService', method: 'save', args: [{ firstName: 'Lenta', lastName: 'Respuesta', email: 'lenta@example.com', roleId: roles[0]!.id, active: true }] }) });
+  const [v] = await t.db.query('SELECT @@innodb_lock_wait_timeout w');
+  console.log('EVID|ROB012|' + JSON.stringify({ http: r.status, cuerpo: (await r.text()).slice(0, 160), segundos: ((performance.now() - t0) / 1000).toFixed(1), limite_proxy: 30, cuentas: await t.count("SELECT COUNT(*) n FROM usuarios WHERE email='lenta@example.com'"), innodb_lock_wait_timeout: Number(v.w) }));
+  app.closeAllConnections(); app.close(); await t.close();
+});

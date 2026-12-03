@@ -1,0 +1,169 @@
+/**
+ * Auditoría de robustez (docs/auditoria-robustez) — sondas del frontend. NO forman parte del repositorio: se ejecutan
+ * en una copia aislada. Cada `it` imprime «EVID|id|json» con lo observado; las expectativas describen el comportamiento
+ * que DEBERÍA tener el sistema, de modo que un fallo es un hallazgo y no un error de la sonda.
+ */
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { TutorsPage } from './features/tutors/tutors.page';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { baseProviders } from './app.config';
+import { CharalesApi } from './core/api/charales-api.service';
+import { ApiAuthService } from './core/auth/api-auth.service';
+import { AuthService } from './core/auth/auth.service';
+import { AuthUser, SessionStore } from './core/auth/session.store';
+import { TutorService, TutorView } from './features/tutors/tutor.service';
+import { Submission } from './shared/submission';
+import { MockDb } from './core/data/mock-db';
+import { Confirmation } from './shared/confirm-dialog';
+
+const EVID = (id: string, data: unknown) => console.log(`EVID|${id}|${JSON.stringify(data)}`);
+function deferred<T>() {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => (resolve = r));
+  return { promise, resolve };
+}
+
+describe('ROB · Submission (DEF-01 y variantes)', () => {
+  it('UF01 triple clic / Enter+clic en el mismo tick: una sola ejecución', async () => {
+    const s = new Submission();
+    let calls = 0;
+    const d = deferred<void>();
+    const action = () => (calls++, d.promise);
+    const r = [s.run(action, 'ok'), s.run(action, 'ok'), s.run(action, 'ok')];
+    d.resolve();
+    const results = await Promise.all(r);
+    console.info('EVID|UF01|' + JSON.stringify({ llamadas: calls, resultados: results, busy: s.busy() }));
+    EVID('UF01', { llamadas: calls, resultados: results, busy: s.busy() });
+    expect(calls).toBe(1);
+  });
+
+  it('UF02 la acción se completó pero el texto de éxito falla: ¿se informa como error?', async () => {
+    const s = new Submission();
+    let done = false;
+    const ok = await s.run(
+      async () => ((done = true), undefined as unknown as { email: string }),
+      (r) => `Cuenta ${r.email} vinculada.`,
+    );
+    EVID('UF02', { accion_ejecutada: done, run_devuelve: ok, resultado: s.result(), busy: s.busy() });
+    // Esperado: si la operación se hizo, no debe presentarse como fallida.
+    expect(ok || !done).toBe(true);
+  });
+
+  it('UF03 una petición que nunca responde deja el formulario ocupado indefinidamente', async () => {
+    const s = new Submission();
+    const never = new Promise<void>(() => undefined);
+    void s.run(() => never, 'ok');
+    await new Promise((r) => setTimeout(r, 50));
+    const again = await s.run(() => Promise.resolve(), 'ok');
+    EVID('UF03', { busy_tras_espera: s.busy(), segundo_intento_ejecutado: again });
+    expect(s.busy()).toBe(true); // comportamiento observado: sin tiempo límite propio en el cliente
+  });
+});
+
+describe('ROB · sesión en el navegador', () => {
+  const user: AuthUser = {
+    userId: 1,
+    sessionId: 1,
+    email: 'admin@example.com',
+    displayName: 'Admin',
+    roles: ['ADMINISTRADOR'],
+    permissions: [],
+    officePermissions: [],
+    tutorId: null,
+    coachId: null,
+    isStaff: true,
+    expiresAt: '2099-01-01T00:00:00',
+    lastUsedAt: '2026-01-01T00:00:00',
+  } as unknown as AuthUser;
+
+  it('UF04 «Salir» mientras una comprobación de sesión sigue en curso', async () => {
+    sessionStorage.clear();
+    const session = deferred<AuthUser | null>();
+    const logout = deferred<void>();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: CharalesApi,
+          useValue: { session: () => session.promise, logout: () => logout.promise },
+        },
+      ],
+    });
+    const auth = TestBed.inject(ApiAuthService);
+    TestBed.inject(SessionStore).set({ user, token: '' });
+    const check = auth.checkSession(); // p. ej. el guard de una navegación lanzada justo antes
+    auth.logout(); // el usuario pulsa «Salir»
+    const afterLogout = auth.isLoggedIn();
+    session.resolve(user); // la comprobación responde con la sesión todavía abierta en el servidor
+    await check;
+    logout.resolve();
+    EVID('UF04', { tras_salir: afterLogout, tras_respuesta_tardia: auth.isLoggedIn() });
+    expect(auth.isLoggedIn()).toBe(false);
+  });
+});
+
+describe('ROB · respuestas tardías en páginas', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 7, 12, 0));
+    TestBed.configureTestingModule({ providers: [...baseProviders, provideHttpClientTesting()] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('UF05 Tutores: la recarga tras vincular/desvincular pisa al tutor que el usuario abrió después', async () => {
+    await TestBed.inject(AuthService).login('secretaria@example.com', 'demo1234');
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin/tutors');
+    await new Promise((r) => setTimeout(r, 600));
+    harness.detectChanges();
+    const page = harness.fixture.debugElement.query(By.directive(TutorsPage)).componentInstance as unknown as {
+      edit(t: TutorView): void;
+      editing(): TutorView | null;
+      refresh(id: number): Promise<void>;
+    };
+    const service = TestBed.inject(TutorService);
+    // B: un tutor secundario (vínculos sin «principal»), caso común de un segundo tutor de la familia.
+    const mdb = TestBed.inject(MockDb);
+    let all = await service.list();
+    const paid = new Set(mdb.payments.map((p) => p.tutorId));
+    const a0 = all.find((x) => !paid.has(x.id) && x.links.length)!;
+    const b0 = all.find((x) => x.id !== a0.id && x.links.length && !x.links.some((l) => a0.links.some((m) => m.playerId === l.playerId)))!;
+    mdb.tutorPlayers = mdb.tutorPlayers.map((tp) => (tp.tutorId === b0.id ? { ...tp, isPrimary: false } : tp));
+    all = await service.list();
+    const [a, b] = [all.find((x) => x.id === a0.id)!, all.find((x) => x.id === b0.id)!];
+    page.edit(a);
+    const slow = deferred<TutorView>();
+    vi.spyOn(service, 'get').mockImplementation(() => slow.promise);
+    const refresh = page.refresh(a.id); // lo que hace link()/unlink() al terminar
+    page.edit(b); // el usuario ya pasó a otro tutor
+    slow.resolve(a); // llega la respuesta de A
+    await refresh;
+    EVID('UF05', { abierto_por_el_usuario: b.name, formulario_muestra: page.editing()?.name });
+    // UF06: el usuario no nota nada y pulsa «Guardar» con los datos de B en pantalla.
+    vi.mocked(service.get).mockRestore();
+    const asked: string[] = [];
+    vi.spyOn(TestBed.inject(Confirmation), 'ask').mockImplementation(async (o) => (asked.push(o.message), true));
+    harness.detectChanges();
+    await (page as unknown as { submit(): Promise<void> }).submit();
+    await new Promise((r) => setTimeout(r, 600));
+    const db = TestBed.inject(MockDb);
+    const rowA = db.tutors.find((x) => x.id === a.id)!;
+    const linksA = db.tutorPlayers.filter((tp) => tp.tutorId === a.id).map((tp) => tp.playerId).sort();
+    EVID('UF06', {
+      tutor_A_antes: { id: a.id, nombre: a.name, hijos: a.links.map((l) => l.playerId).sort() },
+      tutor_A_despues: { id: rowA.id, nombre: `${rowA.firstName} ${rowA.lastName1}`, hijos: linksA },
+      tutor_B: { id: b.id, nombre: b.name, hijos: b.links.map((l) => l.playerId).sort() },
+      confirmacion_mostrada: asked,
+      resultado_guardar: (page as unknown as { submission: { result(): unknown } }).submission.result(),
+      formulario_invalido: (page as unknown as { form: { invalid: boolean } }).form.invalid,
+    });
+    expect(page.editing()?.id ?? b.id).toBe(b.id);
+  }, 20_000);
+});

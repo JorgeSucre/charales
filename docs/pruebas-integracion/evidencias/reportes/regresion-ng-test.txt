@@ -1,0 +1,13 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.284 seconds] - 2026-12-02T02:12:02.641Z
+
+
+ RUN  v5.0.3 .
+
+
+ Test Files  30 passed (30)
+      Tests  307 passed (307)
+   Start at  20:12:02
+   Duration  114.23s (tests 95%, environment 4%, transform 1%, setup 1%)
+

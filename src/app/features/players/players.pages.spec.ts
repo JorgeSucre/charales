@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { baseProviders } from '../../app.config';
 import { AuthService } from '../../core/auth/auth.service';
 import { MockDb } from '../../core/data/mock-db';
+import { PlayerService } from '../../core/services/player.service';
 import { TutorService } from '../tutors/tutor.service';
 import { Confirmation } from '../../shared/confirm-dialog';
 
@@ -228,5 +229,61 @@ describe('players pages (F3.1)', () => {
         el.querySelector('#record-panel p.empty') !== null;
       expect(hasTableOrEmpty).toBe(true);
     }
+  }, 20_000);
+
+  it('ROB-005: the edit form refuses to save over a change someone else saved meanwhile, and says so', async () => {
+    let el = await open('secretaria@example.com', '/admin/players/1/edit');
+    const db = TestBed.inject(MockDb);
+    // Another person saves a new phone after this form loaded the player.
+    db.players = db.players.map((p) => (p.id === 1 ? { ...p, phone: '5599990000' } : p));
+    const address = el.querySelector<HTMLInputElement>('[formcontrolname=address]')!;
+    address.value = 'Calle Cedro 3';
+    address.dispatchEvent(new Event('input', { bubbles: true }));
+    el.querySelector<HTMLButtonElement>('form button[type=submit]')!.click();
+    el = await settle();
+    expect(el.querySelector('.alert.error')?.textContent).toContain(
+      'Otra persona modificó a este jugador mientras lo editabas',
+    );
+    const saved = db.players.find((p) => p.id === 1)!;
+    expect(saved.phone).toBe('5599990000'); // the other person's change is kept
+    expect(saved.address).not.toBe('Calle Cedro 3');
+  }, 20_000);
+
+  it('ROB-005 regression: with nobody else saving, the edit form saves as before', async () => {
+    let el = await open('secretaria@example.com', '/admin/players/1/edit');
+    const address = el.querySelector<HTMLInputElement>('[formcontrolname=address]')!;
+    address.value = 'Calle Cedro 3';
+    address.dispatchEvent(new Event('input', { bubbles: true }));
+    el.querySelector<HTMLButtonElement>('form button[type=submit]')!.click();
+    el = await settle();
+    expect(TestBed.inject(MockDb).players.find((p) => p.id === 1)!.address).toBe('Calle Cedro 3');
+  }, 20_000);
+
+  it('ROB-010: the edit form takes no input until the player is loaded, so nothing typed can be overwritten', async () => {
+    await TestBed.inject(AuthService).login('secretaria@example.com', 'demo1234');
+    const service = TestBed.inject(PlayerService);
+    const original = service.get.bind(service);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    vi.spyOn(service, 'get').mockImplementation(async (id) => {
+      await gate;
+      return original(id);
+    });
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin/players/1/edit');
+    harness.detectChanges();
+    const form = harness.routeNativeElement!.querySelector('form')!;
+    expect(form.hasAttribute('inert')).toBe(true);
+    release();
+    await settle();
+    expect(form.hasAttribute('inert')).toBe(false);
+    expect(form.querySelector<HTMLInputElement>('[formcontrolname=firstName]')!.value).toBe(
+      'Diego',
+    );
+  }, 20_000);
+
+  it('ROB-010: a new player has nothing to load: the form is usable at once', async () => {
+    const el = await open('secretaria@example.com', '/admin/players/new');
+    expect(el.querySelector('form')!.hasAttribute('inert')).toBe(false);
   }, 20_000);
 });

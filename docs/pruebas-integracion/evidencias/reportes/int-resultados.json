@@ -1,0 +1,2927 @@
+{
+  "database": "ef_int_70182_93f5f340",
+  "ejecutado": "2026-12-02T02:11:53.758Z",
+  "casos": [
+    {
+      "id": "INT-001",
+      "category": "consultas",
+      "title": "Autenticación: inicio de sesión por el formulario crea la sesión en MariaDB",
+      "sql": [
+        {
+          "query": "SELECT s.id, u.email, s.cerrada_en, s.expira_en > NOW() AS vigente\n       FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id\n      WHERE u.email = ? ORDER BY s.id DESC LIMIT 1",
+          "params": ["admin@example.com"],
+          "rows": [
+            {
+              "id": 1,
+              "email": "admin@example.com",
+              "cerrada_en": null,
+              "vigente": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["consultas/INT-001.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-002",
+      "category": "consultas",
+      "title": "Jugadores: la lista muestra lo que hay en MariaDB",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, apellido_paterno, estatus FROM jugadores ORDER BY id",
+          "params": [],
+          "rows": [
+            {
+              "id": 1,
+              "nombre": "Diego",
+              "apellido_paterno": "Hernández",
+              "estatus": "ACTIVO"
+            },
+            {
+              "id": 2,
+              "nombre": "Lucía",
+              "apellido_paterno": "Hernández",
+              "estatus": "ACTIVO"
+            },
+            {
+              "id": 3,
+              "nombre": "Mateo",
+              "apellido_paterno": "Ruiz",
+              "estatus": "ACTIVO"
+            },
+            {
+              "id": 4,
+              "nombre": "Valeria",
+              "apellido_paterno": "Soto",
+              "estatus": "BAJA_TEMPORAL"
+            },
+            {
+              "id": 5,
+              "nombre": "Emiliano",
+              "apellido_paterno": "Díaz",
+              "estatus": "ACTIVO"
+            },
+            {
+              "id": 6,
+              "nombre": "Sofía",
+              "apellido_paterno": "Ruiz",
+              "estatus": "ACTIVO"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.search",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["consultas/INT-002.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-003",
+      "category": "consultas",
+      "title": "Categorías: nombres, rangos de edad y cupo coinciden con MariaDB",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, edad_minima, edad_maxima, cupo_maximo, activo FROM categorias ORDER BY id",
+          "params": [],
+          "rows": [
+            {
+              "id": 1,
+              "nombre": "Sub-10",
+              "edad_minima": 8,
+              "edad_maxima": 10,
+              "cupo_maximo": 20,
+              "activo": 1
+            },
+            {
+              "id": 2,
+              "nombre": "Sub-12",
+              "edad_minima": 10,
+              "edad_maxima": 12,
+              "cupo_maximo": 2,
+              "activo": 1
+            },
+            {
+              "id": 3,
+              "nombre": "Sub-8",
+              "edad_minima": 6,
+              "edad_maxima": 8,
+              "cupo_maximo": null,
+              "activo": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["consultas/INT-003.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-004",
+      "category": "consultas",
+      "title": "Pagos y recibos: cada folio de MariaDB aparece con su importe",
+      "sql": [
+        {
+          "query": "SELECT id, folio, importe, estado FROM pagos ORDER BY id",
+          "params": [],
+          "rows": [
+            {
+              "id": 1,
+              "folio": "R-0001",
+              "importe": "600.00",
+              "estado": "APLICADO"
+            },
+            {
+              "id": 2,
+              "folio": "R-0002",
+              "importe": "500.00",
+              "estado": "APLICADO"
+            },
+            {
+              "id": 3,
+              "folio": "R-0003",
+              "importe": "300.00",
+              "estado": "APLICADO"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.receipts",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["consultas/INT-004.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-005",
+      "category": "consultas",
+      "title": "Portal del tutor: sólo ve a los hijos vinculados en tutor_jugador",
+      "sql": [
+        {
+          "query": "SELECT j.id, j.nombre, j.apellido_paterno FROM tutor_jugador tj\n       JOIN tutores t ON t.id = tj.tutor_id JOIN usuarios u ON u.id = t.usuario_id\n       JOIN jugadores j ON j.id = tj.jugador_id WHERE u.email = ? ORDER BY j.id",
+          "params": ["tutor@example.com"],
+          "rows": [
+            {
+              "id": 1,
+              "nombre": "Diego",
+              "apellido_paterno": "Hernández"
+            },
+            {
+              "id": 2,
+              "nombre": "Lucía",
+              "apellido_paterno": "Hernández"
+            }
+          ]
+        },
+        {
+          "query": "SELECT j.id, j.nombre, j.apellido_paterno FROM jugadores j WHERE j.id NOT IN (\n       SELECT tj.jugador_id FROM tutor_jugador tj JOIN tutores t ON t.id = tj.tutor_id\n         JOIN usuarios u ON u.id = t.usuario_id WHERE u.email = ?)",
+          "params": ["tutor@example.com"],
+          "rows": [
+            {
+              "id": 5,
+              "nombre": "Emiliano",
+              "apellido_paterno": "Díaz"
+            },
+            {
+              "id": 3,
+              "nombre": "Mateo",
+              "apellido_paterno": "Ruiz"
+            },
+            {
+              "id": 6,
+              "nombre": "Sofía",
+              "apellido_paterno": "Ruiz"
+            },
+            {
+              "id": 4,
+              "nombre": "Valeria",
+              "apellido_paterno": "Soto"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PortalService.overview",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PortalService.noticeList",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["consultas/INT-005.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-006",
+      "category": "consultas",
+      "title": "Tablero: el indicador de jugadores activos coincide con MariaDB",
+      "sql": [
+        {
+          "query": "SELECT COUNT(*) AS n FROM jugadores WHERE estatus = 'ACTIVO'",
+          "params": [],
+          "rows": [
+            {
+              "n": 5
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Indicadores mostrados: Jugadores activos 5 Con estatus Activo; no incluye bajas temporales ni definitivas. Al día de hoy | Categorías activas 3 Categorías activas de la temporada actual (Temporada 2026-2027). Al día de hoy | Partidos próximos 0 Programados o reprogramados en los próximos 14 días. Al día de hoy | Adeudo vencido $1,650.00 Saldo de cargos con vencimiento pasado, ya con descuentos y pagos aplicados. Al día de hoy | Jugadores con adeudo vencido 2 Jugadores con al menos un cargo vencido sin pagar. Al día de hoy | Ingresos del periodo $0.00 el 1 de diciembre de 2026; los pagos cancelados no cuentan. Según periodo"
+      ],
+      "screenshots": ["consultas/INT-006.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-007",
+      "category": "registros",
+      "title": "Jugadores: alta por el formulario y persistencia en jugadores",
+      "sql": [
+        {
+          "query": "SELECT COUNT(*) AS n FROM jugadores",
+          "params": [],
+          "rows": [
+            {
+              "n": 6
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, identificador, nombre, apellido_paterno, apellido_materno, fecha_nacimiento, sexo, email,\n            direccion, estatus FROM jugadores WHERE id = ?",
+          "params": [7],
+          "rows": [
+            {
+              "id": 7,
+              "identificador": "J-0007",
+              "nombre": "Qaint",
+              "apellido_paterno": "Registro",
+              "apellido_materno": "Integracion",
+              "fecha_nacimiento": "2016-05-05",
+              "sexo": "M",
+              "email": "qa_int_2026_007@example.test",
+              "direccion": "QA_INT_2026_007 Calle de prueba 1",
+              "estatus": "ACTIVO"
+            }
+          ]
+        },
+        {
+          "query": "SELECT COUNT(*) AS n FROM jugadores",
+          "params": [],
+          "rows": [
+            {
+              "n": 7
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.create",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": ["jugadores.id creado: 7"],
+      "screenshots": ["registros/INT-007-formulario.png", "registros/INT-007.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-008",
+      "category": "registros",
+      "title": "Tutores: alta con vínculo al jugador (tutores + tutor_jugador)",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, apellido_paterno, telefono, email, direccion FROM tutores WHERE email = ?",
+          "params": ["qa_int_2026_008@example.test"],
+          "rows": [
+            {
+              "id": 5,
+              "nombre": "Qaint",
+              "apellido_paterno": "Tutora",
+              "telefono": "5550000011",
+              "email": "qa_int_2026_008@example.test",
+              "direccion": "QA_INT_2026_008 Calle de prueba 2"
+            }
+          ]
+        },
+        {
+          "query": "SELECT tutor_id, jugador_id, parentesco, es_contacto_principal FROM tutor_jugador WHERE tutor_id = ?",
+          "params": [5],
+          "rows": [
+            {
+              "tutor_id": 5,
+              "jugador_id": 7,
+              "parentesco": "Madre",
+              "es_contacto_principal": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.options",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        }
+      ],
+      "notes": ["tutores.id creado: 5"],
+      "screenshots": ["registros/INT-008-formulario.png", "registros/INT-008.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-009",
+      "category": "registros",
+      "title": "Temporadas: alta y persistencia en temporadas",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, fecha_inicio, fecha_fin, activa, es_actual FROM temporadas WHERE nombre = ?",
+          "params": ["QA_INT_2026_009 Temporada"],
+          "rows": [
+            {
+              "id": 3,
+              "nombre": "QA_INT_2026_009 Temporada",
+              "fecha_inicio": "2027-08-01",
+              "fecha_fin": "2028-07-31",
+              "activa": 1,
+              "es_actual": 0
+            }
+          ]
+        },
+        {
+          "query": "SELECT COUNT(*) AS n FROM temporadas WHERE es_actual = 1",
+          "params": [],
+          "rows": [
+            {
+              "n": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-009.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-010",
+      "category": "registros",
+      "title": "Categorías: alta en la temporada actual",
+      "sql": [
+        {
+          "query": "SELECT id, nombre FROM temporadas WHERE es_actual = 1",
+          "params": [],
+          "rows": [
+            {
+              "id": 2,
+              "nombre": "Temporada 2026-2027"
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, temporada_id, nombre, edad_minima, edad_maxima, cupo_maximo, activo FROM categorias WHERE nombre = ?",
+          "params": ["QA_INT_2026_010 Sub-11"],
+          "rows": [
+            {
+              "id": 4,
+              "temporada_id": 2,
+              "nombre": "QA_INT_2026_010 Sub-11",
+              "edad_minima": 9,
+              "edad_maxima": 11,
+              "cupo_maximo": 20,
+              "activo": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-010.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-011",
+      "category": "registros",
+      "title": "Sedes: alta y persistencia en sedes",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, ubicacion, referencia, activo FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_011 Cancha"],
+          "rows": [
+            {
+              "id": 3,
+              "nombre": "QA_INT_2026_011 Cancha",
+              "ubicacion": "Calle de prueba 14",
+              "referencia": "QA",
+              "activo": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-011.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-012",
+      "category": "registros",
+      "title": "Inscripción anual: inscripción y su cargo (inscripciones + cargos)",
+      "sql": [
+        {
+          "query": "SELECT id, jugador_id, temporada_id, fecha_inscripcion, monto, estatus FROM inscripciones WHERE jugador_id = ? AND temporada_id = ?",
+          "params": [7, 3],
+          "rows": [
+            {
+              "id": 7,
+              "jugador_id": 7,
+              "temporada_id": 3,
+              "fecha_inscripcion": "2026-12-01",
+              "monto": "850.00",
+              "estatus": "ACTIVA"
+            }
+          ]
+        },
+        {
+          "query": "SELECT c.id, c.jugador_id, c.temporada_id, c.monto_original, c.estado, c.fecha_vencimiento, k.nombre AS concepto\n       FROM cargos c JOIN conceptos_cobro k ON k.id = c.concepto_id\n      WHERE c.jugador_id = ? AND c.temporada_id = ?",
+          "params": [7, 3],
+          "rows": [
+            {
+              "id": 6,
+              "jugador_id": 7,
+              "temporada_id": 3,
+              "monto_original": "850.00",
+              "estado": "PENDIENTE",
+              "fecha_vencimiento": "2026-12-15",
+              "concepto": "Inscripción anual"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.options",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.concepts",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "EnrollmentService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "EnrollmentService.enroll",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "EnrollmentService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-012-formulario.png", "registros/INT-012.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-013",
+      "category": "registros",
+      "title": "Pagos: pago total del cargo de inscripción (pagos + pago_aplicacion + cargo pagado)",
+      "sql": [
+        {
+          "query": "SELECT id, folio, jugador_id, importe, forma_pago, estado FROM pagos WHERE folio = ?",
+          "params": ["R-0004"],
+          "rows": [
+            {
+              "id": 4,
+              "folio": "R-0004",
+              "jugador_id": 7,
+              "importe": "850.00",
+              "forma_pago": "EFECTIVO",
+              "estado": "APLICADO"
+            }
+          ]
+        },
+        {
+          "query": "SELECT pago_id, cargo_id, importe_aplicado FROM pago_aplicacion WHERE pago_id = ?",
+          "params": [4],
+          "rows": [
+            {
+              "pago_id": 4,
+              "cargo_id": 6,
+              "importe_aplicado": "850.00"
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, monto_original, estado FROM cargos WHERE id = ?",
+          "params": [6],
+          "rows": [
+            {
+              "id": 6,
+              "monto_original": "850.00",
+              "estado": "PAGADO"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.options",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.payers",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.openCharges",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.registerPayment",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.openCharges",
+          "status": 200
+        }
+      ],
+      "notes": ["pagos.id 4, folio R-0004"],
+      "screenshots": ["registros/INT-013-formulario.png", "registros/INT-013.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-014",
+      "category": "registros",
+      "title": "Jugador → categoría: asignación desde el expediente (jugador_categoria)",
+      "sql": [
+        {
+          "query": "SELECT jugador_id, categoria_id, fecha_inicio, fecha_fin FROM jugador_categoria WHERE jugador_id = ?",
+          "params": [7],
+          "rows": [
+            {
+              "jugador_id": 7,
+              "categoria_id": 4,
+              "fecha_inicio": "2026-12-01",
+              "fecha_fin": null
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerCategoryService.eligibility",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerCategoryService.assign",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-014-formulario.png", "registros/INT-014.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-015",
+      "category": "registros",
+      "title": "Sesiones de entrenamiento: programar sesión (sesiones_entrenamiento)",
+      "sql": [
+        {
+          "query": "SELECT id, categoria_id, sede_id, fecha, hora_inicio, hora_fin, estado, objetivo\n       FROM sesiones_entrenamiento WHERE categoria_id = ?",
+          "params": [4],
+          "rows": [
+            {
+              "id": 5,
+              "categoria_id": 4,
+              "sede_id": 3,
+              "fecha": "2026-12-01",
+              "hora_inicio": "08:00:00",
+              "hora_fin": "09:30:00",
+              "estado": "PROGRAMADO",
+              "objetivo": "QA_INT_2026_015 Control orientado"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CoachService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ScheduleService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.program",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-015-formulario.png", "registros/INT-015.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-016",
+      "category": "registros",
+      "title": "Asistencias: captura de asistencia de la sesión (asistencias)",
+      "sql": [
+        {
+          "query": "SELECT id, sesion_entrenamiento_id, jugador_id, estado, registrado_por FROM asistencias WHERE sesion_entrenamiento_id = ?",
+          "params": [5],
+          "rows": [
+            {
+              "id": 6,
+              "sesion_entrenamiento_id": 5,
+              "jugador_id": 7,
+              "estado": "PRESENTE",
+              "registrado_por": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.get",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "AttendanceService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TrainingService.get",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-016-formulario.png", "registros/INT-016.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-017",
+      "category": "registros",
+      "title": "Partidos: alta de rival y programación del partido (rivales + partidos)",
+      "sql": [
+        {
+          "query": "SELECT id, nombre FROM rivales WHERE nombre = ?",
+          "params": ["QA_INT_2026_017 Rival"],
+          "rows": [
+            {
+              "id": 4,
+              "nombre": "QA_INT_2026_017 Rival"
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, competencia_categoria_id, rival_id, sede_id, fecha, hora, local_visitante, estado FROM partidos WHERE rival_id = ?",
+          "params": [4],
+          "rows": [
+            {
+              "id": 5,
+              "competencia_categoria_id": 2,
+              "rival_id": 4,
+              "sede_id": 3,
+              "fecha": "2026-12-01",
+              "hora": "10:00:00",
+              "local_visitante": "LOCAL",
+              "estado": "PROGRAMADO"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CompetitionService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CompetitionService.participations",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.opponents",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.saveOpponent",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.opponents",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.schedule",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-017-formulario.png", "registros/INT-017.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-018",
+      "category": "registros",
+      "title": "Avisos: alta publicada para la categoría de prueba (avisos + aviso_destinatario)",
+      "sql": [
+        {
+          "query": "SELECT id, titulo, publicado, creado_por FROM avisos WHERE titulo = ?",
+          "params": ["QA_INT_2026_018 Aviso de prueba"],
+          "rows": [
+            {
+              "id": 5,
+              "titulo": "QA_INT_2026_018 Aviso de prueba",
+              "publicado": 1,
+              "creado_por": 1
+            }
+          ]
+        },
+        {
+          "query": "SELECT aviso_id, categoria_id, tutor_id, entrenador_id, tipo_audiencia FROM aviso_destinatario WHERE aviso_id = ?",
+          "params": [5],
+          "rows": [
+            {
+              "aviso_id": 5,
+              "categoria_id": 4,
+              "tutor_id": null,
+              "entrenador_id": null,
+              "tipo_audiencia": "CATEGORIA"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CoachService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "NoticeService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["registros/INT-018-formulario.png", "registros/INT-018.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-019",
+      "category": "registros",
+      "title": "Uniformes: pedido con su cargo (pedidos_uniforme + detalle_uniforme + cargos)",
+      "sql": [
+        {
+          "query": "SELECT id, jugador_id, estado, cargo_id FROM pedidos_uniforme WHERE jugador_id = ?",
+          "params": [7],
+          "rows": [
+            {
+              "id": 2,
+              "jugador_id": 7,
+              "estado": "SOLICITADO",
+              "cargo_id": 7
+            }
+          ]
+        },
+        {
+          "query": "SELECT pedido_id, variante_id, cantidad, precio_unitario FROM detalle_uniforme WHERE pedido_id = ?",
+          "params": [2],
+          "rows": [
+            {
+              "pedido_id": 2,
+              "variante_id": 1,
+              "cantidad": 2,
+              "precio_unitario": "350.00"
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, monto_original, estado FROM cargos WHERE id = ?",
+          "params": [7],
+          "rows": [
+            {
+              "id": 7,
+              "monto_original": "700.00",
+              "estado": "PENDIENTE"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.options",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "UniformService.variants",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "BillingService.concepts",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "UniformService.orders",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "UniformService.createOrder",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "UniformService.orders",
+          "status": 200
+        }
+      ],
+      "notes": ["Variante elegida: Jersey local CH · $350.00"],
+      "screenshots": ["registros/INT-019-formulario.png", "registros/INT-019.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-020",
+      "category": "actualizaciones",
+      "title": "Jugadores: edición de teléfono y dirección persiste y no toca otros registros",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, apellido_paterno, telefono, direccion, email, estatus, actualizado_en FROM jugadores WHERE id = ?",
+          "params": [7],
+          "rows": [
+            {
+              "id": 7,
+              "nombre": "Qaint",
+              "apellido_paterno": "Registro",
+              "telefono": "5550000030",
+              "direccion": "QA_INT_2026_020 Calle editada 30",
+              "email": "qa_int_2026_007@example.test",
+              "estatus": "ACTIVO",
+              "actualizado_en": "2026-12-01 20:11:42"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.get",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.update",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Huella de las demás filas de jugadores (6): fa69d23ee70bd9ff",
+        "Huella de las demás filas de jugadores (6): fa69d23ee70bd9ff"
+      ],
+      "screenshots": ["actualizaciones/INT-020-formulario.png", "actualizaciones/INT-020.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-021",
+      "category": "actualizaciones",
+      "title": "Sedes: edición y desactivación persisten en sedes",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, ubicacion, referencia, activo FROM sedes WHERE id = ?",
+          "params": [3],
+          "rows": [
+            {
+              "id": 3,
+              "nombre": "QA_INT_2026_011 Cancha",
+              "ubicacion": "Calle editada 31",
+              "referencia": "QA_INT_2026_021",
+              "activo": 1
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, nombre, ubicacion, referencia, activo FROM sedes WHERE id = ?",
+          "params": [3],
+          "rows": [
+            {
+              "id": 3,
+              "nombre": "QA_INT_2026_011 Cancha",
+              "ubicacion": "Calle editada 31",
+              "referencia": "QA_INT_2026_021",
+              "activo": 0
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.setActive",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Huella de las demás filas de sedes (2): d5f13e595834b840",
+        "Huella de las demás filas de sedes (2): d5f13e595834b840"
+      ],
+      "screenshots": ["actualizaciones/INT-021.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-022",
+      "category": "actualizaciones",
+      "title": "Categorías: edición del cupo máximo persiste",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, edad_minima, edad_maxima, cupo_maximo FROM categorias WHERE id = ?",
+          "params": [4],
+          "rows": [
+            {
+              "id": 4,
+              "nombre": "QA_INT_2026_010 Sub-11",
+              "edad_minima": 9,
+              "edad_maxima": 11,
+              "cupo_maximo": 25
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Huella de las demás filas de categorias (3): 4d93f5c93ba55abc",
+        "Huella de las demás filas de categorias (3): 4d93f5c93ba55abc"
+      ],
+      "screenshots": ["actualizaciones/INT-022.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-023",
+      "category": "actualizaciones",
+      "title": "Tutores: edición del teléfono persiste sin perder el vínculo",
+      "sql": [
+        {
+          "query": "SELECT id, nombre, telefono, email FROM tutores WHERE id = ?",
+          "params": [5],
+          "rows": [
+            {
+              "id": 5,
+              "nombre": "Qaint",
+              "telefono": "5550000033",
+              "email": "qa_int_2026_008@example.test"
+            }
+          ]
+        },
+        {
+          "query": "SELECT tutor_id, jugador_id, parentesco, es_contacto_principal FROM tutor_jugador WHERE tutor_id = ?",
+          "params": [5],
+          "rows": [
+            {
+              "tutor_id": 5,
+              "jugador_id": 7,
+              "parentesco": "Madre",
+              "es_contacto_principal": 1
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.options",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["actualizaciones/INT-023.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-024",
+      "category": "actualizaciones",
+      "title": "Jugadores: cambio de estatus con confirmación y bitácora (historial_estatus)",
+      "sql": [
+        {
+          "query": "SELECT id, estatus FROM jugadores WHERE id = ?",
+          "params": [7],
+          "rows": [
+            {
+              "id": 7,
+              "estatus": "BAJA_TEMPORAL"
+            }
+          ]
+        },
+        {
+          "query": "SELECT jugador_id, estatus_anterior, estatus_nuevo, motivo, cambiado_por FROM historial_estatus WHERE jugador_id = ?",
+          "params": [7],
+          "rows": [
+            {
+              "jugador_id": 7,
+              "estatus_anterior": null,
+              "estatus_nuevo": "ACTIVO",
+              "motivo": "Alta",
+              "cambiado_por": 2
+            },
+            {
+              "jugador_id": 7,
+              "estatus_anterior": "ACTIVO",
+              "estatus_nuevo": "BAJA_TEMPORAL",
+              "motivo": "QA_INT_2026_024 Prueba de estatus",
+              "cambiado_por": 2
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.changeStatus",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["actualizaciones/INT-024.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-025",
+      "category": "actualizaciones",
+      "title": "Partidos: registro del resultado persiste goles y estado",
+      "sql": [
+        {
+          "query": "SELECT id, goles_favor, goles_contra, estado FROM partidos WHERE id = ?",
+          "params": [5],
+          "rows": [
+            {
+              "id": 5,
+              "goles_favor": 3,
+              "goles_contra": 1,
+              "estado": "JUGADO"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CompetitionService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CompetitionService.participations",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.opponents",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.recordResult",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "MatchService.list",
+          "status": 200
+        }
+      ],
+      "notes": [],
+      "screenshots": ["actualizaciones/INT-025-formulario.png", "actualizaciones/INT-025.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-026",
+      "category": "actualizaciones",
+      "title": "Eliminación: quitar a un jugador del tutor borra sólo ese vínculo (tutor_jugador)",
+      "sql": [
+        {
+          "query": "SELECT tutor_id, jugador_id, parentesco, es_contacto_principal FROM tutor_jugador WHERE tutor_id = ? ORDER BY jugador_id",
+          "params": [5],
+          "rows": [
+            {
+              "tutor_id": 5,
+              "jugador_id": 7,
+              "parentesco": "Madre",
+              "es_contacto_principal": 1
+            },
+            {
+              "tutor_id": 5,
+              "jugador_id": 8,
+              "parentesco": "Tía",
+              "es_contacto_principal": 0
+            }
+          ]
+        },
+        {
+          "query": "SELECT tutor_id, jugador_id, parentesco, es_contacto_principal FROM tutor_jugador WHERE tutor_id = ?",
+          "params": [5],
+          "rows": [
+            {
+              "tutor_id": 5,
+              "jugador_id": 7,
+              "parentesco": "Madre",
+              "es_contacto_principal": 1
+            }
+          ]
+        },
+        {
+          "query": "SELECT id, nombre, apellido_paterno, estatus FROM jugadores WHERE id = ?",
+          "params": [8],
+          "rows": [
+            {
+              "id": 8,
+              "nombre": "Qaint",
+              "apellido_paterno": "Segundo",
+              "estatus": "ACTIVO"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.create",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.options",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.options",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "TutorService.list",
+          "status": 200
+        }
+      ],
+      "notes": ["jugadores.id creado: 8 (se conserva como dato de prueba)"],
+      "screenshots": ["actualizaciones/INT-026-formulario.png", "actualizaciones/INT-026.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-027",
+      "category": "errores",
+      "title": "Formulario incompleto: el alta de jugador vacía no envía nada y señala los campos",
+      "sql": [
+        {
+          "query": "SELECT COUNT(*) AS n FROM jugadores",
+          "params": [],
+          "rows": [
+            {
+              "n": 8
+            }
+          ]
+        },
+        {
+          "query": "SELECT COUNT(*) AS n FROM jugadores",
+          "params": [],
+          "rows": [
+            {
+              "n": 8
+            }
+          ]
+        }
+      ],
+      "calls": [],
+      "notes": [
+        "Mostrado: firstName: Este campo es obligatorio. | lastName1: Este campo es obligatorio. | birthDate: Este campo es obligatorio."
+      ],
+      "screenshots": ["errores/INT-027.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-028",
+      "category": "errores",
+      "title": "Datos inválidos: teléfono mal formado y edades invertidas se rechazan sin escribir",
+      "sql": [
+        {
+          "query": "SELECT COUNT(*) AS n FROM categorias",
+          "params": [],
+          "rows": [
+            {
+              "n": 4
+            }
+          ]
+        },
+        {
+          "query": "SELECT COUNT(*) AS n FROM categorias",
+          "params": [],
+          "rows": [
+            {
+              "n": 4
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "SeasonService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.save",
+          "status": 400
+        }
+      ],
+      "notes": [
+        "Teléfono: phone: Ingresa un número de teléfono válido: de 10 a 15 dígitos, con «+» opcional al inicio.",
+        "Edades: error → La edad máxima no puede ser menor que la mínima."
+      ],
+      "screenshots": ["errores/INT-028-telefono.png", "errores/INT-028-edades.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-029",
+      "category": "errores",
+      "title": "Correo duplicado: crear una cuenta con un correo existente se rechaza con mensaje claro",
+      "sql": [
+        {
+          "query": "SELECT COUNT(*) AS n FROM usuarios",
+          "params": [],
+          "rows": [
+            {
+              "n": 6
+            }
+          ]
+        },
+        {
+          "query": "SELECT COUNT(*) AS n FROM usuarios",
+          "params": [],
+          "rows": [
+            {
+              "n": 6
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "UserService.save",
+          "status": 400
+        }
+      ],
+      "notes": ["Mostrado: Ya existe un usuario con ese correo."],
+      "screenshots": ["errores/INT-029.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-030",
+      "category": "errores",
+      "title": "Registro inexistente: el expediente de un jugador que no existe muestra un mensaje, no rompe la página",
+      "sql": [
+        {
+          "query": "SELECT MAX(id) + 1000 AS m FROM jugadores",
+          "params": [],
+          "rows": [
+            {
+              "m": 1008
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.record",
+          "status": 400
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "CategoryService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Mostrado: No se pudo cargar la información: Jugador inexistente: actualiza la página e inténtalo de nuevo.Reintentar",
+        "Estado HTTP de la API: 400 (contrato: 400 = regla de negocio; 404 sólo para operaciones o rutas que no existen)"
+      ],
+      "screenshots": ["errores/INT-030.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-031",
+      "category": "errores",
+      "title": "Sesión expirada (30 min sin uso): la siguiente operación lleva al login y no escribe",
+      "sql": [
+        {
+          "query": "SELECT id FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_031 Sede expirada"],
+          "rows": []
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 401
+        }
+      ],
+      "notes": [
+        "Precondición: UPDATE sesiones SET ultimo_uso_en = NOW() - INTERVAL 31 MINUTE (sólo en la base temporal ef_int_*)",
+        "Login muestra: Iniciar sesión"
+      ],
+      "screenshots": ["errores/INT-031.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-032",
+      "category": "errores",
+      "title": "Usuario sin permisos (tutor): la ruta lleva a «sin permiso» y la API responde 403 sin escribir",
+      "sql": [
+        {
+          "query": "SELECT COUNT(*) AS n FROM jugadores",
+          "params": [],
+          "rows": [
+            {
+              "n": 8
+            }
+          ]
+        },
+        {
+          "query": "SELECT COUNT(*) AS n FROM jugadores",
+          "params": [],
+          "rows": [
+            {
+              "n": 8
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PortalService.overview",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PortalService.noticeList",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.create",
+          "status": 403
+        }
+      ],
+      "notes": [
+        "POST /api/rpc PlayerService.create como tutor → 403 {\"error\":\"No tienes permiso para realizar esta acción.\"}"
+      ],
+      "screenshots": ["errores/INT-032-ruta.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-033",
+      "category": "errores",
+      "title": "HTTP 400: cuerpo mal formado y datos inválidos reciben un mensaje en español sin detalles internos",
+      "sql": [],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "(cuerpo inválido)",
+          "status": 400
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 400
+        }
+      ],
+      "notes": [
+        "JSON mal formado → 400 {\"error\":\"No se pudo procesar la solicitud. Recarga la página e inténtalo de nuevo.\"}",
+        "Sede sin nombre → 400 {\"error\":\"Falta el nombre. Es un dato obligatorio.\"}"
+      ],
+      "screenshots": [],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-034",
+      "category": "errores",
+      "title": "HTTP 401: sin sesión la API responde 401 y la interfaz lleva al login",
+      "sql": [],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.search",
+          "status": 401
+        },
+        {
+          "method": "GET",
+          "path": "/auth/session",
+          "op": null,
+          "status": 401
+        }
+      ],
+      "notes": [
+        "POST /api/rpc sin sesión → 401 {\"error\":\"Tu sesión no está iniciada o ya expiró. Inicia sesión de nuevo.\"}"
+      ],
+      "screenshots": ["errores/INT-034.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-035",
+      "category": "errores",
+      "title": "HTTP 404: operación y ruta inexistentes",
+      "sql": [],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "PlayerService.borrarTodo",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "/api/no-existe",
+          "op": null,
+          "status": 404
+        }
+      ],
+      "notes": [
+        "Operación fuera de la lista → 404 {\"error\":\"Esa operación no está disponible.\"}",
+        "GET /api/no-existe → 404 {\"error\":\"Recurso no encontrado.\"}"
+      ],
+      "screenshots": [],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-036",
+      "category": "errores",
+      "title": "HTTP 409 (inyectado en el proxy): el formulario muestra el mensaje y conserva los datos",
+      "sql": [
+        {
+          "query": "SELECT id FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_036 Sede conflicto"],
+          "rows": []
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 409
+        }
+      ],
+      "notes": [
+        "Falla controlada: el proxy de la prueba responde 409 a VenueService.save (la API no la recibe)."
+      ],
+      "screenshots": ["errores/INT-036.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-037",
+      "category": "errores",
+      "title": "HTTP 500 (inyectado): la lista muestra un mensaje genérico con «Reintentar» y se recupera",
+      "sql": [],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 500
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Falla controlada: el proxy responde 500 con una página HTML con rastros internos a VenueService.list.",
+        "Mostrado: No se pudo cargar la información: Ocurrió un error inesperado. Inténtalo de nuevo; si continúa, avisa al administrador.\nReintentar"
+      ],
+      "screenshots": ["errores/INT-037-error.png", "errores/INT-037-recuperada.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-038",
+      "category": "errores",
+      "title": "API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez",
+      "sql": [
+        {
+          "query": "SELECT id FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_038 Sede reintento"],
+          "rows": []
+        },
+        {
+          "query": "SELECT id, nombre FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_038 Sede reintento"],
+          "rows": [
+            {
+              "id": 4,
+              "nombre": "QA_INT_2026_038 Sede reintento"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.dashboard",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "ReportService.income",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 502
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Falla controlada: el proxy apunta a un puerto cerrado (127.0.0.1:9) → 502.",
+        "Mostrado: No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+      ],
+      "screenshots": ["errores/INT-038-caida.png", "errores/INT-038-recuperada.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-039",
+      "category": "errores",
+      "title": "Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro",
+      "sql": [
+        {
+          "query": "SELECT id, fecha, hora_inicio, objetivo FROM sesiones_entrenamiento WHERE objetivo = ?",
+          "params": ["QA_INT_2026_039 Doble clic"],
+          "rows": [
+            {
+              "id": 6,
+              "fecha": "2026-12-02",
+              "hora_inicio": "07:00:00",
+              "objetivo": "QA_INT_2026_039 Doble clic"
+            }
+          ]
+        },
+        {
+          "query": "SELECT id FROM sedes WHERE nombre = ?",
+          "params": ["QA_INT_2026_039 Sede doble clic"],
+          "rows": [
+            {
+              "id": 5
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.save",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/rpc",
+          "op": "VenueService.list",
+          "status": 200
+        }
+      ],
+      "notes": [
+        "Sesión: llamadas observadas TrainingService.program → 200, TrainingService.list → 200",
+        "Sede: llamadas observadas VenueService.save → 200, VenueService.list → 200"
+      ],
+      "screenshots": ["errores/INT-039-sesion.png", "errores/INT-039-sede.png"],
+      "status": "APROBADA"
+    },
+    {
+      "id": "INT-040",
+      "category": "errores",
+      "title": "Credenciales incorrectas: 401 con mensaje que no revela si la cuenta existe",
+      "sql": [],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "op": null,
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 401
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "op": null,
+          "status": 401
+        }
+      ],
+      "notes": [
+        "Cuenta existente: «Correo o contraseña incorrectos.» · inexistente: «Correo o contraseña incorrectos.»"
+      ],
+      "screenshots": ["errores/INT-040.png"],
+      "status": "APROBADA"
+    }
+  ]
+}

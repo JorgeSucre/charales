@@ -1,0 +1,26 @@
+// ¿Quién emite el segundo POST? Servidor TCP mínimo (sin proxy, sin Angular, sin CDP) + Chrome con --log-net-log.
+import http from 'node:http'; import { spawn } from 'node:child_process'; import { mkdtempSync, readFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+async function run(name, keepAlive, failure) {
+  const posts = []; let done; const finished = new Promise((r) => (done = r)); const ids = new WeakMap(); const used = new WeakMap(); let n = 0;
+  const server = http.createServer((req, res) => {
+    const s = req.socket; if (!ids.has(s)) ids.set(s, ++n); const before = used.get(s) ?? 0; used.set(s, before + 1);
+    if (req.url.startsWith('/fin')) { res.end('ok'); return done(decodeURIComponent(req.url.split('?')[1])); }
+    if (req.method === 'POST') { req.resume(); req.on('end', () => { posts.push({ socket: ids.get(s), peticiones_previas_en_ese_socket: before });
+      if (failure === 'cut') return s.destroy(); res.writeHead(Number(failure)); res.end('x'); }); return; }
+    res.writeHead(200, { 'Content-Type': 'text/html', ...(keepAlive ? {} : { Connection: 'close' }) });
+    if (req.url.startsWith('/g')) return setTimeout(() => res.end('g'), 60); res.end(req.url === '/' ? `<script>setTimeout(async()=>{let r;const usa=()=>Promise.all([1,2,3,4,5,6].map(i=>fetch('/g'+i+Math.random()).then(x=>x.text())));await usa();await usa();try{r='HTTP '+(await fetch('/op',{method:'POST',body:'{}'})).status}catch(e){r=e.name}await fetch('/fin?'+encodeURIComponent(r))},500)</script>` : '');
+  }).listen(0, '127.0.0.1'); await new Promise((r) => server.once('listening', r));
+  const dir = mkdtempSync(join(tmpdir(), 'netlog-')); const log = join(dir, 'n.json');
+  const c = spawn(CHROME, ['--headless=new', '--no-first-run', `--user-data-dir=${dir}`, `--log-net-log=${log}`, '--remote-debugging-port=0', `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
+  const r = await Promise.race([finished, new Promise((x) => setTimeout(() => x('sin respuesta 20 s'), 20000))]);
+  const gone = new Promise((x) => c.once('exit', x)); c.kill('SIGTERM'); await gone; server.closeAllConnections(); server.close();
+  let restarts = 'netlog ilegible';
+  try { let t = readFileSync(log, 'utf8').trim(); let j; try { j = JSON.parse(t); } catch { j = JSON.parse(t.replace(/,\s*$/, '') + ']}'); }
+    const T = j.constants.logEventTypes; const E = Object.fromEntries(Object.entries(j.constants.netError).map(([k, v]) => [v, k]));
+    restarts = j.events.filter((e) => e.type === T.HTTP_TRANSACTION_RESTART_AFTER_ERROR).map((e) => E[e.params?.net_error] ?? e.params); } catch (e) { restarts += ' ' + e.message; }
+  console.log(JSON.stringify({ caso: name, POST_recibidos: posts.length, posts, fetch_de_la_pagina: r, HTTP_TRANSACTION_RESTART_AFTER_ERROR: restarts }));
+}
+for (let i = 1; i <= 3; i++) await run('conexión REUTILIZADA, cortada sin respuesta (corrida ' + i + ')', true, 'cut');
+await run('conexión NUEVA, cortada sin respuesta', false, 'cut');
+for (const s of ['502', '503', '504']) await run(`conexión reutilizada, respuesta ${s}`, true, s);

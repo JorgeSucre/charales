@@ -86,6 +86,18 @@ export class MatchService {
   async schedule(draft: MatchDraft): Promise<Match> {
     this.authz.require('partidos.crear');
     this.validate(draft);
+    // ROB-006: a team can't play the same opponent twice at once.
+    if (
+      this.db.matches.some(
+        (m) =>
+          m.status !== 'CANCELADO' &&
+          m.competitionCategoryId === draft.competitionCategoryId &&
+          m.opponentId === draft.opponentId &&
+          m.date === draft.date &&
+          m.time === draft.time,
+      )
+    )
+      throw new Error('Ese partido ya está programado: mismo rival, fecha y hora.');
     const now = nowDateTime();
     const match = this.db.insert(this.db.matches, {
       competitionCategoryId: draft.competitionCategoryId,

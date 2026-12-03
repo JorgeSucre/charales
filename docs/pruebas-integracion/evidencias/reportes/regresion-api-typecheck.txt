@@ -1,0 +1,4 @@
+
+> project@0.0.0 api:typecheck
+> tsc -p api && tsc -p api/domain && tsc -p e2e
+

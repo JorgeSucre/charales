@@ -1,0 +1,2 @@
+# Salidas capturadas tal cual: git diff --check (CI «Calidad») no les exige espacios. El código sí.
+docs/**/evidencias/** -whitespace

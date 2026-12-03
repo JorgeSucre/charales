@@ -1,0 +1,1021 @@
+
+> project@0.0.0 api:test
+> npm run api:build && node --env-file-if-exists=.env --test api/*.test.ts
+
+
+> project@0.0.0 api:build
+> esbuild api/domain/index.ts --bundle --platform=node --format=esm --packages=external --tsconfig=tsconfig.json --outfile=api/.build/domain.mjs --log-level=warning && esbuild api/domain/seed.ts --bundle --platform=node --format=esm --packages=external --tsconfig=tsconfig.json --outfile=api/.build/seed.mjs --log-level=warning
+
+.env not found. Continuing without it.
+.env not found. Continuing without it.
+✔ no configuration sets both axes: define (environment) and fileReplacements (deployment) (1.208583ms)
+✔ define only sets CHARALES_ENV, to its own name (production, demo, development) (0.5405ms)
+✔ fileReplacements only swap the deployment file, for one that exists (0.200666ms)
+✔ the npm build scripts name configurations that exist (0.522167ms)
+.env not found. Continuing without it.
+✔ GET /health reports the database (2939.538834ms)
+✔ unknown route → 404 (2.058792ms)
+✔ login without e-mail or password → 400 (2.523416ms)
+✔ wrong password, unknown e-mail and disabled account → same 401, no cookie (582.948208ms)
+✔ legacy Argon2 accounts get the same external refusal and an internal audit classification (466.792708ms)
+✔ valid login → AuthUser + HttpOnly cookie; only the token hash is stored (138.147583ms)
+✔ profile account: roles from tutores/entrenadores, no office permissions (D12) (133.023083ms)
+✔ GET /auth/session: 401 anonymous or bogus cookie, 200 with the login cookie (139.407667ms)
+✔ logout closes the session and clears the cookie; anonymous logout is a no-op 204 (165.966916ms)
+✔ idle session (30 min) and deactivated account → 401 and the session is closed (284.116917ms)
+✔ 5 wrong passwords lock that e-mail for this client → 429, even with the right password (652.921625ms)
+✔ GET /api/jugadores: 401 anonymous, 403 profile-only account, 200 with jugadores.consultar (admin; secretaria is locked by the 429 test) (318.111791ms)
+✔ GET /api/categorias: 401 anonymous, 403 profile-only account, 200 with an office role (388.608ms)
+✔ change password: 401 without session; wrong current → 400; policy and same password → 400 (300.813583ms)
+✔ change password (D2): keeps the current session, closes the others, only the hash is stored (1068.310292ms)
+✔ change password: 5 wrong current passwords → 429, even with the right one (648.03475ms)
+✔ reset request (D7): same 204 for existing, unknown and inactive accounts; only the existing one gets mail (107.311958ms)
+✔ reset (D3a/D3b/D8): a new request revokes the earlier token; single use; closes every session (509.777125ms)
+✔ D3e: a recovery request never revokes a pending invitation; the invitation is confirmed like a reset (412.763167ms)
+✔ reset: an expired token is rejected and the password does not change (175.258917ms)
+✔ reset: policy is checked; invalid tokens get the generic message (2.946208ms)
+✔ reset request: limited per e-mail, in silence, whether the account exists or not (123.296875ms)
+✔ reset request without a mail transport (D4b): 503 before reading the account, no token created (8.379208ms)
+✔ the console mail transport exists only in development with MAIL_CONSOLE=true (D4a) (0.330458ms)
+✔ e-mail links are absolute: APP_URL + the path the service wrote (0.233583ms)
+✔ database errors do not echo query parameters into logs (logParam: false, D4d) (3.394125ms)
+✔ C1: ten simultaneous wrong current passwords never evaluate more than the limit (423.079583ms)
+✔ R1: two simultaneous changes from two sessions — exactly one wins, consistently (729.611ms)
+✔ R1: a password change racing a reset never overwrites the reset (134170.630209ms)
+✔ R2: two simultaneous recovery requests — both 204, at most one live token (190.538208ms)
+✔ two simultaneous confirmations of one token — exactly one succeeds (519.743292ms)
+Base de prueba conservada: ef_apitest_27167_30d9e910
+✔ transaction(): a failing rollback never hides the original error; the connection is released (0.397625ms)
+.env not found. Continuing without it.
+Correo 1: no enviado (TIMEOUT).
+Correo 2: no enviado (TIMEOUT).
+✔ IND-01: after correcting a wrong address, the old one gets nothing and its link is dead; the new one is invited (4147.26675ms)
+Correo 3: no enviado (TIMEOUT).
+✔ IND-01: a row that still names the old address is closed by the worker, whatever the path that left it (250.156ms)
+✔ IND-01: a recovery link sent to the old address stops working when the address changes; other sessions close (509.801125ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+✔ IND-02: a login in flight does not survive a recovery: no session and no trusted browser with the old password (2528.901583ms)
+✔ IND-03: one origin can not keep an account empty: past its share it stops spending the budget (1361.848125ms)
+✔ IND-03: a whole /48 of IPv6 is one origin too (1036.407666ms)
+✔ IND-03: requests from others can not show the owner a refusal of recovery, and the last e-mail still works (371.408125ms)
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+✔ IND-03: without e-mail, an operator can generate an access link; during an attack it gets that person in (136025.741ms)
+✔ IND-04: a NODE_ENV that is not exactly one of the three stops the start: the rest of the checks depend on it (22.972375ms)
+✔ IND-05: an account with a pending invitation performs the same password hash work (486.115166ms)
+✔ IND-06: a backup that fails exits with an error and leaves no file (159.754125ms)
+✔ IND-08: deactivating an account or changing its e-mail revokes its browsers; a cookie does not reach whoever takes the e-mail (884.540375ms)
+✔ IND-09: a live link does nothing on a deactivated account, and deactivating revokes it (409.579ms)
+✔ IND-10: an invented cookie from the same network does not cancel a valid one, and a flood of them is bounded (6927.886375ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 09b4ebef1dac
+✔ IND-11: a right password on a disabled account costs its attempt like a wrong one: the counters reveal nothing (1166.585917ms)
+✔ IND-12: one account gets at most 29 recovery e-mails a day, whatever asks (2295.250209ms)
+✔ audit gap: an expired browser row trusts nothing even before the purge removes it (189.512625ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ audit gap: the budget keeps what it did not refill: 45 minutes bring back 1, and 15 more the next (1509.342208ms)
+✔ IND2-01: re-running every migration on a database with rows of every scope changes nothing and fails nowhere (1009.156917ms)
+✔ IND2-02: a database without the scope of the running code is reported, not a silent 503 on every login (9.2825ms)
+Correo 71: sin cupo global, espera 180 s.
+Correo 72: sin cupo global, espera 180 s.
+Correo 73: sin cupo global, espera 180 s.
+Correo 74: sin cupo global, espera 180 s.
+Correo 75: sin cupo global, espera 180 s.
+Correo 77: sin cupo global, espera 180 s.
+Correo 78: sin cupo global, espera 180 s.
+Correo 79: sin cupo global, espera 180 s.
+Correo 80: sin cupo global, espera 180 s.
+Correo 81: sin cupo global, espera 180 s.
+Correo 83: sin cupo global, espera 180 s.
+Correo 84: sin cupo global, espera 180 s.
+Correo 86: sin cupo global, espera 180 s.
+Correo 85: sin cupo global, espera 180 s.
+Correo 87: sin cupo global, espera 180 s.
+Correo 89: sin cupo global, espera 180 s.
+Correo 90: sin cupo global, espera 180 s.
+Correo 92: sin cupo global, espera 180 s.
+Correo 91: sin cupo global, espera 180 s.
+Correo 93: sin cupo global, espera 180 s.
+✔ IND2-03: changing the e-mail while a recovery and a login are in flight leaves nothing alive for the old address (3364.651625ms)
+✔ IND2-04: a recovery request of an attacker does not undo the link the operator generated (831.897542ms)
+No se pudo abrir la sesión: (conn:88, no: 1205, SQLState: HY000) Lock wait timeout exceeded; try restarting transaction
+sql: SELECT password_hash, activo, email FROM usuarios WHERE id = ? FOR UPDATE WAIT 2
+No se pudo abrir la sesión: (conn:94, no: 1205, SQLState: HY000) Lock wait timeout exceeded; try restarting transaction
+sql: SELECT password_hash, activo, email FROM usuarios WHERE id = ? FOR UPDATE WAIT 2
+✔ IND2-07: a login blocked on its account answers 503 in seconds and gives everything back (4454.221708ms)
+✔ IND2-08: setting the password by one link kills the others of the account (1055.56075ms)
+✔ IND2-08 (isolated): confirming one link kills every other live link of the account, whatever made it (122.917583ms)
+✔ IND3-06: a password change kills the account’s live links (322.64375ms)
+✔ IND3-03: recovery is counted per network, not per /24: a neighbour on another address of the /24 is not blocked (behind one NAT address it is: IND4-02) (327.422625ms)
+✔ IND3-05: correcting the e-mail after an operator link invites only an account that never set a password (2028.753584ms)
+✔ IND2-05 / IND3-04 (accepted): 8 failures from one /24 close it to new browsers of that account for 6 h; not the rest (1194.762167ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Base de prueba conservada: ef_ind_27168_a40d94a1
+✔ IND-03 (accepted): from enough networks, a new browser of the account gets 429; trusted browser and recovery do not (1154.74375ms)
+.env not found. Continuing without it.
+✔ T9 no session: an existing and a missing id both answer 401, nothing written (5914.004042ms)
+✔ T9 a session without the permission: office operations answer the same 403 for existing and missing ids (140840.664875ms)
+✔ T9 a profile outside its scope: another family’s child, a category that isn’t the coach’s — same 403 (2480.3365ms)
+✔ T9 training sessions, a tutor: TrainingService.get answers the same 403 for an existing and a missing session (380.305459ms)
+✔ T9 training sessions, a tutor: AttendanceService.record answers the same 403 for an existing and a missing session (301.610208ms)
+✔ T9 training sessions, a tutor: TrainingService.saveNotes answers the same 403 for an existing and a missing session (284.934833ms)
+✔ T9 training sessions, a coach not assigned to it: TrainingService.get answers the same 403 for an existing and a missing session (380.610209ms)
+✔ T9 training sessions, a coach not assigned to it: AttendanceService.record answers the same 403 for an existing and a missing session (436.352875ms)
+✔ T9 training sessions, a coach not assigned to it: TrainingService.saveNotes answers the same 403 for an existing and a missing session (481.741708ms)
+✔ T9 control: with the permission, existence is legitimately visible (200 vs 400 not found) (889.107041ms)
+Base de prueba conservada: ef_authz_27169_7433494c
+.env not found. Continuing without it.
+✔ one address, one text: IPv6 spellings and every form of IPv4-mapped (5.747833ms)
+✔ R-1: the limit bucket is the /64 of an IPv6 address and the address of an IPv4 one (134.528125ms)
+✔ TRUSTED_PROXIES: addresses and CIDR ranges of both families; mapped peers match (0.416042ms)
+✔ TRUSTED_PROXIES: names, bad prefixes and ranges that trust the Internet are refused (0.594959ms)
+✔ clientIp: a client that is not a proxy cannot choose its address; hops are read from the right (0.186083ms)
+✔ production configuration: what is wrong stops the start, and says why (0.471834ms)
+✔ production without HTTPS: only when COOKIE_SECURE=false and APP_URL http:// agree, with a warning (0.126042ms)
+✔ development configuration: warns about the cookie, refuses only a broken proxy list (0.087542ms)
+.env not found. Continuing without it.
+✔ the per-session request gate caps active work and hands a released slot to the oldest waiter (0.930917ms)
+✔ a full gate refuses immediately and releases slots when work throws (2.355958ms)
+✔ concurrency gate enforces its active limit and admits queued work in order (0.455708ms)
+✔ concurrency gate rejects a full queue and times out a waiter (23.453542ms)
+✔ concurrency gate releases its slot after rejected work (0.3815ms)
+✔ scrypt gate configuration has bounded defaults and rejects unsafe settings (361.993208ms)
+✔ native scrypt failures become a safe operational error and release capacity (0.2175ms)
+✔ the process scrypt gate rejects work when its configured global capacity is exhausted (155.803459ms)
+.env not found. Continuing without it.
+Correo 1: no enviado (HTTP_422).
+✔ after COMMIT, the provider rejects (permanent): 200 with the account, a notice for the user, nothing internal, nothing duplicated (4205.617708ms)
+Correo 2: no enviado (TIMEOUT).
+✔ after COMMIT, a timeout: 200 with the account, a notice for the user, nothing internal, nothing duplicated (353.026209ms)
+Correo 3: no enviado (ERROR).
+✔ after COMMIT, a dropped connection with a raw error: 200 with the account, a notice for the user, nothing internal, nothing duplicated (303.284792ms)
+✔ a successful send is recorded with the provider reference, and the answer has no notice (175.221542ms)
+✔ the outbox holds no body and no token (208.113458ms)
+✔ an operation that rolls back leaves no message behind (365.660875ms)
+Correo 7: no enviado (TIMEOUT).
+✔ a retry issues a new link, revokes the old one, and the new one works (422.866458ms)
+Correo 8: no enviado (HTTP_500).
+Correo 8: no enviado (HTTP_500).
+Correo 8: no enviado (HTTP_500).
+Correo 8: no enviado (HTTP_500).
+Correo 8: no enviado (HTTP_500).
+Correo 8: no enviado (HTTP_500).
+Correo 8: no enviado (HTTP_500).
+Correo 8: no enviado (HTTP_500).
+✔ retries back off and stop: after the maximum attempts the message is closed as failed (684.731958ms)
+Correo 9: no enviado (TIMEOUT).
+✔ a message past its validity is closed, not sent (307.620208ms)
+Correo 10: no enviado (TIMEOUT).
+✔ a link already used closes the pending message: no second e-mail, no new token (644.104667ms)
+Correo 11: no enviado (TIMEOUT).
+✔ a deactivated account gets no retry (317.107792ms)
+✔ a crash after COMMIT: the row is picked up; two workers never take the same row (349.427875ms)
+Correo 13: no enviado (TIMEOUT).
+✔ password recovery: a provider failure answers the same 204 and is retried (198.227041ms)
+✔ the answer of a recovery request does not wait for the provider (S-06) (1581.930958ms)
+✔ Resend: accepted → its id; the key only travels in the header (11.399042ms)
+✔ Resend: HTTP 401 is permanent; the error carries only its code (2.851167ms)
+✔ Resend: HTTP 403 is permanent; the error carries only its code (3.0345ms)
+✔ Resend: HTTP 422 is permanent; the error carries only its code (3.504459ms)
+✔ Resend: HTTP 408 is retried; the error carries only its code (4.017833ms)
+✔ Resend: HTTP 429 is retried; the error carries only its code (3.489334ms)
+✔ Resend: HTTP 500 is retried; the error carries only its code (3.502209ms)
+✔ Resend: HTTP 503 is retried; the error carries only its code (4.294791ms)
+✔ Resend: a timeout and a dropped connection are retried, without details (112.733292ms)
+✔ Which transport: each environment gets its own, and links become absolute (4.591708ms)
+Base de prueba conservada: ef_mail_27172_77e7a8e1
+.env not found. Continuing without it.
+✔ CORS: the app origin gets its preflight and credentials; any other origin gets nothing (203.986792ms)
+✔ CSRF: a POST from another origin (another port, a sandbox, a no-referrer form) is refused before its handler (12.273708ms)
+✔ CORS: off without APP_URL (same-origin behind a proxy, as before) (2.479875ms)
+✔ appOrigin: http(s) only; an opaque origin never matches (0.189125ms)
+.env not found. Continuing without it.
+Correo 3: sin cupo global, espera 1800 s.
+Correo 4: sin cupo global, espera 1800 s.
+✔ one budget for every account, network and instance: recoveries take at most their share (4007.120375ms)
+Correo 7: sin cupo global, espera 1800 s.
+Correo 8: sin cupo global, espera 1800 s.
+Correo 9: sin cupo global, espera 1800 s.
+Correo 10: sin cupo global, espera 1800 s.
+Correo 11: sin cupo global, espera 1800 s.
+Correo 12: sin cupo global, espera 1800 s.
+Correo 13: sin cupo global, espera 1800 s.
+Correo 14: sin cupo global, espera 1800 s.
+Correo 15: sin cupo global, espera 1800 s.
+Correo 16: sin cupo global, espera 1800 s.
+Correo 17: sin cupo global, espera 1800 s.
+Correo 18: sin cupo global, espera 1800 s.
+Correo 19: sin cupo global, espera 1800 s.
+Correo 20: sin cupo global, espera 1800 s.
+Correo 21: sin cupo global, espera 1800 s.
+Correo 22: sin cupo global, espera 1800 s.
+Correo 23: sin cupo global, espera 1800 s.
+Correo 24: sin cupo global, espera 1800 s.
+Correo 25: sin cupo global, espera 1800 s.
+Correo 26: sin cupo global, espera 1800 s.
+Correo 27: sin cupo global, espera 1800 s.
+Correo 28: sin cupo global, espera 1800 s.
+Correo 29: sin cupo global, espera 1800 s.
+✔ IND4-01: one /48 (many /64) asking for many accounts sends no more than the recovery share (1137.297667ms)
+Correo 32: sin cupo global, espera 1800 s.
+Correo 33: sin cupo global, espera 1800 s.
+Correo 34: sin cupo global, espera 1800 s.
+Correo 35: sin cupo global, espera 1800 s.
+Correo 36: sin cupo global, espera 1800 s.
+Correo 37: sin cupo global, espera 1800 s.
+Correo 38: sin cupo global, espera 1800 s.
+Correo 39: sin cupo global, espera 1800 s.
+Correo 42: sin cupo global, espera 900 s.
+✔ a flood of recoveries never leaves invitations without slots (892.700125ms)
+Correo 45: sin cupo global, espera 1800 s.
+Correo 48: sin cupo global, espera 900 s.
+✔ after the limit: the worker sends what waited, invitations first, each message once (663.42175ms)
+Correo 49: no enviado (TIMEOUT).
+✔ a provider failure spends its slot and is retried, within the budget, without duplicates (267.232458ms)
+✔ concurrency: many requests at once never take more slots than the budget (156.324916ms)
+✔ several processes share the budget (it lives in MariaDB, not in memory) (646.453292ms)
+Correo 54: sin cupo global, espera 900 s.
+✔ a restart keeps the spent budget and the waiting messages (492.578667ms)
+Cupo de correo no disponible (ER_GET_CONNECTION_TIMEOUT).
+Correo 55: sin cupo global, espera 60 s.
+✔ if MariaDB fails while taking a slot, nothing is sent and the message waits (199.091375ms)
+✔ configuration: defaults, overrides and invalid values (8.096208ms)
+Base de prueba conservada: ef_cupo_27174_3d61fbfb
+.env not found. Continuing without it.
+✔ every table of the schema is classified, and every listed column exists (3537.354916ms)
+✔ the inventory writes nothing and counts right (238.807083ms)
+✔ the command prints counts, not personal data (549.846958ms)
+Base de prueba conservada: ef_datos_27175_dd3a0fcb
+.env not found. Continuing without it.
+✔ the cookie: HttpOnly, SameSite=Strict, only for /auth, 90 days, Secure in production; only a hash in MariaDB (3523.180667ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ a known browser logs in during an attack, on its usual network, on a new one, and on another API process (1682.749875ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ during a concurrent attack too: 15 logins of the owner, all 200 (2481.706083ms)
+✔ with its own network at the limit too: a shared office, or a proxy misconfigured for a while (140072.864292ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ a NEW browser during an attack: refused, unverified, right password or not — the limit is no oracle (1291.110458ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ a NEW browser after the attack: the budget refills, within 30 minutes one attempt fits, and it is trusted (1351.555333ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ recovery proves the account: that browser gets in during an attack, on any network; a known password stays out (1622.096333ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ a stolen cookie is worth at most 5 guesses, then it trusts nothing; the right password does not bring it back (2055.748375ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ concurrent guesses with a stolen cookie can not pass the 5: each one reserves atomically (1648.337291ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ a success starts the count over, and replaces the secret: the older copy stops working (1973.527375ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ a password change revokes every other browser and keeps this one (1924.53075ms)
+Límite por cuenta alcanzado (ataque distribuido posible): ff4b6568c60a
+✔ it expires after 90 days, and only a login renews it (1800.051125ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+✔ bound to its account: worthless for another one, and a forged or malformed cookie is just no cookie (1253.870417ms)
+✔ a network at its limit that keeps sending bad cookies does not reach MariaDB for each one (5300.058875ms)
+✔ at most 10 browsers per account (1815.061625ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 73f9504dc780
+✔ no enumeration: an existing and an unknown e-mail answer the same under attack, with no cookie either way (2315.298667ms)
+Base de prueba conservada: ef_disp_27194_96c5aa51
+.env not found. Continuing without it.
+✔ every answer forbids framing, sniffing, caching and referrers (3335.533334ms)
+✔ F5-18: the course endpoints exist only outside production (240.079625ms)
+✔ F5-10: one session runs 3 operations at once and queues 32; the rest are refused without a query; others are not affected (1579.209917ms)
+✔ F5-16: a common password is refused by the API, whatever its case; an uncommon one with the same shape is not (189.537833ms)
+✔ anonymous requests never queue: 60 at once all answer 401 (14.140916ms)
+No se pudo devolver la reserva del límite de intentos: sin conexión
+✔ a failure giving back a reservation does not break the login: the counter stays one higher, the safe side (30.236708ms)
+Límite de intentos no disponible: (conn:149, no: 1146, SQLState: 42S02) Table 'ef_old_27195_63ef26ac.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+SchemaError: Columna pagos.referencia no existe: aplica db/mariadb/migrations.
+    at file://<clon>/api/rpc.ts:342:15
+    at Array.map (<anonymous>)
+    at columns (file://<clon>/api/rpc.ts:339:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async unitOfWork (file://<clon>/api/rpc.ts:267:40)
+    at async runOperation (file://<clon>/api/rpc.ts:118:34)
+    at async Object.run (file://<clon>/api/concurrency-gate.ts:57:38)
+    at async rpc (file://<clon>/api/rpc.ts:94:18)
+    at async Server.<anonymous> (file://<clon>/api/server.ts:161:15)
+Base de prueba conservada: ef_old_27195_63ef26ac
+✔ F5-06 / F5-17: a database without the migrations: said by name, never to the client (2494.736042ms)
+✔ F5-04 / F5-12: production refuses to start with a dangerous configuration (1366.659292ms)
+✔ F5-12: a good production configuration starts and says what is off (134523.036875ms)
+Base de prueba conservada: ef_oldb_27195_41803a15
+✔ F5-06: production refuses a database without the migrations; development only says so (5947.451625ms)
+✔ a proxy we do not trust is reported once, and its header is still ignored (21.95025ms)
+Base de prueba conservada: ef_hard_27195_909c159d
+.env not found. Continuing without it.
+✔ HU-045: cash needs no reference (stored as NULL) (3279.277583ms)
+✔ HU-045: transfer and card without a reference, or with spaces only, are refused and write nothing (1328.490542ms)
+✔ HU-045: a reference over 100 characters is refused for any method; exactly 100 is kept (351.584334ms)
+✔ HU-045: transfer and card with a reference — trimmed, stored in MariaDB and recoverable with the receipt (93.248ms)
+✔ HU-045: a valid transfer keeps amount, method, applications, folio and audit; the balance is recomputed (229.106542ms)
+✔ migration 004 on a database that already has payments: every row kept, NULL reference, idempotent (243.42675ms)
+Base de prueba conservada: ef_hu045_27201_2679d809
+.env not found. Continuing without it.
+✔ HU-021.3: a full category only takes a player with an authorized exception, recorded on the membership (3547.453208ms)
+✔ HU-025: the coach weekly schedule shows category, venue and time, and marks overlaps (74.573083ms)
+✔ HU-027: the coach sees only the competitions he is assigned to, with category, dates and next matches (15.55325ms)
+✔ HU-038/041: the coach calendar is only his categories, filters by competition, and tells upcoming from past (43.483083ms)
+✔ HU-032: attendance percentages — present and present-or-justified, per player (24.001667ms)
+✔ HU-033: the family sees date and status of each session and the percentage of the period (34.283417ms)
+✔ HU-039/061/062/063: family views — date, time, venue and rival; cards; sporting data; competitions by roster (156.513208ms)
+✔ HU-007: the audit log filters by user, module and date, and the API offers no way to edit it (83.374875ms)
+✔ HU-041.4: results in chronological order, ascending or descending (47.763125ms)
+✔ HU-060.3: coach notices newest first (31.188333ms)
+✔ HU-004: staff accounts — minimal data, role stored and editable, deactivated cannot log in, never deleted (2003.901083ms)
+✔ HU-006: permission matrix — actions per module, protected base permissions, audited, Secretaría refused (134590.525083ms)
+✔ HU-007.1/4: payments, players, enrollments and users leave who, what, when and which entity; Secretaría cannot read it (608.584ms)
+✔ HU-013: the record shows exactly what MariaDB holds — current and past categories, charges, uniforms and competitions (441.71125ms)
+✔ HU-018.1/4: the group lists only active players, and its total is the number listed (297.5515ms)
+✔ HU-015.2: ages outside 0–99 or not whole numbers are refused (666.85025ms)
+✔ HU-022.2 / HU-069.3-4: an inactive coach or venue is kept but cannot be used for new assignments or schedules (1016.332209ms)
+✔ HU-026: Secretaría assigns a coach to a competition category (role A/S), and an ended assignment no longer counts (308.602125ms)
+✔ HU-028.4: a past session can be marked REALIZADO; HU-034.4: competitions have no delete operation (26.089833ms)
+✔ HU-037.4 / HU-040.1: a match needs its minimum data; a cancelled match takes no result (833.450125ms)
+✔ HU-048.1/3: the receipt carries folio, date, player, concepts, amount and method, and reading it changes nothing (185.258042ms)
+✔ HU-050.1/2: debts filter by period, and show the primary tutor with a contact (or nothing when there is none) (143.967709ms)
+✔ HU-053.4 / HU-054.3: an order stores its request date; a paid order cannot be cancelled until its payment is (448.834542ms)
+✔ HU-058.4: a category notice past its validity is no longer shown; an unknown category is refused (526.865917ms)
+✔ HU-065.3 / HU-067.2: the dashboard income follows the period, and the income report groups by concept as MariaDB does (75.046125ms)
+✔ R21: person names accept accents, hyphens and apostrophes and refuse digits or symbols; catalogs keep digits (2778.924791ms)
+✔ HU-065 · Tablero: players by status and charges by status match MariaDB; cancelled charges never count (566.341917ms)
+Base de prueba conservada: ef_hucrit_27361_f5d575ee
+.env not found. Continuing without it.
+✔ HU-008: register a player — data, age, evident duplicates, internal identifier (3233.593375ms)
+✔ HU-009: edit a player — authorized fields, same id, modification date, required fields (228.524584ms)
+✔ HU-010: status change — reason, history kept, inactive player cannot join categories (478.77275ms)
+✔ HU-010: status change — unknown status (400) or no permission (403) writes nothing; admin keeps history (135099.654375ms)
+✔ HU-011: tutors — N:M, one primary contact per player, contact validation (537.289833ms)
+✔ HU-008/011/022: contact validation through the API — phone formats, optional e-mail, R11 (1229.491ms)
+✔ HU-011: setPrimary replaces the primary contact in one operation — linked tutors only, audited, by role (1623.07525ms)
+✔ HU-012: portal account for a tutor — only registered tutors, no duplicate, initial access, own children only (1057.187125ms)
+✔ HU-013: player record — data, categories, payments and debts, uniforms and competitions (308.348125ms)
+✔ HU-014: search — partial name, combinable filters, pagination (58.036708ms)
+✔ HU-015: categories — unique per season, valid ranges, active flag (528.997ms)
+✔ HU-016: training schedules — day, times and venue; end after start; several per category; deactivate (308.219166ms)
+✔ HU-017/021: category membership — active only, age rule with authorized exception, no duplicate, start date, capacity (656.617541ms)
+✔ HU-018: group list — active members with age and primary tutor, total (46.341875ms)
+✔ HU-019: category change — closes the previous one, opens a new one, keeps history with reason and date (56.509375ms)
+✔ HU-020: annual enrollment — season, date, amount, status, linked charge, one per season (288.539708ms)
+✔ HU-022/023: coaches — contact, status, account, duplicates; several per category, validity, no duplicate assignment (897.786375ms)
+✔ HU-024/025/027: coach views — own categories, players, weekly schedule, competitions; read-only (964.295417ms)
+✔ HU-026: coach ↔ competition/category — current assignment required, several coaches, no exact duplicate (461.032375ms)
+✔ HU-069: venues — create, edit, deactivate instead of delete, reused by schedules and matches (425.113666ms)
+✔ HU-070: seasons — name and dates, one current (must be active), history kept (544.512917ms)
+✔ HU-010.3: a player in BAJA does not join a tournament roster — not offered, 400, nothing written (556.412625ms)
+Base de prueba conservada: ef_hu2_27370_fee46276
+✔ HU-010.4: a BAJA keeps the payment, charge and match history exactly (no row deleted, changed or duplicated) (105.41825ms)
+.env not found. Continuing without it.
+✔ HU-028: program a session — category, date, time, venue, coach; from schedules; valid dates; statuses (137174.722041ms)
+✔ HU-029: coach sessions — by date, only own, status, group players (271.561792ms)
+✔ HU-030/031: attendance and notes — assigned coach, one per player and session, audited corrections (1058.47525ms)
+✔ HU-032: attendance report — filters, percentage, justified apart (326.771208ms)
+✔ HU-033: tutor attendance — own children only, date and status, period percentage, read-only (479.246333ms)
+✔ HU-034: competitions — name, type, season, organizer, status; valid dates; never deleted (237.797416ms)
+✔ HU-035/036: participations and rosters — unique, date, eligible players only, no duplicate, history (760.570834ms)
+✔ HU-037: matches — registered category, opponent/date/time/venue, statuses, reschedule with reason (663.002417ms)
+✔ HU-040: results — played matches only, both scores, no negatives, notes (521.112792ms)
+✔ HU-038/041: coach calendar and results — only assigned categories, filters, past and upcoming (217.209208ms)
+✔ HU-039/042: family matches and results — only through the child roster, read-only (513.832ms)
+Base de prueba conservada: ef_hu3_27446_7f7570ca
+.env not found. Continuing without it.
+✔ HU-043: concepts — name, suggested amount, recurring, status; used ones not deleted; price change keeps history (137288.552ms)
+✔ HU-044: monthly fees — one per player/concept/period, amount and due date, authorized exclusions, statuses (367.647958ms)
+✔ HU-045: payment — payer, concept, date, amount, method; partial; balance recomputed; folio (367.78775ms)
+✔ HU-046/047: statement — charges and payments, balance, overdue, filters; the tutor sees only own children (453.999167ms)
+✔ HU-048: receipt — folio, date, player, concept, amount, method; by folio; read-only; cancelled flag (32.105208ms)
+✔ HU-049: cancel a payment — admin only, reason, reverts balance, kept as CANCELADO with audit (509.635208ms)
+✔ HU-050: debts — period/category filters, primary tutor and contact, overdue balance, cancelled excluded (127.434917ms)
+✔ HU-051: discounts — type and reason, original and final kept, authorized users only (345.490958ms)
+✔ HU-052: uniform catalog — product with sizes and price, status, used products kept (294.714959ms)
+✔ HU-053/054/055: orders — price snapshot, charge = total, paid from the balance, delivery, cancellation (682.626042ms)
+✔ HU-056: family uniforms — own children only, product/size/quantity, status, read-only (476.326542ms)
+✔ D5 / HU-044.3: the daily job marks unpaid charges past their due date VENCIDO (migration 002) (54.552167ms)
+Base de prueba conservada: ef_hu4_27485_5223b48d
+✔ HU-046.1/4: statement date filter — inclusive from/to on the charge date and the local payment date (442.594417ms)
+.env not found. Continuing without it.
+✔ HU-057: publish — title, message, publication and validity; all or selected audiences; unpublish; ordered by date (4263.203875ms)
+✔ HU-058: category notice — several categories; only related tutors and coaches see it; validity kept (121.74825ms)
+✔ HU-059: family notices — only current ones, general + their children categories, newest first, read-only (203.27125ms)
+✔ HU-060: coach notices — current, general + assigned categories, ordered, read-only (259.443375ms)
+✔ HU-061: family home — one card per child with category, next match, balance and recent notices (68.652792ms)
+✔ HU-062/063: child sporting data and competitions — category, schedule, venue, coaches; roster-based (228.666042ms)
+Base de prueba conservada: ef_hu5_27639_e3c7ec83
+✔ HU-064: tutor profile — contact only, format validated, change recorded, player identity untouched (708.783916ms)
+.env not found. Continuing without it.
+✔ HU-065: dashboard — KPIs with source and link, straight from the database, period filter (4139.763417ms)
+✔ HU-066: players by category — category/status filters, primary tutor and contact, totals (67.877041ms)
+✔ HU-067: income — date filter, grouped by concept, cancelled payments excluded, total (137.957875ms)
+✔ HU-068: global agenda — trainings and matches together, category/coach, venue and time (24.586583ms)
+✔ HU-074: the critical flows on MariaDB — login, registration + enrollment, payment and balance, match, tutor isolation (1008.760292ms)
+✔ D13 cache: what the API keeps in memory always equals MariaDB, also across two API instances (272.193791ms)
+HU-075 medianas (ms): {"búsqueda":37,"integrantes":77,"adeudos":76,"cargos":99,"estado de cuenta":45,"tablero":46,"auditoría":109}
+✔ HU-075: common queries answer in < 300 ms through the API with 5 000 players, 20 000 charges and 10 000 payments (3446.794708ms)
+Base de prueba conservada: ef_hu6_27743_7b3589ea
+.env not found. Continuing without it.
+✔ T2 catalog value: PlayerService.create Selecciona un estatus válido. — 400 for each invalid value, nothing written (5094.514042ms)
+✔ T2 catalog value: EnrollmentService.enroll Selecciona un estatus válido. — 400 for each invalid value, nothing written (1742.625166ms)
+✔ T2 catalog value: EnrollmentService.setStatus Selecciona un estatus válido. — 400 for each invalid value, nothing written (1983.805417ms)
+✔ T2 catalog value: TrainingService.setStatus Selecciona un estado válido. — 400 for each invalid value, nothing written (2035.772ms)
+✔ T2 catalog value: AttendanceService.record Selecciona un estado de asistencia válido. — 400 for each invalid value, nothing written (1654.842167ms)
+✔ T2 catalog value: CompetitionService.save Selecciona un tipo de competencia válido. — 400 for each invalid value, nothing written (1829.51075ms)
+✔ T2 catalog value: CompetitionService.save Selecciona un estatus válido. — 400 for each invalid value, nothing written (1521.653917ms)
+✔ T2 catalog value: CompetitionService.register Selecciona un estatus válido. — 400 for each invalid value, nothing written (1587.720708ms)
+✔ T2 catalog value: CompetitionService.setParticipationStatus Selecciona un estatus válido. — 400 for each invalid value, nothing written (2027.575625ms)
+✔ T2 catalog value: BillingService.registerPayment Selecciona una forma de pago válida. — 400 for each invalid value, nothing written (1740.883834ms)
+✔ T2 catalog value: BillingService.addDiscount Selecciona un tipo de ajuste válido: descuento o beca. — 400 for each invalid value, nothing written (1582.536709ms)
+✔ T2 boolean: UserService.setActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1445.455791ms)
+✔ T2 boolean: CategoryService.setActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1434.621083ms)
+✔ T2 boolean: ScheduleService.setActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1442.618208ms)
+✔ T2 boolean: CoachService.setActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1456.411958ms)
+✔ T2 boolean: VenueService.setActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1474.815583ms)
+✔ T2 boolean: BillingService.setConceptActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1455.480958ms)
+✔ T2 boolean: UniformService.setProductActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1364.237ms)
+✔ T2 boolean: UniformService.setVariantActive Valor de «activo» inválido. — 400 for each invalid value, nothing written (1362.994292ms)
+✔ T2 boolean: NoticeService.setPublished Valor de «publicado» inválido. — 400 for each invalid value, nothing written (1445.03925ms)
+✔ T2 boolean: NoticeService.save Valor de «publicado» inválido. — 400 for each invalid value, nothing written (1314.078791ms)
+✔ T2 boolean: RoleService.setPermission Valor de «otorgado» inválido. — 400 for each invalid value, nothing written (1328.303416ms)
+✔ T2 boolean: SeasonService.save Valor de «activa» inválido. — 400 for each invalid value, nothing written (1330.8325ms)
+✔ T2 boolean: SeasonService.save Valor de «actual» inválido. — 400 for each invalid value, nothing written (1396.75525ms)
+✔ T2 boolean: BillingService.saveConcept Valor de «recurrente» inválido. — 400 for each invalid value, nothing written (1445.614ms)
+✔ T2 boolean: TutorService.save Valor de «contacto principal» inválido. — 400 for each invalid value, nothing written (1358.255125ms)
+✔ T2: the permission is checked before the value — all 25 operations answer 403 to an invalid value, nothing written (456.142958ms)
+✔ T2 catalog values: enroll stores the status it was given (PENDIENTE and ACTIVA) (54.332417ms)
+✔ T2 catalog values: the valid ones keep working and are stored as sent (282.911208ms)
+✔ T2 booleans: a real false is stored as false (and true as true) — «"false"» no longer activates (306.935666ms)
+✔ HU-035.4: register — status optional (omitted → INSCRITA, also re-registering a BAJA); sent → must be valid (349.910083ms)
+Base de prueba conservada: ef_inputs_27747_8eaaf8e1
+✔ T1: every API connection runs in strict mode, on top of the caller’s initSql (the fixed clock) (58.284208ms)
+.env not found. Continuing without it.
+Aviso: Modo desarrollo: la cookie de sesión no lleva Secure. En un servidor usa NODE_ENV=production.
+Aviso: Modo desarrollo: la cookie de sesión no lleva Secure. En un servidor usa NODE_ENV=production.
+Aviso: Modo desarrollo: la cookie de sesión no lleva Secure. En un servidor usa NODE_ENV=production.
+✔ S-01: two instances sharing MariaDB enforce one limit, and a restart keeps it (4322.983667ms)
+Límite de intentos no disponible: (conn:-1, no: 45028, SQLState: HY000) pool timeout: failed to retrieve a connection from pool after 501ms
+    (pool connections: active=1 idle=0 limit=1)
+✔ M-1: with its own pool the limiter cannot take the rest of the API down; exhausted, it fails closed (503) (886.132792ms)
+Base de prueba conservada: ef_s01i_27751_ffd1a686
+.env not found. Continuing without it.
+✔ lock order: the T1/T2/T3 interleaving of the audit no longer deadlocks (3442.582833ms)
+✔ lock order: a request that misses the IP row holds it (inserted) before it reads the account+IP row (353.85925ms)
+✔ lock order: account+IP row present, IP row purged — a burst of 50 reserves exactly the allowance, no deadlock (336.567209ms)
+✔ M-1: a refusal while the IP row is missing commits nothing — not even the IP row it had to insert (198.046875ms)
+✔ retries: a duplicate on the IP insert, a deadlock or a lock timeout are retried; the reservation is still exact (195.55825ms)
+✔ retries: any other duplicate key (on the account+IP insert) is an error, not retried (22.32375ms)
+✔ retries: a deadlock that never clears gives up within the budget (≤ 6 attempts, ~1.5 s) — the login fails closed (74.287666ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+Límite por cuenta alcanzado (ataque distribuido posible): 5fdbb6cbc9d6
+✔ bursts of 50: one IP with many accounts, one account from many IPs, one pair, two instances — no 503, exact counters (3338.215791ms)
+Base de prueba conservada: ef_s01order_27752_cf1e1a8d
+.env not found. Continuing without it.
+✔ lock wait: every limiter connection has 2 s; the main pool and the server keep theirs (2625.756333ms)
+✔ lock wait: a connection the pool opens later gets it too, and it survives a transaction (no reset on release) (75.48025ms)
+1205 tras 2003 ms
+✔ lock wait: a row held longer than 2 s → 1205 after ~2 s on the limiter pool (2043.202708ms)
+reserveLogin: 1205 tras 2011 ms
+Límite de intentos no disponible: (conn:244, no: 1205, SQLState: HY000) Lock wait timeout exceeded; try restarting transaction
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+login: 503 tras 2025 ms
+✔ reservation: held past the lock wait it fails once, without a retry (the 1.5 s budget is spent) — the login 503s, untouched (4116.577333ms)
+reserva tras esperar 1012 ms
+✔ reservation: a lock held for less than 2 s is waited for — no error, no 503 (1046.602584ms)
+Base de prueba conservada: ef_s01lwt_27756_7a9d67c7
+.env not found. Continuing without it.
+✔ S-01: five simultaneous wrong passwords use the whole allowance; a sixth gets 429 without verification (2261.529375ms)
+✔ S-01: 25 simultaneous wrong passwords → exactly 5 verified (401), 20 refused before verification (429) (271.31825ms)
+Capacidad de scrypt agotada durante el login.
+Capacidad de scrypt agotada durante el login.
+✔ S-01: the IP limit holds under load; scrypt-capacity refusals are 503 and do not spend attempts (2262.970791ms)
+✔ S-01: a successful login clears the account counter of that address and gives the address back its own attempt (1522.091458ms)
+✔ IND-11: a right password on a disabled account costs its attempt like a wrong one, and clears nothing (155.977875ms)
+✔ S-01: the window expires — after 15 minutes the account can be tried again; expired rows are purged (891.028667ms)
+✔ H-1: the e-mail column collation is the one the limiter reproduces (19.473292ms)
+✔ H-1: two e-mails share an identity exactly when `usuarios.email = ?` treats them as equal (45.548792ms)
+✔ H-1: variants of one e-mail (accents, full width, zero width, spaces, case) share its limit — 5 guesses in all (508.407416ms)
+✔ H-1: a variant really reaches the account (the right password through a variant logs in) (122.725041ms)
+✔ H-1: no enumeration — an unknown account and its variants behave exactly like an existing one (1062.726458ms)
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+Límite por cuenta alcanzado (ataque distribuido posible): a7dea881f7cc
+✔ H-2 / R-1: 10 attacking addresses × 5 wrong passwords do not stop the owner logging in from their own browser (691.307584ms)
+✔ H-2: an attacker who keeps trying across windows never locks the owner out of their browser (1520.481334ms)
+✔ H-2: the per-address limits still hold under concurrency (25 at once from one attacker → 5 verified) (280.034583ms)
+✔ M-1: a 429 writes nothing — neither when MariaDB decides it nor when this process remembers it (816.804167ms)
+✔ M-1: random e-mails from an address at its limit add no rows (5701.967958ms)
+✔ M-1: a refusal remembered by the process does not reach MariaDB at all (4594.33575ms)
+Llegó X-Forwarded-For desde 127.0.0.1, que no está en TRUSTED_PROXIES: se ignora. Si hay un proxy, configúralo: si no, todos sus clientes comparten un solo límite de intentos.
+✔ S-01: without a trusted proxy, X-Forwarded-For is ignored — a client cannot pick a new address per attempt (472.0205ms)
+✔ S-01: behind a trusted proxy the client address comes from X-Forwarded-For (rightmost hop not ours) (562.317958ms)
+✔ S-01: clientIp — peer unless it is a trusted proxy; skips trusted hops; malformed hop → peer (9.37075ms)
+✔ S-01: malformed logins are answered before any query or password verification (9.556167ms)
+Límite de intentos no disponible: (conn:265, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:263, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:262, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:260, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:258, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:265, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:263, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:262, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:260, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+Límite de intentos no disponible: (conn:258, no: 1146, SQLState: 42S02) Table 'ef_s01_27835_867773c4.limite_acceso' doesn't exist
+sql: SELECT intentos, ventana_inicio FROM limite_acceso WHERE clave = ? FOR UPDATE
+✔ S-01: if the limiter fails, the login is refused (503) — never verified without a reservation (152.769ms)
+✔ S-01: the table stores no e-mail, IP, password or token — only SHA-256 keys (126.195417ms)
+Base de prueba conservada: ef_s01_27835_867773c4
+.env not found. Continuing without it.
+Base de prueba conservada: ef_maint_27931_d347877b
+✔ migration 010 removes obsolete Argon turn tables from upgraded schemas (2320.219042ms)
+.env not found. Continuing without it.
+✔ scrypt hashes identify their algorithm and parameters, verify the right password, and reject a wrong one (234.696875ms)
+✔ equal passwords receive independent random salts (372.902334ms)
+✔ malformed, truncated, and legacy-format hashes fail closed (415.231791ms)
+✔ Argon2 legacy hashes are classified internally without attempting compatibility verification (73.995792ms)
+✔ invalid scrypt parameters are rejected before hashing (0.460959ms)
+✔ scrypt environment defaults, accepted ranges, and startup rejection are explicit (1201.482334ms)
+.env not found. Continuing without it.
+✔ R-1: 150 wrong passwords, one account, 30 addresses of one /64 → the /64 is one client: 5 guesses (3427.596875ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+✔ R-1: 150 wrong passwords from 150 different /64 → the account takes its budget and no more (1332.29175ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+✔ R-1: IPv4 too — 60 addresses, one account: the same budget (1255.22975ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+✔ R-1: under concurrency the account-wide budget is exact — 60 at once from 60 networks (653.670292ms)
+✔ one client, whatever its spelling: IPv4-mapped forms and IPv6 text variants share their limits (965.124292ms)
+✔ R-1: different networks are different clients: a neighbouring /64 keeps its own allowance (568.094042ms)
+✔ the owner logging in gives back one attempt, it does not reset an attack from elsewhere (958.526458ms)
+✔ no enumeration: an unknown e-mail goes through the same limits with the same answers (1725.66725ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+✔ R-1: a whole day of attack from new networks: 58 verified guesses at most, however many addresses (8023.03825ms)
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+Límite por cuenta alcanzado (ataque distribuido posible): 18959fe66f4b
+✔ the budget recovers one attempt per interval, and never more than it holds (2048.176208ms)
+✔ a row of an idle account is purged once its budget is whole again, not before (291.250583ms)
+Base de prueba conservada: ef_r1_28008_a688189f
+✔ the tables hold no e-mail or IP: only SHA-256 keys (117.213667ms)
+.env not found. Continuing without it.
+✔ one network: the limit holds across e-mails, and a refusal writes nothing (2421.923958ms)
+✔ a whole /64 is one network (327.940459ms)
+✔ one account from 30 networks gets 5 e-mails, not 30 (no mail bombing) (300.128291ms)
+✔ an unknown e-mail answers exactly like an existing one, under the same limits (357.649166ms)
+✔ under concurrency the limit is exact: 40 at once for one account → 5 e-mails (203.145875ms)
+✔ two processes share the limits (301.096542ms)
+✔ the budget recovers one e-mail an hour; a row whole again is purged (381.527709ms)
+✔ password change: the limit of wrong current passwords is shared by every process (C1) (984.348375ms)
+Base de prueba conservada: ef_rlim_28021_35ec6c85
+.env not found. Continuing without it.
+✔ a dump with the procedure is encrypted and nothing in clear is left (3173.716958ms)
+✔ a dump without the procedure fails: only the EVENT names it (IND3-01) (123.26ms)
+✔ a dump without the procedure fails: the text is in the data, not a routine (IND4-03) (127.812333ms)
+✔ sh: SIGTERM during the dump leaves nothing in clear (IND3-02, IND4-05) (516.247125ms)
+✔ sh: SIGHUP during the dump leaves nothing in clear (IND3-02, IND4-05) (521.550125ms)
+✔ sh: SIGINT during the dump leaves nothing in clear (IND3-02, IND4-05) (528.896709ms)
+✔ dash: SIGTERM during the dump leaves nothing in clear (IND3-02, IND4-05) (533.571292ms)
+✔ dash: SIGHUP during the dump leaves nothing in clear (IND3-02, IND4-05) (526.630334ms)
+✔ dash: SIGINT during the dump leaves nothing in clear (IND3-02, IND4-05) (518.560584ms)
+✔ what a killed run left (KILL can not be trapped) is removed by the next one (170.442667ms)
+✔ calendar: Wednesday 15th: daily only (154.937709ms)
+✔ calendar: Monday 2nd (day after the monthly): daily only (147.751458ms)
+✔ calendar: Saturday 31st (day before Sunday and the 1st): daily only (150.681125ms)
+✔ calendar: Sunday 14th: daily + weekly (151.538625ms)
+✔ calendar: Tuesday 1st: daily + monthly (142.002166ms)
+✔ calendar: Sunday 1st: daily + weekly + monthly (155.584334ms)
+✔ retention keeps what is inside its window and never touches anything that is not its own .gpg (183.63975ms)
+.env not found. Continuing without it.
+✔ 1) pending: kept, with its address, however old the row is (1656.839666ms)
+✔ 2) being processed (live lease): kept, even past its validity (12.200041ms)
+✔ 3) sent, past the retention: anonymized; only metadata stays. Not yet past it: untouched (16.477417ms)
+✔ 4) failed, still to be retried: kept, and it is sent (44.357625ms)
+✔ 5) failed for good: anonymized past the retention, gone after a year (23.044834ms)
+✔ 5b) abandoned: expired and nobody processed it → closed, and it then follows the retention (32.57925ms)
+✔ 6) repeating it changes nothing (20.84575ms)
+✔ 7) many rows: each run is bounded and says there is more; repeated, it ends (304.8635ms)
+✔ 8) interrupted: finished batches stay done, the rest is left whole, the next run finishes (76.10825ms)
+✔ 8b) a row in use is skipped, not waited for (53.287666ms)
+✔ 9) the purge reads only what it needs: 3000 rows not yet due, almost none examined (80.116542ms)
+Correo 9215: no enviado (HTTP_422).
+Correo 9216: no enviado (TIMEOUT).
+✔ 10) the mail flow is unaffected, and an anonymized row can never be sent (97.49175ms)
+✔ logs never carry the addresses (35.205167ms)
+✔ the retention is configurable and validated; it is not a legal term (3.030667ms)
+✔ migration 008 closes what 007 left open, and repeating it changes nothing (335.965667ms)
+Base de prueba conservada: ef_reten_28080_966fdeb5
+.env not found. Continuing without it.
+✔ ROB-003: the same transfer reference for the same player is registered once, also with 10 requests at once (2880.970709ms)
+✔ ROB-003: legitimate payments still pass — other reference, other method, cash, a sibling, or after cancelling (203.085167ms)
+✔ ROB-004: a manual charge with the same concept and reference for the same player is created once (49.910458ms)
+✔ ROB-004: charges that may legitimately repeat still pass — no reference, other concept or player, or the old one cancelled (180.70725ms)
+✔ ROB-004: the same discount (type, amount, reason) on one charge is applied once; a different one still passes (208.836333ms)
+✔ ROB-005: two people edit the same player from the same reading — the second save is refused, nothing is undone (68.2935ms)
+✔ ROB-005 regression: an update without the original values (older callers) behaves as before (31.762041ms)
+✔ ROB-006: the same tutor (name and contact) registered again for the same child is refused, also with 10 at once (84.075959ms)
+✔ ROB-006: namesakes and shared phones of other families are still valid tutors (57.10475ms)
+✔ ROB-006: the same notice (text, validity, audience) twice the same day is registered once, also with 5 at once (263.280041ms)
+✔ ROB-006: notices that differ (audience, validity, text) or a reminder another day still pass (214.712541ms)
+✔ ROB-005: repeating one's own edit after a lost answer is not «otra persona»: same values, accepted (204.339292ms)
+✔ ROB-006: a tutor with an older twin (registered before the rule) can still be edited (76.005959ms)
+✔ ROB-006: the same phone written with other separators is the same phone (185.676ms)
+✔ ROB-006: a training session resent by the browser (7 identical requests) is programmed once (234.683125ms)
+✔ ROB-006: the same recurring schedule is created once (135.307875ms)
+✔ ROB-006: the same competition is created once; next season's edition is another one (134.773833ms)
+✔ ROB-006: the same match is scheduled once (91.8935ms)
+Base de prueba conservada: ef_rob_28134_47d6a0bd
+.env not found. Continuing without it.
+✔ the column map round-trips every table of the MockDb seed through MariaDB (2097.229917ms)
+rpc AttendanceService.record: Cannot read properties of undefined (reading 'map')
+✔ rpc: 401 without session, 404 outside the allowlist, 400 malformed (160.088ms)
+rpc AttendanceService.record: Cannot read properties of undefined (reading 'map')
+rpc AttendanceService.record: Cannot read properties of undefined (reading 'map')
+rpc AttendanceService.record: Cannot read properties of undefined (reading 'map')
+✔ T3 harness: refused() never takes a TypeError for a rejection, needs a message for a 400, and catches writes (1278.924583ms)
+✔ HU-008: a player created through the API is stored in MariaDB with its audit row (150.272875ms)
+✔ a business-rule error answers 400 with the service message and writes nothing (122.659333ms)
+✔ authorization runs on the server: role, tutor isolation and coach scope (465.217334ms)
+✔ HU-045/049: payment, balance and cancellation persist; an over-payment rolls back entirely (200.790958ms)
+✔ HU-073: MariaDB rejects what the services let through, and the whole unit of work rolls back (10.454709ms)
+✔ responses never carry password or token hashes (135.371ms)
+✔ HU-004: a new staff account gets a 24 h invitation (D3c/D3e), usable once through the API (363.133834ms)
+✔ HU-004: without a mail transport the account is not created (503, rolled back) (135.077167ms)
+✔ HU-004.3: deactivating an account through the API closes its open sessions (348.763875ms)
+✔ HU-006: a permission removed through the API applies to the next request of open sessions (356.748417ms)
+✔ concurrency: parallel writes and logins never collide (ids, audit rows) (357.691375ms)
+✔ applyChanges writes only what changed (an unchanged load is a no-op) (50.63725ms)
+✔ audit: names of Object.prototype are not operations (404, never a 500) (131.155625ms)
+✔ audit: a client cannot set fields outside the draft (mass assignment) when editing (248.831ms)
+✔ audit: CSRF and CORS — a non-JSON body never runs an operation; no CORS headers are sent (142.147083ms)
+✔ audit: session cookie attributes — HttpOnly, SameSite=Strict, Path=/, 8 h; Secure when configured (258.5685ms)
+✔ audit: a payment cancelled twice is reverted only once (240.743042ms)
+✔ audit: two simultaneous payments for the whole balance — exactly one succeeds, no double charge (193.031ms)
+✔ audit: after writes, the in-memory tables of the bridge equal what MariaDB stores (225.572416ms)
+Base de prueba conservada: ef_rpctest_28222_c3c2d060
+✔ audit: the API tests run on a fixed clock — Node and MariaDB agree, whatever the real date (0.961792ms)
+.env not found. Continuing without it.
+✔ db:setup creates and prepares a new database; a second run changes nothing (1186.026458ms)
+✔ db:setup on a database with data keeps every row and the administrator's permission matrix (341.092083ms)
+✔ an official installation (NODE_ENV=production) refuses --demo and --dev-seed before touching the database (756.702125ms)
+✔ db:mariadb:dev-seed is db:setup -- --dev-seed; these tests only use ef_* databases (0.851459ms)
+✔ dev-seed: a seed that cannot land whole is refused and leaves nothing behind (1400.155916ms)
+✔ dev-seed loads 020 on a database without users or players and invalidates the API cache (252.998958ms)
+✔ dev-seed never restores admin changes: on a database with data it is refused before any write (968.814125ms)
+✔ dev-seed is refused on a database with players but no users (875.804334ms)
+✔ db:setup refuses a non-empty database that is not Charales, without touching it (135.384708ms)
+✔ db:setup fails clearly on a bad name or an unreachable server; the schema it applies has no DROP (1.976375ms)
+✔ test databases are the only ones a suite may end on (kept, never dropped) (0.210625ms)
+✔ SQL files with DELIMITER blocks are split the way the server needs (0.082042ms)
+Base de prueba conservada: ef_setup_28370_b03fb0f9_a
+Base de prueba conservada: ef_setup_28370_b03fb0f9_b
+Base de prueba conservada: ef_setup_28370_b03fb0f9_c
+✔ db:admin creates the first administrator (scrypt) and never overwrites an existing account (528.279209ms)
+.env not found. Continuing without it.
+✔ the same rows give the same fingerprint before and after FLUSH TABLES, and on every call (182.944959ms)
+Base de prueba conservada: ef_fp_28844_5ca3aca1
+✔ the same rows written once, in another order, give the same fingerprint (path and order do not matter) (70.123166ms)
+✔ sees NULL → the text NULL, only in its table, and is equal again once undone (79.64525ms)
+✔ sees NULL → empty text, only in its table, and is equal again once undone (88.61175ms)
+✔ sees empty text → NULL, only in its table, and is equal again once undone (79.999083ms)
+✔ sees a cent, only in its table, and is equal again once undone (101.735417ms)
+✔ sees 0.00 → NULL, only in its table, and is equal again once undone (67.995583ms)
+✔ sees one millisecond, only in its table, and is equal again once undone (73.849958ms)
+✔ sees an accent, only in its table, and is equal again once undone (66.979292ms)
+✔ sees the generated column, only in its table, and is equal again once undone (69.386542ms)
+✔ sees a key column, only in its table, and is equal again once undone (74.21425ms)
+✔ sees a deleted row, only in its table, and is equal again once undone (81.912125ms)
+✔ sees same count, other duplicates, only in its table, and is equal again once undone (67.434709ms)
+Base de prueba conservada: ef_fp_28844_221c1403
+✔ except leaves a table out (18.426583ms)
+.env not found. Continuing without it.
+✔ school time zone with TZ=Pacific/Kiritimati via ./api/server.ts: invitations, charges and attendance use America/Mexico_City (427.216667ms)
+✔ school time zone with TZ=Pacific/Honolulu via ./api/server.ts: invitations, charges and attendance use America/Mexico_City (383.572083ms)
+✔ school time zone with TZ=UTC via ./api/server.ts: invitations, charges and attendance use America/Mexico_City (405.835375ms)
+✔ school time zone with TZ=Pacific/Kiritimati via ./api/setup.ts: invitations, charges and attendance use America/Mexico_City (439.176292ms)
+✔ school time zone with TZ=Pacific/Kiritimati via ./api/create-admin.ts: invitations, charges and attendance use America/Mexico_City (413.504667ms)
+✔ school time zone with TZ=Pacific/Kiritimati via ./api/demo.ts: invitations, charges and attendance use America/Mexico_City (389.431375ms)
+.env not found. Continuing without it.
+✔ the same rows and objects are OK, whatever order or path wrote them, before and after FLUSH TABLES (3388.290791ms)
+✔ detects NULL → the text NULL, and is OK again once undone (2961.815417ms)
+✔ detects NULL → empty text, and is OK again once undone (3060.294458ms)
+✔ detects empty text → NULL, and is OK again once undone (3170.30625ms)
+✔ detects a cent in a DECIMAL, and is OK again once undone (3006.235333ms)
+✔ detects 0.00 → NULL, and is OK again once undone (3041.611417ms)
+✔ detects one millisecond in a DATETIME, and is OK again once undone (2976.522875ms)
+✔ detects an accent in a text, and is OK again once undone (3066.593584ms)
+✔ detects the generated column (via its source), and is OK again once undone (2826.482958ms)
+✔ detects same row count, other duplicates (no primary key), and is OK again once undone (2753.366709ms)
+✔ detects a missing row, and is OK again once undone (2885.8465ms)
+✔ detects a column type, and is OK again once undone (2892.205167ms)
+✔ detects an index, and is OK again once undone (3055.368ms)
+✔ detects a missing procedure, and is OK again once undone (2859.48625ms)
+✔ detects a procedure body, and is OK again once undone (2754.333666ms)
+✔ detects an event enabled, and is OK again once undone (2716.514ms)
+✔ detects a missing trigger, and is OK again once undone (2735.5735ms)
+✔ detects a view, and is OK again once undone (2734.868875ms)
+✔ detects an extra table in the copy, and is OK again once undone (2754.823458ms)
+✔ a database that does not exist is an error, not a comparison (137.593375ms)
+✔ backup.sh → restore.sh into a new database → verify-backup.sh: identical (2005.778125ms)
+ℹ tests 478
+ℹ suites 0
+ℹ pass 478
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228155.415209

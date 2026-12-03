@@ -1,0 +1,31 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.062 seconds] - 2026-12-02T03:45:48.497Z
+
+
+ RUN  v5.0.3 <clon-fase2>
+
+ ❯  project  src/app/features/players/players.pages.spec.ts (13 tests | 1 failed) 21447ms
+   ❯ players pages (F3.1) (13)
+     × ROB-005: the edit form refuses to save over a change someone else saved meanwhile, and says so 1382ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   project  src/app/features/players/players.pages.spec.ts > players pages (F3.1) > ROB-005: the edit form refuses to save over a change someone else saved meanwhile, and says so
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ src/app/features/players/players.pages.spec.ts:243:59
+    241|     el.querySelector<HTMLButtonElement>('form button[type=submit]')!.c…
+    242|     el = await settle();
+    243|     expect(el.querySelector('.alert.error')?.textContent).toContain(
+       |                                                           ^
+    244|       'Otra persona modificó a este jugador mientras lo editabas',
+    245|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  21:45:48
+   Duration  22.17s (tests 97%, environment 1%, transform 1%)
+

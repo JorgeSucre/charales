@@ -1,0 +1,10 @@
+✔ INT-038 API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez (2407.474666ms)
+Base de prueba conservada: ef_int_59072_9f4ec92b
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2907.075875

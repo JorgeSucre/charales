@@ -596,7 +596,8 @@ export class ProfilePage {
   constructor() {
     effect(() => {
       const p = this.profile.value();
-      if (p)
+      // Not over what is being typed while the reload after a save arrives (ROB-010).
+      if (p && this.form.pristine)
         this.form.setValue({
           phone: p.phone ?? '',
           email: p.email ?? '',
@@ -607,6 +608,7 @@ export class ProfilePage {
 
   async submit(): Promise<void> {
     if (this.form.invalid) return this.form.markAllAsTouched();
+    this.form.markAsPristine(); // from here on, dirty = typed after what is being saved
     if (
       await this.submission.run(
         () => this.service.updateProfile(this.form.getRawValue()),

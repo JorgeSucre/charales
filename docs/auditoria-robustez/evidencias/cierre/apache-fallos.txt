@@ -1,0 +1,10 @@
+Syntax OK
+[Tue Dec 01 22:24:26.616296 2026] [suexec:notice] [pid 7903:tid 7903] AH01232: suEXEC mechanism enabled (wrapper: /usr/sbin/suexec)
+[Tue Dec 01 22:24:26.621589 2026] [lbmethod_heartbeat:notice] [pid 7904:tid 7904] AH02282: No slotmem from mod_heartmonitor
+[Tue Dec 01 22:24:26.623221 2026] [mpm_event:notice] [pid 7904:tid 7904] AH00489: Apache/2.4.62 (AlmaLinux) configured -- resuming normal operations
+[Tue Dec 01 22:24:26.623255 2026] [core:notice] [pid 7904:tid 7904] AH00094: Command line: 'httpd -f /var/tmp/charales-f3-apache/h.conf'
+cerrada/x → navegador: 503 text/html; charset=iso-8859-1 · la API recibió: 0 POST
+api/corta → navegador: 502 text/html; charset=iso-8859-1 · la API recibió: 1 POST
+api/lenta → navegador: 502 text/html; charset=iso-8859-1 · la API recibió: 1 POST
+api/ocupado → navegador: 503 application/json · la API recibió: 1 POST
+limpio

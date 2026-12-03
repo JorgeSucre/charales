@@ -1,0 +1,42 @@
+== ef_rob_28134_47d6a0bd
+I01 cargo con más aplicado que su neto (sobrepago)	0
+I02 cargo PAGADO con saldo pendiente	0
+I03 cargo PENDIENTE/VENCIDO con pagos aplicados	0
+I04 cargo PARCIAL sin pagos aplicados	0
+I05 cargo CANCELADO con pagos aplicados	0
+I06 pago APLICADO cuyo importe no coincide con sus aplicaciones	0
+I07 inscripción CANCELADA con su cargo INS- vivo	0
+I08 pedido de uniforme vivo con cargo CANCELADO	0
+I09 jugador con más de una categoría vigente	0
+I10 categoría con más vigentes que su cupo (sin excepción registrada)	0
+I11 sesión abierta de una cuenta inactiva	0
+I12 enlace de acceso sin usar de una cuenta inactiva	0
+D01 tutores duplicados (mismo nombre completo y teléfono)	2
+D02 avisos duplicados (mismo título y mensaje)	3
+D03 cargos sin periodo duplicados (jugador, concepto, monto, fecha y referencia)	1
+D04 pagos vigentes con la misma referencia	3
+D05 jugadores con mismo nombre y fecha de nacimiento	0
+D06 sesiones de entrenamiento duplicadas (categoría, fecha y hora)	2
+D07 partidos duplicados (competencia-categoría, rival, fecha y hora)	0
+V01 version_datos presente	1
+== ef_rob_39493_cbff7e8c
+I01 cargo con más aplicado que su neto (sobrepago)	0
+I02 cargo PAGADO con saldo pendiente	0
+I03 cargo PENDIENTE/VENCIDO con pagos aplicados	0
+I04 cargo PARCIAL sin pagos aplicados	0
+I05 cargo CANCELADO con pagos aplicados	0
+I06 pago APLICADO cuyo importe no coincide con sus aplicaciones	0
+I07 inscripción CANCELADA con su cargo INS- vivo	0
+I08 pedido de uniforme vivo con cargo CANCELADO	0
+I09 jugador con más de una categoría vigente	0
+I10 categoría con más vigentes que su cupo (sin excepción registrada)	0
+I11 sesión abierta de una cuenta inactiva	0
+I12 enlace de acceso sin usar de una cuenta inactiva	0
+D01 tutores duplicados (mismo nombre completo y teléfono)	0
+D02 avisos duplicados (mismo título y mensaje)	0
+D03 cargos sin periodo duplicados (jugador, concepto, monto, fecha y referencia)	0
+D04 pagos vigentes con la misma referencia	0
+D05 jugadores con mismo nombre y fecha de nacimiento	0
+D06 sesiones de entrenamiento duplicadas (categoría, fecha y hora)	0
+D07 partidos duplicados (competencia-categoría, rival, fecha y hora)	0
+V01 version_datos presente	1

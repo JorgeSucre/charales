@@ -430,6 +430,7 @@ export class TutorsPage {
       setTimeout(() => focusFirstInvalid(document.getElementById('tutor-form')!));
       return;
     }
+    const editing = this.editing();
     const { links, ...rest } = this.form.getRawValue();
     const draft = {
       ...rest,
@@ -462,9 +463,11 @@ export class TutorsPage {
         draft.id ? 'Tutor actualizado.' : 'Tutor registrado.',
       )
     ) {
+      this.tutors.reload();
+      // Another tutor was opened while this one was being saved: that form stays, with what was typed (ROB-001).
+      if (this.editing() !== editing) return;
       this.panel.done();
       this.reset();
-      this.tutors.reload();
     }
   }
 
@@ -496,6 +499,9 @@ export class TutorsPage {
   private async refresh(id: Id): Promise<void> {
     this.tutors.reload();
     const fresh = await this.service.get(id);
+    // The user may have opened another tutor (or closed the form) meanwhile: `editing` gives submit() its id, so a late
+    // answer must never replace it, or «Guardar» would write the form on screen over this tutor (ROB-001).
+    if (this.editing()?.id !== id) return;
     this.editing.set(fresh);
     if (fresh && !fresh.accountEmail) this.accountEmail.set(fresh.email ?? '');
   }

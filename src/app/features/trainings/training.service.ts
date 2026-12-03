@@ -130,6 +130,22 @@ export class TrainingService {
   async program(draft: SessionDraft): Promise<TrainingSession> {
     this.authz.require('entrenamientos.crear');
     this.validate(draft);
+    // ROB-006: same group, coach, place and time = the same session sent twice. A cancelled one frees the slot.
+    if (
+      this.db.trainingSessions.some(
+        (s) =>
+          s.status !== 'CANCELADO' &&
+          s.categoryId === draft.categoryId &&
+          s.venueId === draft.venueId &&
+          s.coachId === draft.coachId &&
+          s.date === draft.date &&
+          s.startTime === draft.startTime &&
+          s.endTime === draft.endTime,
+      )
+    )
+      throw new Error(
+        'Esa sesión ya está programada: misma categoría, sede, entrenador y horario.',
+      );
     const now = nowDateTime();
     const session = this.db.insert(this.db.trainingSessions, {
       categoryId: draft.categoryId,

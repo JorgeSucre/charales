@@ -1,0 +1,49 @@
+✔ INT-001 Autenticación: inicio de sesión por el formulario crea la sesión en MariaDB (2713.320292ms)
+✔ INT-002 Jugadores: la lista muestra lo que hay en MariaDB (483.04275ms)
+✔ INT-003 Categorías: nombres, rangos de edad y cupo coinciden con MariaDB (487.175916ms)
+✔ INT-004 Pagos y recibos: cada folio de MariaDB aparece con su importe (488.14425ms)
+✔ INT-005 Portal del tutor: sólo ve a los hijos vinculados en tutor_jugador (371.072334ms)
+✔ INT-006 Tablero: el indicador de jugadores activos coincide con MariaDB (479.283875ms)
+✔ INT-007 Jugadores: alta por el formulario y persistencia en jugadores (594.008125ms)
+✔ INT-008 Tutores: alta con vínculo al jugador (tutores + tutor_jugador) (603.88125ms)
+✔ INT-009 Temporadas: alta y persistencia en temporadas (604.809667ms)
+✔ INT-010 Categorías: alta en la temporada actual (599.077417ms)
+✔ INT-011 Sedes: alta y persistencia en sedes (601.756583ms)
+✔ INT-012 Inscripción anual: inscripción y su cargo (inscripciones + cargos) (597.626916ms)
+✔ INT-013 Pagos: pago total del cargo de inscripción (pagos + pago_aplicacion + cargo pagado) (712.595958ms)
+✔ INT-014 Jugador → categoría: asignación desde el expediente (jugador_categoria) (591.086459ms)
+✔ INT-015 Sesiones de entrenamiento: programar sesión (sesiones_entrenamiento) (599.86075ms)
+✔ INT-016 Asistencias: captura de asistencia de la sesión (asistencias) (588.270292ms)
+✔ INT-017 Partidos: alta de rival y programación del partido (rivales + partidos) (708.191ms)
+✔ INT-018 Avisos: alta publicada para la categoría de prueba (avisos + aviso_destinatario) (596.546708ms)
+✔ INT-019 Uniformes: pedido con su cargo (pedidos_uniforme + detalle_uniforme + cargos) (611.729209ms)
+✔ INT-020 Jugadores: edición de teléfono y dirección persiste y no toca otros registros (724.549334ms)
+✔ INT-021 Sedes: edición y desactivación persisten en sedes (722.170041ms)
+✔ INT-022 Categorías: edición del cupo máximo persiste (593.771833ms)
+✔ INT-023 Tutores: edición del teléfono persiste sin perder el vínculo (602.577125ms)
+✔ INT-024 Jugadores: cambio de estatus con confirmación y bitácora (historial_estatus) (618.696833ms)
+✔ INT-025 Partidos: registro del resultado persiste goles y estado (600.449375ms)
+✔ INT-026 Eliminación: quitar a un jugador del tutor borra sólo ese vínculo (tutor_jugador) (1065.563375ms)
+✔ INT-027 Formulario incompleto: el alta de jugador vacía no envía nada y señala los campos (487.724875ms)
+✔ INT-028 Datos inválidos: teléfono mal formado y edades invertidas se rechazan sin escribir (716.621833ms)
+✔ INT-029 Correo duplicado: crear una cuenta con un correo existente se rechaza con mensaje claro (606.507666ms)
+✔ INT-030 Registro inexistente: el expediente de un jugador que no existe muestra un mensaje, no rompe la página (483.083875ms)
+✔ INT-031 Sesión expirada (30 min sin uso): la siguiente operación lleva al login y no escribe (606.072041ms)
+✔ INT-032 Usuario sin permisos (tutor): la ruta lleva a «sin permiso» y la API responde 403 sin escribir (490.843042ms)
+✔ INT-033 HTTP 400: cuerpo mal formado y datos inválidos reciben un mensaje en español sin detalles internos (381.084166ms)
+✔ INT-034 HTTP 401: sin sesión la API responde 401 y la interfaz lleva al login (150.083458ms)
+✔ INT-035 HTTP 404: operación y ruta inexistentes (354.144042ms)
+✔ INT-036 HTTP 409 (inyectado en el proxy): el formulario muestra el mensaje y conserva los datos (586.92975ms)
+✔ INT-037 HTTP 500 (inyectado): la lista muestra un mensaje genérico con «Reintentar» y se recupera (587.318833ms)
+✔ INT-038 API no disponible: mensaje de conexión, sin escritura; al volver, un reintento guarda una sola vez (702.840167ms)
+✔ INT-039 Doble envío: dos clics seguidos en «Guardar» o «Programar» crean un solo registro (839.359583ms)
+✔ INT-040 Credenciales incorrectas: 401 con mensaje que no revela si la cuenta existe (585.900833ms)
+Base de prueba conservada: ef_int_59319_3ce10116
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26044.758042

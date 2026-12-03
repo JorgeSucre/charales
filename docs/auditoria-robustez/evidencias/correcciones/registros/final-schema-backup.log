@@ -1,0 +1,56 @@
+
+> project@0.0.0 db:mariadb:test-backup
+> sh db/mariadb/scripts/test-backup-restore.sh
+
+MariaDB 10.11.18-MariaDB · 2026-12-01 21:58
+Checks del esquema: 42 casos, 42 OK, 0 fallas
+Respaldo: ef_bktest_12251_b4a4f78a_src_2026-12-01_215901.sql.gz (9589 bytes comprimidos)
+Restaurado en ef_bktest_12251_b4a4f78a_dst
+asistencias                        filas      1 /      1  contenido 1516c3b5bc7f / 1516c3b5bc7f  OK
+auditoria                          filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+avisos                             filas      1 /      1  contenido 434300e88d17 / 434300e88d17  OK
+aviso_destinatario                 filas      2 /      2  contenido 93841f0590ff / 93841f0590ff  OK
+cargos                             filas      3 /      3  contenido 983bcccdb783 / 983bcccdb783  OK
+categorias                         filas      2 /      2  contenido 7df430474725 / 7df430474725  OK
+competencias                       filas      1 /      1  contenido 1cbae1a27ce3 / 1cbae1a27ce3  OK
+competencia_categoria              filas      1 /      1  contenido f513adf4c21d / f513adf4c21d  OK
+conceptos_cobro                    filas      1 /      1  contenido a3f4266a4491 / a3f4266a4491  OK
+correo_cupo                        filas      2 /      2  contenido 63b1f9311356 / 63b1f9311356  OK
+correo_saliente                    filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+descuentos                         filas      1 /      1  contenido c0e436b6499f / c0e436b6499f  OK
+detalle_uniforme                   filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+dispositivo_confiable              filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+entrenadores                       filas      2 /      2  contenido cc51da8bd41c / cc51da8bd41c  OK
+entrenador_categoria               filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+entrenador_competencia_categoria   filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+historial_categoria                filas      1 /      1  contenido 7eaa8c95fd0b / 7eaa8c95fd0b  OK
+historial_estatus                  filas      2 /      2  contenido c91cbe19a2b3 / c91cbe19a2b3  OK
+horarios_entrenamiento             filas      1 /      1  contenido ecf5417642c1 / ecf5417642c1  OK
+inscripciones                      filas      1 /      1  contenido fce454659321 / fce454659321  OK
+jugadores                          filas      2 /      2  contenido 66a23fd40bbe / 66a23fd40bbe  OK
+jugador_categoria                  filas      2 /      2  contenido 4e274a12d42e / 4e274a12d42e  OK
+jugador_competencia_categoria      filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+limite_acceso                      filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+pagos                              filas      2 /      2  contenido bd9f61c034ad / bd9f61c034ad  OK
+pago_aplicacion                    filas      1 /      1  contenido 55546660528b / 55546660528b  OK
+partidos                           filas      1 /      1  contenido 65814726a29f / 65814726a29f  OK
+pedidos_uniforme                   filas      3 /      3  contenido 43f476a18294 / 43f476a18294  OK
+permisos                           filas     59 /     59  contenido 11cf4d5ab100 / 11cf4d5ab100  OK
+productos_uniforme                 filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+rivales                            filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+roles                              filas      4 /      4  contenido 6d45a00b145f / 6d45a00b145f  OK
+rol_permiso                        filas    106 /    106  contenido 238906414413 / 238906414413  OK
+sedes                              filas      1 /      1  contenido 084aed1d8664 / 084aed1d8664  OK
+sesiones                           filas      1 /      1  contenido e918fb9f1d41 / e918fb9f1d41  OK
+sesiones_entrenamiento             filas      2 /      2  contenido 07b39295d97a / 07b39295d97a  OK
+temporadas                         filas      2 /      2  contenido 688628df1982 / 688628df1982  OK
+tokens_recuperacion                filas      1 /      1  contenido 403acc2dc8a3 / 403acc2dc8a3  OK
+tutores                            filas      3 /      3  contenido c33df039cdce / c33df039cdce  OK
+tutor_jugador                      filas      4 /      4  contenido ebd598a8754e / ebd598a8754e  OK
+usuarios                           filas      2 /      2  contenido a70b4670cdeb / a70b4670cdeb  OK
+variantes_uniforme                 filas      0 /      0  contenido e3b0c44298fc / e3b0c44298fc  OK
+version_datos                      filas      1 /      1  contenido 36f5d7f36a94 / 36f5d7f36a94  OK
+Tablas comparadas: 44
+Rutinas, eventos, triggers y vistas comparados: 2
+RESULTADO: OK, el respaldo es idéntico
+Bases de prueba conservadas: ef_bktest_12251_b4a4f78a_src ef_bktest_12251_b4a4f78a_dst

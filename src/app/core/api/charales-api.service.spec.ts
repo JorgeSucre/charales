@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AppNotice } from '../services/app-notice.service';
-import { CharalesApi, MAIL_PENDING_NOTICE } from './charales-api.service';
+import { CharalesApi, MAIL_PENDING_NOTICE, OUTCOME_UNKNOWN_MESSAGE } from './charales-api.service';
 
 /** Rows exactly as GET /api/jugadores and /api/categorias return them for db/mariadb/020_dev_seed.sql. */
 const JUGADOR_J0001 = {
@@ -144,6 +144,60 @@ describe('CharalesApi (HTTP layer to the REST API)', () => {
       );
     await expect(result).rejects.toThrow('No tienes permiso para realizar esta acción.');
   });
+
+  it("ROB-002: an operation without the API's answer is «maybe saved», never «try again»", async () => {
+    const save = () => api.rpc('NoticeService', 'save', [{}]);
+    const cut = save();
+    http.expectOne('/api/rpc').error(new ProgressEvent('error'), { status: 0 });
+    await expect(cut).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+    // Apache answers 502 AFTER handing the request to the API: it died, or took longer than ProxyTimeout.
+    for (const status of [502, 504]) {
+      const lost = save();
+      http.expectOne('/api/rpc').flush('<h1>Proxy Error</h1>', { status, statusText: 'x' });
+      await expect(lost).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+    }
+  });
+
+  it("ROB-002: a refusal is told as such — the API's own 503, or a proxy that could not deliver the request", async () => {
+    const busy = api.rpc('VenueService', 'save', [{}]);
+    http
+      .expectOne('/api/rpc')
+      .flush(
+        { error: 'El sistema está ocupado. Intenta de nuevo.' },
+        { status: 503, statusText: 'Service Unavailable' },
+      );
+    await expect(busy).rejects.toThrow('El sistema está ocupado. Intenta de nuevo.');
+    const down = api.rpc('VenueService', 'save', [{}]); // Apache, API not listening: HTML, nothing was sent to it
+    http
+      .expectOne('/api/rpc')
+      .flush('<h1>Service Unavailable</h1>', { status: 503, statusText: 'Service Unavailable' });
+    await expect(down).rejects.toThrow('No se pudo conectar con el servidor');
+  });
+
+  it('ROB-014: a password change whose answer was lost is «maybe saved» too', async () => {
+    const change = api.changePassword('demo1234', 'Nueva2026x');
+    http.expectOne('/auth/password').flush('', { status: 502, statusText: 'Bad Gateway' });
+    await expect(change).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+    const reset = api.confirmPasswordReset('token', 'Nueva2026x');
+    http.expectOne('/auth/password-reset/confirm').error(new ProgressEvent('error'), { status: 0 });
+    await expect(reset).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+  });
+
+  it('ROB-013: a request that never answers ends with the same message instead of blocking the form', async () => {
+    vi.useFakeTimers();
+    try {
+      const hung = api.rpc('VenueService', 'save', [{}]);
+      const outcome = expect(hung).rejects.toThrow(OUTCOME_UNKNOWN_MESSAGE);
+      const request = http.expectOne('/api/rpc');
+      await vi.advanceTimersByTimeAsync(89_000); // longer than any proxy in front of the API
+      expect(request.cancelled).toBe(false);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(request.cancelled).toBe(true);
+      await outcome;
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 3_000);
 
   it('status 0 / proxy 502 (API unreachable): a clear connection message, also from session()', async () => {
     const result = api.session();

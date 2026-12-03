@@ -12,6 +12,7 @@ import {
 import { focusFirstInvalid } from './focus';
 import { parseMoney, sumCents, toDecimal } from './money';
 import { matches, paginate } from './page';
+import { Submission } from './submission';
 import { centsFromInput } from './ui';
 import {
   EMAIL_MESSAGE,
@@ -292,5 +293,56 @@ describe('focusFirstInvalid (after a rejected submit)', () => {
   it('nothing focusable: returns null', () => {
     render(`<div hidden><input name="a" class="ng-invalid" /></div>`);
     expect(focusFirstInvalid(form)).toBeNull();
+  });
+});
+
+describe('Submission (one operation at a time)', () => {
+  it('ignores a second run while the first is in flight: a double click reaches the API once (INT-039)', async () => {
+    const submission = new Submission();
+    let calls = 0;
+    let finish!: () => void;
+    const action = () => {
+      calls++;
+      return new Promise<void>((resolve) => (finish = resolve));
+    };
+    const first = submission.run(action, 'Guardado.');
+    const second = submission.run(action, 'Guardado.');
+    expect(await second).toBe(false);
+    expect(calls).toBe(1);
+    expect(submission.busy()).toBe(true);
+    expect(submission.result()).toBeNull();
+    finish();
+    expect(await first).toBe(true);
+    expect(submission.result()).toEqual({ ok: true, text: 'Guardado.' });
+    expect(submission.busy()).toBe(false);
+  });
+
+  it('runs again once the previous operation ended, also after an error', async () => {
+    const submission = new Submission();
+    expect(
+      await submission.run(
+        () => Promise.reject(new Error('Ya existe una sede con ese nombre.')),
+        'ok',
+      ),
+    ).toBe(false);
+    expect(submission.result()).toEqual({ ok: false, text: 'Ya existe una sede con ese nombre.' });
+    expect(
+      await submission.run(
+        () => Promise.resolve(7),
+        (n) => `Folio ${n}.`,
+      ),
+    ).toBe(true);
+    expect(submission.result()).toEqual({ ok: true, text: 'Folio 7.' });
+  });
+
+  it('ROB-008: the operation happened, so a success text that fails is never shown as its error', async () => {
+    const submission = new Submission();
+    const ok = await submission.run(
+      () => Promise.resolve(null as unknown as { email: string }),
+      (r) => `Cuenta ${r.email} vinculada.`,
+    );
+    expect(ok).toBe(true);
+    expect(submission.result()).toEqual({ ok: true, text: 'Operación realizada.' });
+    expect(submission.busy()).toBe(false);
   });
 });
